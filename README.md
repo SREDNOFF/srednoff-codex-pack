@@ -16,8 +16,8 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-111827?style=for-the-badge"></a>
-  <a href="https://github.com/srednoff888-art/srednoff-codex-pack/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/srednoff888-art/srednoff-codex-pack/ci.yml?branch=main&style=for-the-badge&label=CI"></a>
-  <a href="https://github.com/srednoff888-art/srednoff-codex-pack/releases"><img alt="Releases" src="https://img.shields.io/github/v/release/srednoff888-art/srednoff-codex-pack?style=for-the-badge"></a>
+  <a href="https://github.com/SREDNOFF/srednoff-codex-pack/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/SREDNOFF/srednoff-codex-pack/ci.yml?branch=main&style=for-the-badge&label=CI"></a>
+  <a href="https://github.com/SREDNOFF/srednoff-codex-pack/releases"><img alt="Releases" src="https://img.shields.io/github/v/release/SREDNOFF/srednoff-codex-pack?style=for-the-badge"></a>
   <img alt="Skills" src="https://img.shields.io/badge/skills-416-16a34a?style=for-the-badge">
   <img alt="Kernel" src="https://img.shields.io/badge/kernel-4500-7c3aed?style=for-the-badge">
   <img alt="Doctor" src="https://img.shields.io/badge/doctor-0%20failures-059669?style=for-the-badge">
@@ -82,7 +82,7 @@ Author: Ivan Srednoff (Иван Среднёв), [Srednoff.agency](https://sredn
 Clone and install:
 
 ```powershell
-git clone https://github.com/srednoff888-art/srednoff-codex-pack.git
+git clone https://github.com/SREDNOFF/srednoff-codex-pack.git
 cd srednoff-codex-pack
 git checkout v2.3.0
 powershell -ExecutionPolicy Bypass -File ".\scripts\install-codex-md-os.ps1"
@@ -149,7 +149,7 @@ Srednoff OS - это инженерная надстройка для Codex, к�
 Быстрый старт на Windows:
 
 ```powershell
-git clone https://github.com/srednoff888-art/srednoff-codex-pack.git
+git clone https://github.com/SREDNOFF/srednoff-codex-pack.git
 cd srednoff-codex-pack
 powershell -ExecutionPolicy Bypass -File ".\scripts\install-codex-md-os.ps1"
 powershell -ExecutionPolicy Bypass -File "$HOME\.codex\scripts\srednoff-os-status.ps1" -ProjectPath "C:\path\to\project"
@@ -395,7 +395,7 @@ Release details:
 
 ## Release
 
-Release line: [v2.3.0 Principal Engineering &amp; Human Knowledge Transfer](https://github.com/srednoff888-art/srednoff-codex-pack/releases). The v2.2.0 release evidence below is historical.
+Release line: [v2.3.0 Principal Engineering &amp; Human Knowledge Transfer](https://github.com/SREDNOFF/srednoff-codex-pack/releases). The v2.2.0 release evidence below is historical.
 The previous November maintenance release was `v2.1.2-20261116`.
 
 The local doctor's warning reports unsynchronized historical project entrypoints
@@ -404,7 +404,7 @@ was checked with both an explicit and an empty brief.
 
 | Release item | Status |
 |---|---|
-| Public package | [GitHub releases](https://github.com/srednoff888-art/srednoff-codex-pack/releases) |
+| Public package | [GitHub releases](https://github.com/SREDNOFF/srednoff-codex-pack/releases) |
 | GitHub Actions | Windows and Ubuntu; see release-specific evidence |
 | Hook false-positive regression | Fixed and covered |
 | Empty-brief script behavior | Covered through no-brief CLI path and v2.1.2 evals |

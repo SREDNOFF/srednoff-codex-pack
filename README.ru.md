@@ -6,8 +6,8 @@ Principal Engineering & Human Knowledge Transfer Edition, v2.3.0.
 Независимый инструментарий для Codex, ранее Srednoff OS; не связан с OpenAI.
 [Передача инженерных знаний](docs/engineering-knowledge.md): приватные уроки по Git, практика технического английского и отдельная подтверждаемая оценка.
 
-[![Релиз](https://img.shields.io/github/v/release/srednoff888-art/srednoff-codex-pack)](https://github.com/srednoff888-art/srednoff-codex-pack/releases)
-[![CI](https://img.shields.io/github/actions/workflow/status/srednoff888-art/srednoff-codex-pack/ci.yml?branch=main)](https://github.com/srednoff888-art/srednoff-codex-pack/actions/workflows/ci.yml)
+[![Релиз](https://img.shields.io/github/v/release/SREDNOFF/srednoff-codex-pack)](https://github.com/SREDNOFF/srednoff-codex-pack/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/SREDNOFF/srednoff-codex-pack/ci.yml?branch=main)](https://github.com/SREDNOFF/srednoff-codex-pack/actions/workflows/ci.yml)
 [![MIT](https://img.shields.io/badge/license-MIT-111827)](LICENSE)
 [English README](README.md)
 
@@ -21,7 +21,7 @@ SEO, PPC и российские интеграции.
 ## Быстрый старт
 
 ```powershell
-git clone https://github.com/srednoff888-art/srednoff-codex-pack.git
+git clone https://github.com/SREDNOFF/srednoff-codex-pack.git
 cd srednoff-codex-pack
 git checkout v2.3.0
 powershell -ExecutionPolicy Bypass -File .\scripts\install-codex-md-os.ps1
