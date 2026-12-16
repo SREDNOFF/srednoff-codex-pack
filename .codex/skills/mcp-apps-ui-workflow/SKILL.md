@@ -19,7 +19,13 @@ Plan MCP Apps as MCP integrations with a visible UI surface, not as ordinary fro
    - Convert an existing web app only when it has a durable conversational workflow.
    - Use a normal web UI when inline chat rendering adds no user value.
 4. Declare the app boundary:
-   - Predeclare UI resources and tool metadata.
+   - Bind each tool's `_meta.ui.resourceUri` to an advertised `ui://`
+     resource. Compare exact URIs from tools/list and resources/list (or
+     resolve the advertised template), then read the resource. Replay a
+     stale URI: show the text fallback, never fetch a replacement origin.
+     Run [the offline check](scripts/check_binding.py) on a sanitized
+     static binding; template expansion and host behavior need a separate test.
+     [Protocol examples](https://github.com/modelcontextprotocol/ext-apps/blob/ceb8dba531b4b381f9167b850ee30c221c806e8f/plugins/mcp-apps/skills/create-mcp-app/SKILL.md).
    - Keep tool input/output schemas typed and minimal.
    - Route every UI-initiated action through the same consent, audit, and validation path as direct tool calls.
 5. Design the host contract:

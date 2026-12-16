@@ -117,7 +117,7 @@ Coroutines, LLVM, PostgreSQL и Google FuzzTest дают технические 
 исполняемые примеры и валидаторы входят в пакет отдельно.
 
 [Реестр исследования](UPSTREAM_ENGINEERING_RESEARCH.md), [пять пилотов](docs/skill-pilots.md) и
-[lock-файл 35 компонентов](registry/UPSTREAM_SKILLS_LOCK.json) фиксируют
+[второй аудит](docs/skill-audit-round-two.md) и [lock-файл 37 компонентов](registry/UPSTREAM_SKILLS_LOCK.json) фиксируют
 ревизии, способы использования и лицензии. Источники не являются партнёрами
 или сертифицирующими организациями.
 

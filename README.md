@@ -303,7 +303,7 @@ English and Russian engineering briefs can activate specialist language/risk rou
 | Trail of Bits, Sentry Engineering Skills, WSHobson Agents | Pinned reference guidance for defensive review, evidence and language-specific pitfalls |
 | MCP, Node.js, TypeScript, Go, Rust Nomicon, Tokio, Kotlin Coroutines, LLVM, PostgreSQL, Google FuzzTest | Revision-specific technical references; local examples and validators are separate executable integrations |
 
-See the [research inventory](UPSTREAM_ENGINEERING_RESEARCH.md), [skill pilots](docs/skill-pilots.md) and [35-component provenance lock](registry/UPSTREAM_SKILLS_LOCK.json) for exact revisions, content hashes, licenses and adoption decisions. Attribution does not imply endorsement or certification. A matching hash is not legal clearance.
+See the [research inventory](UPSTREAM_ENGINEERING_RESEARCH.md), [skill pilots](docs/skill-pilots.md), [second audit](docs/skill-audit-round-two.md) and [37-component provenance lock](registry/UPSTREAM_SKILLS_LOCK.json) for exact revisions, content hashes, licenses and adoption decisions. Attribution does not imply endorsement or certification. A matching hash is not legal clearance.
 
 ## Release Evidence
 

@@ -316,6 +316,24 @@
       "license": "Apache-2.0 component",
       "canonical_skill": "google-ads-account-audit",
       "decision": "ADAPT"
+    },
+    {
+      "repository": "PostHog/posthog.com",
+      "revision": "fc37b582c190ca1ae987b8651d94f7a1c0e41b03",
+      "path": "contents/docs/data/events.mdx",
+      "sha256": "154c00d90b6f0b0c14e48365875d9a5a9c44b0de0ec91e940a4bce9f0e496d80",
+      "license": "MIT",
+      "canonical_skill": "analytics-engineer-agent",
+      "decision": "REFERENCE_ONLY"
+    },
+    {
+      "repository": "modelcontextprotocol/ext-apps",
+      "revision": "ceb8dba531b4b381f9167b850ee30c221c806e8f",
+      "path": "plugins/mcp-apps/skills/create-mcp-app/SKILL.md",
+      "sha256": "50286eca2275f481003808c77426d1fb99d3cc8ef2c93eaef59aa2b3241060d0",
+      "license": "MIT/Apache-2.0 transition; documentation CC-BY-4.0; link only",
+      "canonical_skill": "mcp-apps-ui-workflow",
+      "decision": "REFERENCE_ONLY"
     }
   ]
 }

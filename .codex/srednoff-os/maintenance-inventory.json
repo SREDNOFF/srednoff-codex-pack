@@ -454,12 +454,13 @@
     },
     {
       "name": "analytics-engineer-agent",
-      "content_sha256": "be5379b3a58e736391fb9d0ee022514bd9ded4e8b2914f376cf77f9a239ba9b2",
+      "content_sha256": "7c4995ee8b45b9ed98e25bde0b09774528d0007410b785b58aab5f21d3901d74",
       "resources": {
         "agents/openai.yaml": "bac6e299d0c67ecbb92c8c410989cf91b0631103c0e5d02db8057ac2e13dd686",
-        "SKILL.md": "be5379b3a58e736391fb9d0ee022514bd9ded4e8b2914f376cf77f9a239ba9b2"
+        "scripts/event_replay.py": "3605f7135d189021da401b5d933ed4e607178eefacc08471630461532abd0609",
+        "SKILL.md": "7c4995ee8b45b9ed98e25bde0b09774528d0007410b785b58aab5f21d3901d74"
       },
-      "body_chars": 1469,
+      "body_chars": 2082,
       "description_chars": 266,
       "topic_sources": [
         "openai-authoring",
@@ -3240,12 +3241,13 @@
     },
     {
       "name": "mcp-apps-ui-workflow",
-      "content_sha256": "eae7fa6290b4eae945ba45d41dc9eecfb2bf6934fc3de659e3f1d04f016e66d7",
+      "content_sha256": "44722c125c6d1cc2229e1e28b4537861806aa5d1824403fb2a091e1803267f1b",
       "resources": {
         "agents/openai.yaml": "8e64ab4690ffee1f83675aacf64eb5762502b0d42c5469c3895bf05234056e07",
-        "SKILL.md": "eae7fa6290b4eae945ba45d41dc9eecfb2bf6934fc3de659e3f1d04f016e66d7"
+        "scripts/check_binding.py": "eeef67b1cc4a0b1113d03b4ea1d1e7f33905aea951069cf61289d79669112bfc",
+        "SKILL.md": "44722c125c6d1cc2229e1e28b4537861806aa5d1824403fb2a091e1803267f1b"
       },
-      "body_chars": 3321,
+      "body_chars": 3882,
       "description_chars": 136,
       "topic_sources": [
         "dtcg",
@@ -4187,12 +4189,12 @@
     },
     {
       "name": "ppc-budget-bid-optimizer",
-      "content_sha256": "2c82b55e5032b966372cbde67e7a5ff57a214d5982941c2f196822789ff009e9",
+      "content_sha256": "fe9cbe5be7e70d0989ed3d750fad771ac150159b1bf9c255a90ef1274d959415",
       "resources": {
         "agents/openai.yaml": "f806a772cf72800751aaaec8d2c6dc53cc5eb5ac894e0d294206f365efe3e9f6",
-        "SKILL.md": "2c82b55e5032b966372cbde67e7a5ff57a214d5982941c2f196822789ff009e9"
+        "SKILL.md": "fe9cbe5be7e70d0989ed3d750fad771ac150159b1bf9c255a90ef1274d959415"
       },
-      "body_chars": 674,
+      "body_chars": 829,
       "description_chars": 137,
       "topic_sources": [
         "consent",
@@ -4696,7 +4698,7 @@
         "references/core-3000-capabilities-summary.md": "1279561b723b7df3dc2c66fbc01319e2f6113117dd640ed87a8bdb0e34dfa38e",
         "references/core-3000-capabilities.json": "06a909a6a405ddd4a26e965059669c0bde0f7e5b368c642d5d55c89ed00ef0f7",
         "scripts/build_core_catalog.py": "ea9c4804b0c82432c66615aa451764ae6129b64880b99e0bd577501c044ae251",
-        "scripts/select_core_capabilities.py": "c853ed90320222d340ef42a2346ec0a09c093beb0ad684293f31265ba38d1f7b",
+        "scripts/select_core_capabilities.py": "75e355d81a354e8da110e698fdd37f563815637dbd1b557fea569bb5862c289a",
         "scripts/validate_core_catalog.py": "04bc89d75d7c2e754da76b30646ef60113465043f03811864cfbdf16d4fddf48",
         "SKILL.md": "f230782ff1ade5abaf2712207009a90f14c7d34e46ebf9cb33d620ff817ffd02"
       },

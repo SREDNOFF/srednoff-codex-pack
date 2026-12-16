@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Bound Doctor's historical project scan and respect CODEX_HOME during MCP
+  inventory. Do not treat environment variables as server commands.
+- Narrow task-specific profiles, distinguish CI failures from setup, and
+  check PostHog retry groups and static MCP Apps bindings offline.
+
 - Fix the SEO frontmatter without renaming `seo`; parse distributed
   manifests with PyYAML in CI.
 - Add scoped CLI trace, MCP result, PostgreSQL plan and offline GAQL

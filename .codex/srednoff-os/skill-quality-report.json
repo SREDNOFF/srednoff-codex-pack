@@ -197,7 +197,7 @@
     {
       "name": "analytics-engineer-agent",
       "description_chars": 266,
-      "body_words": 212,
+      "body_words": 285,
       "findings": [],
       "validation": "structural-only"
     },
@@ -1387,7 +1387,7 @@
     {
       "name": "mcp-apps-ui-workflow",
       "description_chars": 136,
-      "body_words": 494,
+      "body_words": 546,
       "findings": [],
       "validation": "structural-only"
     },
@@ -1786,7 +1786,7 @@
     {
       "name": "ppc-budget-bid-optimizer",
       "description_chars": 137,
-      "body_words": 88,
+      "body_words": 113,
       "findings": [],
       "validation": "structural-only"
     },

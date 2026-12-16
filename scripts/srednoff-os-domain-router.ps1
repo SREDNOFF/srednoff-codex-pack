@@ -137,10 +137,17 @@ if ($DomainList -contains "mobile-apps") {
 }
 
 if ($DomainList -contains "seo-ppc-growth") {
-    $SkillPacks += "growth-design-message-match"
-    $SkillPacks += "serp-to-page-brief-generator"
-    $SkillPacks += "ppc-landing-quality-score-gate"
-    $SkillPacks += "growth-experiment-backlog"
+    # Let the selector resolve narrow audits/reports without four campaign design packs.
+    # Escape Russian regex literals for Windows PowerShell reading BOM-less UTF-8.
+    $FocusedAudit = $Lower -match '\b(seo|ppc|gaql|google ads)\b' -and
+        $Lower -match 'audit|canonical|report|gaql|\u0430\u0443\u0434\u0438\u0442|\u043f\u0440\u043e\u0432\u0435\u0440\u044c|\u043e\u0442\u0447[\u0435\u0451]\u0442|\u043f\u0440\u043e\u0447\u0438\u0442\u0430\u0439'
+    if ($Mode.god_mode -or $Mode.turbo -or -not $FocusedAudit -or
+        $Lower -match 'landing|growth|experiment|serp|\u043b\u0435\u043d\u0434\u0438\u043d\u0433|\u044d\u043a\u0441\u043f\u0435\u0440\u0438\u043c\u0435\u043d\u0442') {
+        $SkillPacks += "growth-design-message-match"
+        $SkillPacks += "serp-to-page-brief-generator"
+        $SkillPacks += "ppc-landing-quality-score-gate"
+        $SkillPacks += "growth-experiment-backlog"
+    }
     $ValidationGates += "search-policy-review"
     $ValidationGates += "analytics-tracking-review"
 }

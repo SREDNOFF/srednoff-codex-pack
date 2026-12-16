@@ -1,10 +1,13 @@
 param(
-    [string]$ConfigPath = "$HOME\.codex\config.toml",
-    [string]$OutDir = "$HOME\.codex\srednoff-os",
+    [string]$ConfigPath = "",
+    [string]$OutDir = "",
     [switch]$Json
 )
 
 $ErrorActionPreference = "Stop"
+$CodexHome = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME ".codex" }
+if (-not $ConfigPath) { $ConfigPath = Join-Path $CodexHome "config.toml" }
+if (-not $OutDir) { $OutDir = Join-Path $CodexHome "srednoff-os" }
 
 function Get-RiskForName {
     param([string]$Name, [string]$Kind)
@@ -42,7 +45,7 @@ foreach ($Line in $Lines) {
         $Name = $Matches[1].Trim('"')
         $MatchItem = $Items | Where-Object { $_.kind -eq "mcp_server" -and $_.name -eq $Name } | Select-Object -Last 1
         if ($MatchItem) { $MatchItem.has_env = $true }
-        $Current = $MatchItem
+        $Current = $null
         continue
     }
 
@@ -76,6 +79,8 @@ foreach ($Line in $Lines) {
         $Items += $Current
         continue
     }
+
+    if ($Line -match '^\s*\[') { $Current = $null }
 
     if ($Current -and $Line -match '^\s*command\s*=\s*[''"]([^''"]+)[''"]') {
         $Current.command = $Matches[1]

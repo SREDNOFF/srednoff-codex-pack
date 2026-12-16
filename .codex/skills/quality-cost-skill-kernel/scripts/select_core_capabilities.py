@@ -351,15 +351,20 @@ WORKFLOW_DOMAINS = {
 
 
 DIRECT_SKILL_ALIASES = [
+    ("ci-failure-triage", ("ci failure", "ci error", "failed ci", "ошибка ci", "падает ci",
+                           "failed pr checks", "failing pr checks", "github actions failure",
+                           "упали проверки pr", "упал github actions")),
+    ("ci-cd-automation", ("ci configuration", "ci config", "конфиг ci", "настрой ci")),
+    ("pr-review-response-agent", ("address pr comments", "ответь на замечания pr")),
+    ("technical-seo-audit", ("seo audit canonical", "аудит seo", "проверь seo", "technical seo audit",
+                             "технический seo-аудит", "аудит индексации", "seo and ppc")),
+    ("ppc-strategist-agent", ("ppc audit", "аудит ppc", "seo и ppc", "seo and ppc")),
     ("seo", ("github repository seo", "github repo seo", "seo аудит репозитория", "bundled seo checks")),
-    ("technical-seo-audit", ("technical seo audit", "технический seo-аудит", "аудит индексации")),
     ("ai-search-geo-audit", ("ai search geo audit", "ai search citations", "цитируемость в ии")),
     ("google-ads-account-audit", ("google ads account audit", "google ads account diagnostics",
                                   "аудит google ads", "аудит аккаунта google ads")),
     ("mcp-integration-builder", ("build mcp server", "build an mcp server", "create mcp tool",
                                  "mcp server tool", "создать mcp-сервер", "создай mcp-инструмент")),
-    ("ci-failure-triage", ("failed pr checks", "failing pr checks", "github actions failure",
-                           "упали проверки pr", "упал github actions")),
     ("telegram-bot-api-reliability", ("telegram webhook redelivery", "telegram webhook retry",
                                        "telegram update_id", "дубли telegram webhook")),
     ("react-server-client-boundary-audit", ("rsc data boundary", "react server client boundary audit")),
@@ -1108,6 +1113,15 @@ PRINCIPAL_BRIEF_ALIASES = (
 )
 
 ENGINEERING_LANGUAGE_RULES = (
+    ("staff-debugger-agent", ("posthog",), ("flush", "shutdown", "завершени", "выгрузка очереди")),
+    ("analytics-engineer-agent", ("posthog",), ("duplicate", "dedup", "дубл", "дедуплик")),
+    ("mcp-security-review", ("mcp",), ("security review", "проверь безопасность", "аудит безопасности")),
+    ("google-ads-mcp-reporting", ("google ads", "гугл адс"),
+     ("read", "report", "прочитай", "отчёт", "отчет", "покажи данные")),
+    ("ppc-budget-bid-optimizer", ("google ads", "гугл адс"),
+     ("budget", "bid change", "бюджет", "ставки")),
+    ("google-ads-account-audit", ("google ads", "гугл адс"),
+     ("change settings", "измени настройки", "ppc audit")),
     ("sql-query-plan-optimizer", ("postgresql", "postgres", "постгрес"),
      ("explain", "query plan", "partial index", "план запроса", "частичный индекс")),
     ("site-api-integration-boundaries", ("ai streaming", "ai sdk", "streamtext", "стриминг ии"),
@@ -1179,10 +1193,26 @@ def apply_direct_skill_aliases(enriched: list[dict], skill_index: list[dict], br
                    for terms in (languages, risks)))
         for name, languages, risks in (*ENGINEERING_LANGUAGE_RULES, *RUSSIAN_ENGINEERING_RULES)
     )
-    for skill_name, matched in candidates:
+    # A platform name alone is not a request for conversion analysis.
+    matches = {name for name, matched in candidates if matched}
+    if brief_haystack.strip(" .?!") in {"read data", "change settings", "прочитай данные", "измени настройки"}:
+        candidates.append(("requirements-analyst-agent", True))
+        matches.add("requirements-analyst-agent")
+    if "mcp-security-review" in matches and not any(
+            word in brief_haystack for word in ("build", "create", "implement", "созда", "реализ")):
+        matches.discard("mcp-integration-builder")
+    if matches & {"google-ads-mcp-reporting", "ppc-budget-bid-optimizer", "google-ads-account-audit"}:
+        if not any(term in brief_haystack for term in ("conversion", "конверс", "pmax", "performance max")):
+            matches.discard("google-ads-conversion-quality")
+    if "telegram-bot-api-reliability" in matches and not any(
+            term in brief_haystack for term in ("architecture", "архитектур")):
+        matches.discard("telegram-bot-solution-architecture")
+    if "mcp-integration-builder" in matches:
+        matches.add("mcp-security-review")
+    for skill_name, _ in candidates:
         if skill_name in direct_names:
             continue
-        if not matched:
+        if skill_name not in matches:
             continue
         skill = skills_by_name.get(skill_name)
         if not skill:

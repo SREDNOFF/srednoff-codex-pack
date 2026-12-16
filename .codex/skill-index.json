@@ -238,8 +238,8 @@
     "description": "Agent profile for define events, funnels, attribution caveats, dashboards, data quality checks, and analytics instrumentation. Use when Codex needs a specialist agent perspective for planning, implementation, review, debugging, validation, or handoff in this domain.",
     "path": ".codex/skills/analytics-engineer-agent",
     "has_openai_yaml": true,
-    "skill_md_bytes": 1792,
-    "content_sha256": "be5379b3a58e736391fb9d0ee022514bd9ded4e8b2914f376cf77f9a239ba9b2",
+    "skill_md_bytes": 2405,
+    "content_sha256": "7c4995ee8b45b9ed98e25bde0b09774528d0007410b785b58aab5f21d3901d74",
     "instruction_tier": "workflow"
   },
   {
@@ -1768,8 +1768,8 @@
     "description": "Implement an interactive MCP Apps tool UI with typed contracts, host-compatible resources, CSP, accessible fallback, and scoped actions.",
     "path": ".codex/skills/mcp-apps-ui-workflow",
     "has_openai_yaml": true,
-    "skill_md_bytes": 3510,
-    "content_sha256": "eae7fa6290b4eae945ba45d41dc9eecfb2bf6934fc3de659e3f1d04f016e66d7",
+    "skill_md_bytes": 4071,
+    "content_sha256": "44722c125c6d1cc2229e1e28b4537861806aa5d1824403fb2a091e1803267f1b",
     "instruction_tier": "workflow"
   },
   {
@@ -2281,8 +2281,8 @@
     "description": "Analyze or draft changes to paid-media bids and budgets using spend, conversion quality, attribution windows, and explicit account scope.",
     "path": ".codex/skills/ppc-budget-bid-optimizer",
     "has_openai_yaml": true,
-    "skill_md_bytes": 868,
-    "content_sha256": "2c82b55e5032b966372cbde67e7a5ff57a214d5982941c2f196822789ff009e9",
+    "skill_md_bytes": 1023,
+    "content_sha256": "fe9cbe5be7e70d0989ed3d750fad771ac150159b1bf9c255a90ef1274d959415",
     "instruction_tier": "workflow"
   },
   {
