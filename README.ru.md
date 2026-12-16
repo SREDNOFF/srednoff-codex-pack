@@ -116,8 +116,8 @@ Bits, Sentry Engineering Skills и WSHobson Agents используются ка
 Coroutines, LLVM, PostgreSQL и Google FuzzTest дают технические справочники;
 исполняемые примеры и валидаторы входят в пакет отдельно.
 
-[Реестр исследования](UPSTREAM_ENGINEERING_RESEARCH.md) и
-[lock-файл 31 компонента](registry/UPSTREAM_SKILLS_LOCK.json) фиксируют
+[Реестр исследования](UPSTREAM_ENGINEERING_RESEARCH.md), [пять пилотов](docs/skill-pilots.md) и
+[lock-файл 35 компонентов](registry/UPSTREAM_SKILLS_LOCK.json) фиксируют
 ревизии, способы использования и лицензии. Источники не являются партнёрами
 или сертифицирующими организациями.
 

@@ -155,7 +155,7 @@
     {
       "name": "seo",
       "description_chars": 152,
-      "body_words": 163,
+      "body_words": 219,
       "findings": [],
       "validation": "structural-only"
     },
@@ -183,7 +183,7 @@
     {
       "name": "ai-search-geo-audit",
       "description_chars": 108,
-      "body_words": 59,
+      "body_words": 104,
       "findings": [],
       "validation": "structural-only"
     },
@@ -239,7 +239,7 @@
     {
       "name": "api-contract-test-generator",
       "description_chars": 97,
-      "body_words": 223,
+      "body_words": 318,
       "findings": [],
       "validation": "structural-only"
     },
@@ -414,7 +414,7 @@
     {
       "name": "ci-failure-triage",
       "description_chars": 109,
-      "body_words": 125,
+      "body_words": 173,
       "findings": [],
       "validation": "structural-only"
     },
@@ -1100,7 +1100,7 @@
     {
       "name": "google-ads-account-audit",
       "description_chars": 102,
-      "body_words": 62,
+      "body_words": 152,
       "findings": [],
       "validation": "structural-only"
     },
@@ -1394,7 +1394,7 @@
     {
       "name": "mcp-integration-builder",
       "description_chars": 95,
-      "body_words": 59,
+      "body_words": 140,
       "findings": [],
       "validation": "structural-only"
     },
@@ -1751,7 +1751,7 @@
     {
       "name": "playwright-cli-task-workflow",
       "description_chars": 154,
-      "body_words": 112,
+      "body_words": 185,
       "findings": [],
       "validation": "structural-only"
     },
@@ -2332,7 +2332,7 @@
     {
       "name": "site-api-integration-boundaries",
       "description_chars": 148,
-      "body_words": 103,
+      "body_words": 160,
       "findings": [],
       "validation": "structural-only"
     },
@@ -2458,7 +2458,7 @@
     {
       "name": "sql-query-plan-optimizer",
       "description_chars": 101,
-      "body_words": 117,
+      "body_words": 183,
       "findings": [],
       "validation": "structural-only"
     },
@@ -2549,7 +2549,7 @@
     {
       "name": "telegram-bot-api-reliability",
       "description_chars": 144,
-      "body_words": 102,
+      "body_words": 147,
       "findings": [],
       "validation": "structural-only"
     },

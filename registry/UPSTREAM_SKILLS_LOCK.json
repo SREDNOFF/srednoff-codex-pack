@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "checked_on": "2026-11-28",
+  "checked_on": "2026-12-16",
   "components": [
     {
       "repository": "obra/superpowers",
@@ -280,6 +280,42 @@
       "license": "Upstream repository license and notices; no content copied",
       "canonical_skill": "property-based-testing",
       "decision": "REFERENCE_ONLY"
+    },
+    {
+      "repository": "microsoft/playwright-cli",
+      "revision": "d959ce0253a77c2d3762a7d723991c27b42911b4",
+      "path": "skills/playwright-cli/SKILL.md",
+      "sha256": "5496dc89594cae778ee7b06d96a7ad494419e1d6a7cbead885737da4840f683b",
+      "license": "Apache-2.0 component",
+      "canonical_skill": "playwright-cli-task-workflow",
+      "decision": "ADAPT"
+    },
+    {
+      "repository": "anthropics/skills",
+      "revision": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "path": "skills/mcp-builder/SKILL.md",
+      "sha256": "b483b56d6673134497e45489c317f26ae0f1429c194db0297e43073e17e6748c",
+      "license": "Apache-2.0 component",
+      "canonical_skill": "mcp-integration-builder",
+      "decision": "ADAPT"
+    },
+    {
+      "repository": "supabase/agent-skills",
+      "revision": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+      "path": "skills/supabase-postgres-best-practices/SKILL.md",
+      "sha256": "ad65e776f45e761bafc609d3f506c77c1032225aa65e0c4c02f241b8071e5855",
+      "license": "MIT",
+      "canonical_skill": "sql-query-plan-optimizer",
+      "decision": "ADAPT"
+    },
+    {
+      "repository": "google/skills",
+      "revision": "1314e65b4119ad08930ea759af5df8dfb25b13b8",
+      "path": "skills/ads/google-ads-api-account-diagnostics/SKILL.md",
+      "sha256": "09b2f3337211e784c499a4797d8b34e6d3f721803b26d6eeb935ef13a4538468",
+      "license": "Apache-2.0 component",
+      "canonical_skill": "google-ads-account-audit",
+      "decision": "ADAPT"
     }
   ]
 }

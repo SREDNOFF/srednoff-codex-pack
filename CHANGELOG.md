@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Fix the SEO frontmatter without renaming `seo`; parse distributed
+  manifests with PyYAML in CI.
+- Add scoped CLI trace, MCP result, PostgreSQL plan and offline GAQL
+  workflows. Retain the bundled SEO checks. See [pilot evidence](docs/skill-pilots.md).
+- Route targeted AI, PR, import, Telegram and citation tasks to existing
+  skills without installing new defaults or changing permissions.
+
 ## v2.3.0
 
 - Preview private evidence-linked lessons, deterministic practice and spaced

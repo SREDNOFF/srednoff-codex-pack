@@ -351,6 +351,17 @@ WORKFLOW_DOMAINS = {
 
 
 DIRECT_SKILL_ALIASES = [
+    ("seo", ("github repository seo", "github repo seo", "seo аудит репозитория", "bundled seo checks")),
+    ("technical-seo-audit", ("technical seo audit", "технический seo-аудит", "аудит индексации")),
+    ("ai-search-geo-audit", ("ai search geo audit", "ai search citations", "цитируемость в ии")),
+    ("google-ads-account-audit", ("google ads account audit", "google ads account diagnostics",
+                                  "аудит google ads", "аудит аккаунта google ads")),
+    ("mcp-integration-builder", ("build mcp server", "build an mcp server", "create mcp tool",
+                                 "mcp server tool", "создать mcp-сервер", "создай mcp-инструмент")),
+    ("ci-failure-triage", ("failed pr checks", "failing pr checks", "github actions failure",
+                           "упали проверки pr", "упал github actions")),
+    ("telegram-bot-api-reliability", ("telegram webhook redelivery", "telegram webhook retry",
+                                       "telegram update_id", "дубли telegram webhook")),
     ("react-server-client-boundary-audit", ("rsc data boundary", "react server client boundary audit")),
     ("nextjs-cache-invalidation-contracts", ("next.js cache consistency", "nextjs cache invalidation contracts")),
     ("postgres-lock-budget-migrations", ("postgresql lock budget", "postgres lock budget migrations")),
@@ -1097,6 +1108,12 @@ PRINCIPAL_BRIEF_ALIASES = (
 )
 
 ENGINEERING_LANGUAGE_RULES = (
+    ("sql-query-plan-optimizer", ("postgresql", "postgres", "постгрес"),
+     ("explain", "query plan", "partial index", "план запроса", "частичный индекс")),
+    ("site-api-integration-boundaries", ("ai streaming", "ai sdk", "streamtext", "стриминг ии"),
+     ("disconnect", "cancel", "abort", "отмен", "обрыв")),
+    ("api-contract-test-generator", ("bitrix24", "битрикс24", "ozon seller api", "1c odata", "1с odata"),
+     ("pagination", "пагинац", "обмен заказами", "пропуск заказов", "duplicate orders")),
     ("staff-debugger-agent", ("golang", "go.mod", "goroutines", "goroutine", "go test", "go channel",
                              "go race", "go worker pool", "go concurrency", "go cancellation", "go deadlock",
                              "go typed error", "errors.as", "errors.is"),

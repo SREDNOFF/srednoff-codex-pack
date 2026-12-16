@@ -1,15 +1,16 @@
 ---
 name: seo
 description: "Audit or repair technical SEO, content discoverability, structured data, and web accessibility using the bundled deterministic checks and site evidence."
-  Deterministic LLM-first SEO audits for websites, blog posts, and GitHub
-  repositories. Use this when the user asks to "perform SEO analysis", "run SEO
-  audit", "analyze SEO", "check technical SEO", "review schema", "Core Web
-  Vitals", "E-E-A-T", "hreflang", "GEO", "AEO", or GitHub repository SEO
-  optimization. For full/page/repo audits, run bundled scripts for evidence and
-  return prioritized, confidence-labeled fixes.
 ---
 
 # SEO Workflow Router
+
+Deterministic LLM-first SEO audits for websites, blog posts, and GitHub
+repositories. Use this when the user asks to "perform SEO analysis", "run SEO
+audit", "analyze SEO", "check technical SEO", "review schema", "Core Web
+Vitals", "E-E-A-T", "hreflang", "GEO", "AEO", or GitHub repository SEO
+optimization. For full/page/repo audits, run bundled scripts for evidence and
+return prioritized, confidence-labeled fixes.
 
 Use the existing site, audience, search intent, evidence, and toolchain as the starting point.
 

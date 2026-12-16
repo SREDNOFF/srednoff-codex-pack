@@ -220,8 +220,8 @@
     "description": "Use this skill for AI search optimization, generative engine visibility, entity clarity, citation readiness.",
     "path": ".codex/skills/ai-search-geo-audit",
     "has_openai_yaml": true,
-    "skill_md_bytes": 613,
-    "content_sha256": "817f1405feb0a1717f6cc2b5cde7d7f96eb8e52f9d03f1739f9fadbbdf8e1d5b",
+    "skill_md_bytes": 908,
+    "content_sha256": "4cedd4b50ef4924ff9d0947f96895e09b2a0cba509477ed9eaba5417a79a551e",
     "instruction_tier": "workflow"
   },
   {
@@ -292,8 +292,8 @@
     "description": "Use this skill for OpenAPI, JSON schema, typed clients, contract tests, compatibility assertions.",
     "path": ".codex/skills/api-contract-test-generator",
     "has_openai_yaml": true,
-    "skill_md_bytes": 1803,
-    "content_sha256": "a926e497d8d6418917b9f5b7f16dfdda2ad6dca2b62c8871f68bb52df4fca8e9",
+    "skill_md_bytes": 2487,
+    "content_sha256": "2d577848672a749aa5e93538a1925eb4dadd16b7dc71bfd30d6ab374f3cd374e",
     "instruction_tier": "workflow"
   },
   {
@@ -517,8 +517,8 @@
     "description": "Use this skill for CI log analysis, local reproduction, root cause isolation, targeted fixes, rerun strategy.",
     "path": ".codex/skills/ci-failure-triage",
     "has_openai_yaml": true,
-    "skill_md_bytes": 1030,
-    "content_sha256": "1a1326f8ef0431d3d9f36339f0e56b3ddb242eccc205b3d701cded63b0a9058e",
+    "skill_md_bytes": 1438,
+    "content_sha256": "3c2e31fd0a77059fba454245fbf328fcd3a9977e3bc4702da894e146b88447a2",
     "instruction_tier": "workflow"
   },
   {
@@ -1399,8 +1399,8 @@
     "description": "Use this skill for Google Ads account structure, campaigns, keywords, conversion data, waste analysis.",
     "path": ".codex/skills/google-ads-account-audit",
     "has_openai_yaml": true,
-    "skill_md_bytes": 624,
-    "content_sha256": "aca06dfe074d579d54a2fd0f77d181a252bbbe4181c8a05d7d35cd8345836d46",
+    "skill_md_bytes": 1403,
+    "content_sha256": "71a8963b9d5ca3732235a36d9b786b570519d1ca6a4b1627a8c7130cce6beddd",
     "instruction_tier": "workflow"
   },
   {
@@ -1777,8 +1777,8 @@
     "description": "Use this skill for MCP servers, tools, connector workflows, schemas, auth, safe tool contracts.",
     "path": ".codex/skills/mcp-integration-builder",
     "has_openai_yaml": true,
-    "skill_md_bytes": 597,
-    "content_sha256": "5a74d86d88de7e5bdce01d9d8bb7ab4ce33a830b3e2d8a3adc476a47d6183e1e",
+    "skill_md_bytes": 1284,
+    "content_sha256": "4c9ff880bbd4de21d481b25ea966205c9a85e8be00260f674b2ae4e0792171b0",
     "instruction_tier": "workflow"
   },
   {
@@ -2236,8 +2236,8 @@
     "description": "Use the installed Playwright CLI for bounded browser tasks, screenshots, selectors, and reusable tests when that interface fits the available environment.",
     "path": ".codex/skills/playwright-cli-task-workflow",
     "has_openai_yaml": false,
-    "skill_md_bytes": 1001,
-    "content_sha256": "174452d192103c88c130070965eb4de8a9af6cf50061ad6a01dc29f29ca88f1e",
+    "skill_md_bytes": 1720,
+    "content_sha256": "950e516e297389f4d013684d1bd81a1fa670d308cfa7a0974228ddeb8ffbbd97",
     "instruction_tier": "workflow"
   },
   {
@@ -2794,8 +2794,8 @@
     "description": "Audit or repair technical SEO, content discoverability, structured data, and web accessibility using the bundled deterministic checks and site evidence.",
     "path": ".codex/skills/agentic-seo-skill",
     "has_openai_yaml": true,
-    "skill_md_bytes": 1829,
-    "content_sha256": "3238951a2b40ee8d8d4be7a4958c9c617367559832e060765b31f38eeac83204",
+    "skill_md_bytes": 1818,
+    "content_sha256": "3700f035cce0dee573f0db88acdb347862985d83d4eb9d98474e82dbedfc85b9",
     "instruction_tier": "workflow"
   },
   {
@@ -2992,8 +2992,8 @@
     "description": "Use for Site Building work when Codex should design resilient site API integration boundaries, failure states, caching, secrets, and contract tests.",
     "path": ".codex/skills/site-api-integration-boundaries",
     "has_openai_yaml": true,
-    "skill_md_bytes": 1031,
-    "content_sha256": "045d059713ce2036948e5bdd020731be3981a19813f879ca8902a94bddb8985d",
+    "skill_md_bytes": 1451,
+    "content_sha256": "70898b80857c9d89be30183654d5f0c365e9a7872cf054ceabc11cd9d6faf4f2",
     "instruction_tier": "workflow"
   },
   {
@@ -3154,8 +3154,8 @@
     "description": "Use this skill for SQL query plans, indexes, N+1s, pagination, transactions, performance bottlenecks.",
     "path": ".codex/skills/sql-query-plan-optimizer",
     "has_openai_yaml": true,
-    "skill_md_bytes": 999,
-    "content_sha256": "2e2798b6da56f640bf56a563686ef793cd8f34eebaa0987915f6ce62b4e59260",
+    "skill_md_bytes": 1578,
+    "content_sha256": "8ea1373c9de95a4e75f4de3329ea730697a95cd713f4f7311babbd4c9648c544",
     "instruction_tier": "workflow"
   },
   {
@@ -3271,8 +3271,8 @@
     "description": "Use for Telegram work when Codex should implement Telegram Bot API retries, idempotency, update handling, rate limits, errors, and safe logging.",
     "path": ".codex/skills/telegram-bot-api-reliability",
     "has_openai_yaml": true,
-    "skill_md_bytes": 994,
-    "content_sha256": "9dec93dd018f1a684d950229fd7bf3d88893ed8d11eadee1d9c21603c6176e31",
+    "skill_md_bytes": 1329,
+    "content_sha256": "eba443db095caeed0cd9c81adedd8a7afbffff8fb166141896945d77262b53b8",
     "instruction_tier": "workflow"
   },
   {

@@ -10,7 +10,13 @@ description: "Use this skill for CI log analysis, local reproduction, root cause
 1. Locate the first meaningful failing step and pin its revision, environment and failing command before rerunning.
 2. Distinguish deterministic code defects from infrastructure or order-dependent flakes; a green retry alone does not establish a fix.
 
-Use this skill for Programming tasks focused on CI log analysis, local reproduction, root cause isolation, targeted fixes, rerun strategy.
+For [GitHub PR checks](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)
+record event, PR head, base, run ID/attempt and actual checked-out SHA.
+The default pull_request merge ref can differ from the contributor head.
+Compare the same failing command on head and the recorded merge tree; if
+only the latter fails, investigate base interaction. A stale green head or
+superseded attempt cannot clear the failure. Never run untrusted PR code
+with secrets or privileged pull_request_target credentials.
 
 ## Guardrails
 

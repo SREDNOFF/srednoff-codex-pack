@@ -10,7 +10,15 @@ description: "Use this skill for SQL query plans, indexes, N+1s, pagination, tra
 1. Capture the actual query, bound parameters, row estimates and representative execution plan.
 2. Compare index/write cost and lock impact as well as latency; production EXPLAIN ANALYZE requires appropriate approval.
 
-Use this skill for Programming tasks focused on SQL query plans, indexes, N+1s, pagination, transactions, performance bottlenecks.
+## PostgreSQL only ([Supabase](https://github.com/supabase/agent-skills/blob/c9be0e931b7930f7d02126d04774d904c381e7d7/skills/supabase-postgres-best-practices/SKILL.md))
+
+For a selective, stable predicate, compare a partial index to the baseline on
+disposable representative data. Example: `orders(id) WHERE status='pending'`
+for pending orders sorted by id. Refresh statistics, compare EXPLAIN nodes,
+ordered results and actual workload costs. Replay the application's prepared
+query as well: a generic plan with `status=$1` may not imply the predicate.
+Do not extrapolate literal plans or planner costs to latency. Record lock
+timeout, abort threshold and rollback of only the new index before proposing DDL.
 
 ## Guardrails
 
