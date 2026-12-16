@@ -174,6 +174,7 @@ TimeoutError вернул 7 на втором вызове; цена в разм
 |---|---|
 | scripts/check_old_sessions.py, scripts/srednoff-os-doctor.ps1 | Diagnostics: обход и именованный таймаут. Откатывать вместе |
 | scripts/srednoff-os-mcp-inventory.ps1 | Diagnostics: раздельные HOME и секции |
+| scripts/update_installed_library.py, tests/test_compact_discovery.py | После установки обнаружены устаревшие пассивные копии трёх якорей. Обновлять обе копии независимо с проверкой конфликтов. Откат: вернуть updater, восстановить заменённые копии из резервной папки |
 | .codex/skills/quality-cost-skill-kernel/scripts/select_core_capabilities.py, scripts/skill_catalog.py, scripts/srednoff-os-domain-router.ps1 | TargetedProfiles, PilotProfiles, штатные evals. Откатывать вместе |
 | .codex/skills/ppc-budget-bid-optimizer/SKILL.md | TargetedProfiles: проект бюджета, не отчёт; ручная проверка ограничений |
 | .codex/skills/analytics-engineer-agent/{SKILL.md,scripts/event_replay.py} | OfflineFixtures: граница суток, разные имена и пользователи |
@@ -197,6 +198,19 @@ TimeoutError вернул 7 на втором вызове; цена в разм
 Инженерные примеры: Python, Node, TS runtime PASS. BLOCKED: tsc,
 Go и его fuzz seeds, Rust, C++ и Kotlin — нет нужных компиляторов,
 совместимого линкера или настроенного JVM-проекта. Это не PASS.
+
+### Проверка установки
+
+Полный прогон выше относится к d418d3c. После него в компактном проекте
+проверка объединённого индекса прошла, но maintenance-evidence не совпал
+для пассивных github-research, production-review и селектора. Все три файла
+совпали с управляемой базой 9adc22a9. Пробный прогон исправленного updater
+предложил ровно три замены, без конфликтов. Отдельная регрессия после
+поправки: test_compact_discovery (11), test_installation_update (6),
+test_skill_maintenance (19). Проверена независимая защита изменённой копии.
+Личная библиотека диагностируется отдельно: в пользовательском активном
+навыке обнаружены три неверных относительных ссылки и прежним, и новым
+валидаторами. Пользовательские файлы не входят в пакет, не исправлялись.
 
 ## Что не проверено
 

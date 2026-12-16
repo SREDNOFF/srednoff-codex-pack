@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Refresh passive copies of compact project anchors as well as their active
+  copies, preserving local modifications independently in either location.
+
 - Bound Doctor's historical project scan and respect CODEX_HOME during MCP
   inventory. Do not treat environment variables as server commands.
 - Narrow task-specific profiles, distinguish CI failures from setup, and

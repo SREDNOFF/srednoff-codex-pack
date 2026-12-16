@@ -26,10 +26,12 @@ def destinations(relative: Path, home: Path, project: bool = False):
         marker = home / ".codex/srednoff-os/discovery-profile.json"
         compact_mode = marker.is_file() and json.loads(marker.read_text(encoding="utf-8-sig")).get("mode") == "compact"
         parts = relative.parts
-        if compact_mode and parts[:2] == (".codex", "skills") and parts[2] not in DISCOVERY_ANCHORS:
+        if compact_mode and parts[:2] == (".codex", "skills"):
+            # The inventory covers the entire passive library, including anchors.
             yield home / ".codex/srednoff-os/library" / Path(*parts[2:])
-        else:
-            yield home / relative
+            if parts[2] not in DISCOVERY_ANCHORS:
+                return
+        yield home / relative
         return
     yield home / "templates/codex-md-os" / relative
     if relative == Path(".srednoff-package.json"):
