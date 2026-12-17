@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+- Refresh passive copies of compact project anchors as well as their active
+  copies, preserving local modifications independently in either location.
+
+- Bound Doctor's historical project scan and respect CODEX_HOME during MCP
+  inventory. Do not treat environment variables as server commands.
+- Narrow task-specific profiles, distinguish CI failures from setup, and
+  check PostHog retry groups and static MCP Apps bindings offline.
+
+- Fix the SEO frontmatter without renaming `seo`; parse distributed
+  manifests with PyYAML in CI.
+- Add scoped CLI trace, MCP result, PostgreSQL plan and offline GAQL
+  workflows. Retain the bundled SEO checks. See [pilot evidence](docs/skill-pilots.md).
+- Route targeted AI, PR, import, Telegram and citation tasks to existing
+  skills without installing new defaults or changing permissions.
+
 ## v2.3.0
 
 - Preview private evidence-linked lessons, deterministic practice and spaced

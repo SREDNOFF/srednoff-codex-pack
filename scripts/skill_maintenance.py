@@ -29,7 +29,10 @@ def upstream_lock(lock: dict, skills: Path) -> dict:
     canonical = {"staff-debugger-agent", "test-driven-development", "principal-code-reviewer-agent",
                  "source-first-api-verifier", "pr-review-response-agent",
                  "python-async-await-patterns", "typescript-strictness-migration", "database-engineer-agent",
-                 "language-specialist-agent", "property-based-testing"}
+                 "language-specialist-agent", "property-based-testing",
+                 "playwright-cli-task-workflow", "mcp-integration-builder",
+                 "sql-query-plan-optimizer", "google-ads-account-audit",
+                 "analytics-engineer-agent", "mcp-apps-ui-workflow"}
     identities = set()
     for item in lock["components"]:
         repo, revision, path = item["repository"], item["revision"], item["path"]

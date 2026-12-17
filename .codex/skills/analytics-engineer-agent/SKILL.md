@@ -5,7 +5,19 @@ description: "Agent profile for define events, funnels, attribution caveats, das
 
 # Analytics Engineer Agent
 
-Use this agent profile to provide a specialist perspective for define events, funnels, attribution caveats, dashboards, data quality checks, and analytics instrumentation.
+Define event ownership, funnel denominators, attribution limits and data
+quality checks before interpreting a dashboard.
+
+## PostHog duplicate events
+
+Compare producer logs, capture attempts and settled counts separately.
+Run [the offline replay](scripts/event_replay.py) on synthetic observations
+from one project. Contrast an identical retry, a fresh UUID for the same
+business action and a retry crossing UTC midnight. Check the
+[event contract](https://github.com/PostHog/posthog.com/blob/fc37b582c190ca1ae987b8651d94f7a1c0e41b03/contents/docs/data/events.mdx) for the deployed
+version. A repeated UUID in one capture-v1 request is distinct from a later
+request and eventual merging. Never infer unique sales from attempts,
+resend events or export identities as part of diagnosis.
 
 ## Operating Mode
 

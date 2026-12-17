@@ -229,7 +229,23 @@ def select_profile(skills: Path, project: Path, brief: str, budget: str, maximum
         if skill.get("reason") == "direct-brief-alias"
     ]
     tiers = {item["name"]: item.get("instruction_tier") for item in skills_index}
-    for record in selected:
+    # In a narrow task, ungrounded kernel neighbors are fallback candidates,
+    # not extra entrypoints. Never prune routed packs or explicit aliases.
+    direct_names = {item["name"] for item in ordered}
+    focused = direct_names & {
+        "ci-failure-triage", "ci-cd-automation", "pr-review-response-agent",
+        "technical-seo-audit", "ai-search-geo-audit", "google-ads-account-audit",
+        "google-ads-mcp-reporting", "ppc-budget-bid-optimizer", "ppc-strategist-agent",
+        "mcp-integration-builder", "mcp-security-review", "mcp-apps-ui-workflow",
+        "telegram-bot-api-reliability", "site-api-integration-boundaries",
+        "api-contract-test-generator", "playwright-cli-task-workflow",
+        "analytics-engineer-agent", "pytest-fixtures-and-parametrization",
+        "sql-query-plan-optimizer", "seo-structured-data-validation",
+        "requirements-analyst-agent",
+    }
+    compact = bool(focused) or ("posthog" in intent and "staff-debugger-agent" in direct_names)
+    fallback = not compact or packs or budget not in {"lean", "balanced"}
+    for record in selected if fallback else ():
         candidates = [item for item in record.get("mapped_skills", []) if tiers.get(item["name"]) != "legacy-checklist"]
         if candidates:
             ordered.append(candidates[0])

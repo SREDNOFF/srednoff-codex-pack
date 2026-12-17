@@ -77,6 +77,33 @@ class CompactTests(unittest.TestCase):
         self.assertFalse((self.active / "owned-skill/SKILL.md").exists())
         self.assertIn("next", (self.home / "srednoff-os/library/owned-skill/SKILL.md").read_text())
 
+    def test_project_update_refreshes_both_anchor_copies_without_overwriting_custom_files(self):
+        project = self.root / "project"
+        active = project / ".codex/skills"
+        anchor = Path("github-research/SKILL.md")
+        source = self.package / ".codex/skills" / anchor
+        source.parent.mkdir()
+        source.write_text("---\nname: github-research\ndescription: Check sources.\n---\n# Source\n")
+        previous = self.root / "previous"
+        shutil.copytree(self.package, previous)
+        shutil.copytree(previous / ".codex/skills", active)
+        compact.compact(self.package, previous, active, True)
+        passive = project / ".codex/srednoff-os/library" / anchor
+        old = passive.read_text()
+        source.write_text(old + "updated")
+        plan = updater.update(self.package, previous, project, project=True)
+        self.assertFalse(plan["applied"])
+        self.assertEqual(passive.read_text(), old)
+        result = updater.update(self.package, previous, project, apply=True, project=True)
+        self.assertEqual(passive.read_text(), source.read_text())
+        self.assertEqual((active / anchor).read_text(), source.read_text())
+        self.assertEqual((Path(result["backup"]) / passive.relative_to(project)).read_text(), old)
+        self.assertFalse((active / "owned-skill/SKILL.md").exists())
+        passive.write_text(old + "local change")
+        conflict = updater.update(self.package, previous, project, apply=True, project=True)
+        self.assertIn(passive.relative_to(project).as_posix(), conflict["preserved_conflicts"])
+        self.assertEqual(passive.read_text(), old + "local change")
+
     def test_second_compaction_is_idempotent(self):
         self.apply()
         self.assertEqual(self.apply()["manifests_to_retire"], 0)

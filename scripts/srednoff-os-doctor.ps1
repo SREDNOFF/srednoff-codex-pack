@@ -2,6 +2,8 @@ param(
     [string]$ProjectPath = ".",
     [switch]$Json,
     [switch]$RunEvals,
+    [ValidateRange(1, 120)]
+    [int]$OldSessionsTimeoutSeconds = 8,
     [switch]$FixSafe
 )
 
@@ -332,14 +334,9 @@ if (Test-Path -LiteralPath $Automation -PathType Leaf) {
 
 $CodexDocsRoot = Join-Path $HOME "Documents\Codex"
 if (Test-Path -LiteralPath $CodexDocsRoot) {
-    $AgentFiles = Get-ChildItem -LiteralPath $CodexDocsRoot -Recurse -Filter AGENTS.md -File -ErrorAction SilentlyContinue |
-        Where-Object { $_.FullName -notmatch "\\.git\\|node_modules|plugins\\cache|\\codex-benchmark-runs\\|\\.tmp\\|\\.bak\\." }
-    $WarnCount = 0
-    foreach ($File in $AgentFiles) {
-        $Text = Get-Content -LiteralPath $File.FullName -Raw -Encoding UTF8
-        if ($Text -notmatch "Srednoff OS Startup Notification Rule") { $WarnCount++ }
-    }
-    Add-Check -Name "old-sessions" -Status ($(if ($WarnCount -eq 0) { "OK" } else { "WARN" })) -Detail "agents_files=$(@($AgentFiles).Count); missing_srednoff=$WarnCount" -Fix "Run init-codex-project.ps1 for missing project roots"
+    $Scan = & python (Join-Path $ScriptDir "check_old_sessions.py") $CodexDocsRoot $OldSessionsTimeoutSeconds
+    $ScanStatus = if ($LASTEXITCODE -eq 0) { "OK" } else { "WARN" }
+    Add-Check -Name "old-sessions" -Status $ScanStatus -Detail "$Scan" -Fix "Review old project entrypoints; retry incomplete scans with -OldSessionsTimeoutSeconds."
 }
 
 $StaleCore1000 = @(Get-ChildItem -LiteralPath $ProjectRoot -Recurse -File -Filter "*core-1000*" -ErrorAction SilentlyContinue).Count

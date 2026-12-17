@@ -5,6 +5,8 @@ description: "Analyze or draft changes to paid-media bids and budgets using spen
 
 # PPC Budget Bid Optimizer
 Confirm the platform, currency, reporting timezone, conversion/value definition, and permitted account scope.
+Read-only unless the user explicitly approves the exact account, objects,
+new limits and timing. A budget question or a report is not permission to write.
 ## Decisions
 - Separate incomplete days, reporting delay, conversion lag, and seasonality from actual deterioration.
 - Evaluate pacing and marginal return, not only average ROAS. Avoid double-counting conversions across platforms.

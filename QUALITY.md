@@ -2,6 +2,18 @@
 
 This file documents what is currently verified and what is intentionally not promised.
 
+For the [skill pilots](docs/skill-pilots.md), install the test-only dependency
+with `python -m pip install PyYAML==6.0.3` in your development environment.
+Run `python -m unittest discover -s tests -v` from the repository root.
+The YAML suite checks each shipped manifest against the catalog reader.
+Profile fixtures exercise routing, installation, budgets and override refusal;
+they are not live vendor tests or evidence of improved model performance.
+
+The [second audit](docs/skill-audit-round-two.md) compares bounded profiles
+and replays synthetic PostHog events and MCP Apps bindings. Doctor reports
+an incomplete historical scan as WARN, never as proof of full coverage.
+Use `-OldSessionsTimeoutSeconds` for the optional scan (default 8, max 120).
+
 The local EKT preview reports new evidence separately in the
 [EKT report](ENGINEERING_KNOWLEDGE_TRANSFER_REPORT.md).
 
