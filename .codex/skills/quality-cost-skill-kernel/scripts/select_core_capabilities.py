@@ -959,6 +959,11 @@ def estimate_roi(relevance: float, record: dict, budget: str, intent_match: bool
     return value / estimate_context_cost(record, budget)
 
 
+def context_has_risk_signal(brief_haystack: str, project_haystack: str) -> bool:
+    return any(contains_term(brief_haystack, term) or contains_term(project_haystack, term)
+               for term in RISK_TERMS)
+
+
 def score_record(
     record: dict,
     brief_haystack: str,
@@ -966,6 +971,7 @@ def score_record(
     file_blob: str,
     budget: str,
     intent_domains: set[str],
+    risk_present: bool | None = None,
 ) -> float:
     score = 0.0
     for term in record["selection_terms"]:
@@ -988,8 +994,11 @@ def score_record(
     if record["kind"] == "agent" and budget == "lean":
         score -= 1.0
 
-    if group == 3 and any(contains_term(brief_haystack, term) or contains_term(project_haystack, term) for term in RISK_TERMS):
-        score += 3.0
+    if group == 3:
+        if risk_present is None:
+            risk_present = context_has_risk_signal(brief_haystack, project_haystack)
+        if risk_present:
+            score += 3.0
 
     intent_match = record["domain_id"] in intent_domains
     if intent_match:
@@ -1027,8 +1036,10 @@ def select_records(
         raise ValueError("max_items must be positive")
     intent_domains = infer_intent_domains(brief_haystack)
     file_blob = "\n".join(file_names).lower()
+    risk_present = context_has_risk_signal(brief_haystack, project_haystack)
     scored = [
-        (score_record(record, brief_haystack, project_haystack, file_blob, budget, intent_domains), record)
+        (score_record(record, brief_haystack, project_haystack, file_blob, budget, intent_domains,
+                      risk_present=risk_present), record)
         for record in catalog
     ]
     # Stable ties intentionally follow the checked-in catalog's priority order.
@@ -1188,7 +1199,7 @@ PRINCIPAL_BRIEF_ALIASES = (
 
 ENGINEERING_LANGUAGE_RULES = (
     ("api-interface-design", ("webhook", "вебхук"), ("receiver", "endpoint", "handler", "schema", "contract", "validation", "приёмник", "приемник", "обработчик", "схем", "контракт", "валидац")),
-    ("background-jobs-queues", ("webhook", "вебхук"), ("redelivery", "retry", "retries", "dedup", "duplicate delivery", "duplicate deliveries", "duplicate event", "out of order", "idempotent", "idempotency", "повтор", "не по порядку", "порядок событ", "дедуплик", "идемпотент", "дубли")),
+    ("background-jobs-queues", ("webhook", "вебхук"), ("redelivery", "retry", "retries", "dedup", "duplicate delivery", "duplicate deliveries", "duplicate event", "out of order", "reverse-order", "reverse order", "stale snapshot", "stale event", "idempotent", "idempotency", "повтор", "не по порядку", "порядок событ", "обратном порядке", "обратный порядок", "устаревшие состояния", "устаревшие снимки", "запоздалые снимки", "дедуплик", "идемпотент", "дубли")),
     ("test-driven-development", ("python", "typescript", "golang", "go"), ("regression test", "failing unit test", "unit test", "регрессионн", "юнит-тест")),
     ("ai-evals-regression-suite", ("llm", "model eval"), ("paired runs", "grader disagreement")),
     ("docs-information-architect-agent", ("readme",), ("typo", "spelling", "runnable example", "usage example", "опечат", "пример")),
@@ -1281,6 +1292,10 @@ def apply_direct_skill_aliases(enriched: list[dict], skill_index: list[dict], br
     ))
     candidates.append(("data-import-export-pipeline", structured_data_workflow))
     ordinary_workflows = (
+        ("api-interface-design", (
+            ("webhook", "вебхук"), ("payload", "данные", "данных", "событие"),
+            ("invalid", "malformed", "reject", "validate", "невалидн", "некорректн", "отклон", "провер"),
+        )),
         ("release-notes-changelog-automation", (
             ("release note", "заметки к релизу", "заметки о релизе", "заметок к релизу"),
             ("write", "prepare", "generate", "update", "draft", "подготов", "состав", "напиш", "обнов"),
@@ -1307,7 +1322,7 @@ def apply_direct_skill_aliases(enriched: list[dict], skill_index: list[dict], br
                                  for group in groups)) for name, groups in ordinary_workflows)
     # A platform name alone is not a request for conversion analysis.
     matches = {name for name, matched in candidates if matched}
-    # A README spelling correction is not a request to validate or change a 3D asset.
+    # A README spelling correction is not a request to validate or implement a workflow.
     if "docs-information-architect-agent" in matches and any(
             contains_term(brief_haystack, term) for term in ("typo", "spelling", "опечат")):
         if not any(contains_term(brief_haystack, term) for term in (
@@ -1317,6 +1332,14 @@ def apply_direct_skill_aliases(enriched: list[dict], skill_index: list[dict], br
         if not any(contains_term(brief_haystack, term) for term in (
                 "fix texture leak", "fix gpu resource leak", "dispose texture", "освободи текстур", "устрани утеч")):
             matches.discard("webgl-resource-lifecycle")
+        # Match the verb implement, not the noun in "no implementation change".
+        webhook_action = re.search(r"\bimplement\b", brief_haystack) or any(
+            contains_term(brief_haystack, term) for term in (
+                "build webhook", "fix webhook receiver", "validate webhook", "reject invalid webhook",
+                "handle webhook", "реализ", "добавь обработчик", "отклон", "обработай", "исправь обработчик"))
+        if any(contains_term(brief_haystack, term) for term in ("webhook", "вебхук")) and not webhook_action:
+            matches.discard("api-interface-design")
+            matches.discard("background-jobs-queues")
     if not structured_data_workflow and any(contains_term(brief_haystack, term) for term in ("csv module", "модуль csv")):
         matches.discard("data-import-export-pipeline")
     if "docs-information-architect-agent" in matches and re.search(

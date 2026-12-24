@@ -39,6 +39,12 @@ GitHub Actions runs on Windows and Ubuntu:
 | Windows | Benchmark harness regressions, PowerShell parse, PSScriptAnalyzer errors, kernel/source/donor/docs validation, evals, fast skill validation |
 | Ubuntu | Benchmark harness regressions, Bash syntax, ShellCheck, kernel/source/donor/docs validation, portable evals |
 
+## Local Selector Timing
+
+Measure selector implementation changes separately from model benchmarks. Compare revisions on the same host and Python version with the same public catalog, skill metadata, synthetic project fixture, brief set, budget, selection limit and scan mode. For cold-process timing, launch each sample in a new interpreter; this does not imply a cold operating-system cache. For warm timing, load each revision once and run the same briefs in process after an untimed warm-up. Alternate revisions, record the number of samples and selector calls, and report median and range for each mode separately. If instrumenting internal functions, report call counts separately from uninstrumented timing.
+
+Compare selected capability IDs and mapped skill names on the same inputs before interpreting timing. Record revisions, command or harness, fixture and environment, observed errors or skips, and any changed selection. Do not prescribe a timing threshold from a single host or infer model latency, token usage, quality or monetary gains from selector timings. No model invocation, external endpoint or installed hook is necessary for this local measurement.
+
 ## Coding-Agent Benchmark
 
 The benchmark under `benchmarks/` is separate from deterministic release

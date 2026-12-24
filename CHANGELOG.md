@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Reuse the existing task-wide scoring signal once per selector call and
+  the public catalog snapshot once per compaction; preserve scores and order.
+- Focus ordinary English/Russian local webhook payload validation and stale
+  delivery work, keep README-only retry documentation focused, and add an
+  idempotency-key changed-content acceptance example.
+- Reject empty or duplicate selector fixture sets and cases without substantive
+  assertions. Document local repeatable performance measurement separately
+  from model A/B evaluations.
+
 - Focus ordinary release-note, REST cursor pagination, local OpenAPI
   validation, Three.js resource-lifecycle and glTF asset validation briefs.
   Keep numeric “three” and documentation-only requests out of 3D routing;

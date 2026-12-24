@@ -301,8 +301,8 @@
     "description": "Design or revise an HTTP/API contract, including errors, validation, pagination, retries, and backward compatibility.",
     "path": ".codex/skills/api-interface-design",
     "has_openai_yaml": true,
-    "skill_md_bytes": 1142,
-    "content_sha256": "7a6c1bdfcddbab25bc0eb2a634bd2b0f98180da711862ca7563335ab2cf19e68",
+    "skill_md_bytes": 1624,
+    "content_sha256": "5622eed1a6875aa4f43f8ac8f11088be87b04fe053849186f9b974a7d44ca69f",
     "instruction_tier": "workflow"
   },
   {
