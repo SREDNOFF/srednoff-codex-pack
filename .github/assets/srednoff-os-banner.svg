@@ -1,90 +1,34 @@
-<svg width="1280" height="420" viewBox="0 0 1280 420" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
-  <title id="title">Srednoff.Agency Codex Engineering Pack</title>
-  <desc id="desc">Better agents. Better engineers. Engineering workflow routing, quality gates, and knowledge transfer.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="590" viewBox="0 0 1080 590" role="img" aria-labelledby="title desc">
+  <title id="title">Srednoff.Agency — Codex Engineering Pack</title>
+  <desc id="desc">Editorial graphite banner with a geometric stack of working documents. Codex Engineering Pack: selected guidance, testing and evidence.</desc>
   <defs>
-    <linearGradient id="surface" x1="0" y1="0" x2="1280" y2="420" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#07111F"/>
-      <stop offset="0.46" stop-color="#0D172A"/>
-      <stop offset="1" stop-color="#151B2F"/>
+    <linearGradient id="ground" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#101820"/>
+      <stop offset="1" stop-color="#202A35"/>
     </linearGradient>
-    <linearGradient id="signal" x1="164" y1="72" x2="1110" y2="330" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#32D4C0"/>
-      <stop offset="0.43" stop-color="#60A5FA"/>
-      <stop offset="0.72" stop-color="#A78BFA"/>
-      <stop offset="1" stop-color="#F8C14A"/>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#26323D"/>
+      <stop offset="1" stop-color="#19232C"/>
     </linearGradient>
-    <linearGradient id="panel" x1="420" y1="68" x2="908" y2="342" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#111D32"/>
-      <stop offset="1" stop-color="#0B1324"/>
-    </linearGradient>
-    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
-      <path d="M32 0H0V32" stroke="#94A3B8" stroke-opacity="0.08" stroke-width="1"/>
-    </pattern>
-    <filter id="shadow" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
-      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#020617" flood-opacity="0.45"/>
-    </filter>
   </defs>
-
-  <rect width="1280" height="420" rx="30" fill="url(#surface)"/>
-  <rect x="1" y="1" width="1278" height="418" rx="29" stroke="#E2E8F0" stroke-opacity="0.08"/>
-  <rect width="1280" height="420" rx="30" fill="url(#grid)"/>
-
-  <path d="M78 321C206 225 321 195 449 228C573 260 618 117 751 115C878 113 914 245 1031 206C1105 181 1140 108 1201 81" stroke="url(#signal)" stroke-width="3.4" stroke-linecap="round" opacity="0.82"/>
-  <path d="M77 326C205 230 320 200 448 233C572 265 617 122 750 120C877 118 913 250 1030 211C1104 186 1139 113 1200 86" stroke="#E2E8F0" stroke-width="1" stroke-linecap="round" opacity="0.16"/>
-
-  <g opacity="0.9">
-    <text x="78" y="100" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="21" font-weight="800" fill="#67E8F9">SREDNOFF.AGENCY</text>
-    <text x="76" y="163" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="46" font-weight="900" fill="#F8FAFC">Codex Engineering Pack</text>
-    <text x="80" y="206" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="23" font-weight="650" fill="#CBD5E1">Better agents. Better engineers.</text>
-    <text x="80" y="245" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="17" font-weight="560" fill="#94A3B8">principal engineering / human knowledge transfer</text>
+  <rect width="1080" height="590" rx="25" fill="url(#ground)"/>
+  <rect x="22" y="22" width="1036" height="546" rx="15" stroke="#52606B" fill="none"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <path d="M65 70H104" stroke="#D8BE8A" stroke-width="4" stroke-linecap="square"/>
+    <text x="65" y="120" font-size="30" font-weight="700" letter-spacing="3" fill="#D8BE8A">SREDNOFF.AGENCY</text>
+    <text x="62" y="243" font-size="92" font-weight="700" letter-spacing="-3" fill="#F4F2ED">Codex</text>
+    <text x="62" y="325" font-size="67" font-weight="700" letter-spacing="-2" fill="#F4F2ED">Engineering Pack</text>
+    <path d="M65 369H1015" stroke="#52606B" fill="none"/>
+    <text x="65" y="433" font-size="35" fill="#D8DFE5">Selected guidance.</text>
+    <text x="65" y="483" font-size="35" fill="#D8DFE5">Implementation, tests and evidence.</text>
   </g>
-
-  <g>
-    <rect x="80" y="284" width="116" height="38" rx="10" fill="#0B1324" stroke="#32D4C0" stroke-opacity="0.55"/>
-    <text x="138" y="309" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="800" fill="#CCFBF1">CODEX</text>
-    <rect x="208" y="284" width="126" height="38" rx="10" fill="#0B1324" stroke="#60A5FA" stroke-opacity="0.55"/>
-    <text x="271" y="309" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="800" fill="#DBEAFE">SELECTOR</text>
-    <rect x="346" y="284" width="112" height="38" rx="10" fill="#0B1324" stroke="#A78BFA" stroke-opacity="0.55"/>
-    <text x="402" y="309" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="800" fill="#EDE9FE">GATES</text>
-    <rect x="470" y="284" width="106" height="38" rx="10" fill="#0B1324" stroke="#F8C14A" stroke-opacity="0.6"/>
-    <text x="523" y="309" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="800" fill="#FEF3C7">CI</text>
+  <!-- Three offset sheets suggest a working set, without depicting any control plane. -->
+  <g fill="none" stroke-linejoin="round">
+    <path d="M818 72L1015 72 1015 262 818 262Z" stroke="#65717E" stroke-width="2"/>
+    <path d="M794 95H991V285H794Z" fill="#202B35" stroke="#65717E" stroke-width="2"/>
+    <path d="M770 119H967V309H770Z" fill="url(#paper)" stroke="#D8BE8A" stroke-width="2.5"/>
+    <path d="M794 147H942M794 177H894M794 198H942M794 219H930" stroke="#778895" stroke-width="3" stroke-linecap="round"/>
+    <path d="M797 267L812 282 842 252" stroke="#D8BE8A" stroke-width="4" stroke-linecap="round"/>
+    <path d="M858 268H942" stroke="#778895" stroke-width="3" stroke-linecap="round"/>
   </g>
-
-  <g filter="url(#shadow)">
-    <rect x="662" y="62" width="500" height="284" rx="24" fill="url(#panel)" stroke="#CBD5E1" stroke-opacity="0.13"/>
-    <rect x="690" y="92" width="444" height="48" rx="14" fill="#07111F" stroke="#60A5FA" stroke-opacity="0.28"/>
-    <text x="718" y="123" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="850" fill="#E2E8F0">RELEASE CONTROL PLANE</text>
-    <circle cx="1098" cy="116" r="7" fill="#22C55E"/>
-    <text x="1078" y="122" text-anchor="end" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="800" fill="#86EFAC">TESTED</text>
-
-    <g>
-      <rect x="690" y="162" width="134" height="92" rx="16" fill="#0B1324" stroke="#32D4C0" stroke-opacity="0.42"/>
-      <text x="757" y="201" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="34" font-weight="900" fill="#99F6E4">416</text>
-      <text x="757" y="226" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="800" fill="#CBD5E1">SKILLS</text>
-    </g>
-    <g>
-      <rect x="844" y="162" width="134" height="92" rx="16" fill="#0B1324" stroke="#60A5FA" stroke-opacity="0.42"/>
-      <text x="911" y="201" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="34" font-weight="900" fill="#BFDBFE">4500</text>
-      <text x="911" y="226" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="800" fill="#CBD5E1">KERNEL</text>
-    </g>
-    <g>
-      <rect x="998" y="162" width="136" height="92" rx="16" fill="#0B1324" stroke="#F8C14A" stroke-opacity="0.48"/>
-      <text x="1066" y="201" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="34" font-weight="900" fill="#FDE68A">61/61</text>
-      <text x="1066" y="226" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="800" fill="#CBD5E1">ROUTING</text>
-    </g>
-
-    <rect x="690" y="276" width="444" height="40" rx="12" fill="#07111F" stroke="#A78BFA" stroke-opacity="0.28"/>
-    <text x="912" y="301" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="850" fill="#DDD6FE">RIGHT SKILL / RIGHT CONTEXT / RIGHT COST</text>
-  </g>
-
-  <g opacity="0.44">
-    <circle cx="1088" cy="58" r="3" fill="#F8C14A"/>
-    <circle cx="1144" cy="370" r="3" fill="#32D4C0"/>
-    <circle cx="626" cy="76" r="3" fill="#60A5FA"/>
-    <circle cx="1206" cy="190" r="3" fill="#A78BFA"/>
-    <path d="M626 76L690 116M1088 58L1098 116M1144 370L1112 316M1206 190L1134 190" stroke="#CBD5E1" stroke-opacity="0.22"/>
-  </g>
-
-  <text x="1162" y="382" text-anchor="end" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="17" font-weight="900" fill="#F8FAFC">v2.1.2 / NOV 2026</text>
-  <text x="1162" y="404" text-anchor="end" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="650" fill="#94A3B8">srednoff.agency</text>
 </svg>

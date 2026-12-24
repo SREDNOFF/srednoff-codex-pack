@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="735" viewBox="0 0 800 735" role="img" aria-labelledby="title desc">
+  <title id="title">Engineering workflow</title>
+  <desc id="desc">Conceptual five-step workflow: understand the task, select relevant guidance, implement and test, record evidence, then review the result and remaining limits.</desc>
+  <rect width="800" height="735" rx="22" fill="#141D26"/>
+  <rect x="15" y="15" width="770" height="705" rx="13" fill="none" stroke="#52606B"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="42" y="74" font-size="42" font-weight="700" fill="#F4F2ED">Engineering workflow</text>
+    <path d="M42 96H758" stroke="#52606B"/>
+    <g fill="#202B35" stroke="#54636F" stroke-width="1.5">
+      <rect x="112" y="126" width="646" height="99" rx="10"/>
+      <rect x="112" y="241" width="646" height="99" rx="10"/>
+      <rect x="112" y="356" width="646" height="99" rx="10"/>
+      <rect x="112" y="471" width="646" height="99" rx="10"/>
+      <rect x="112" y="586" width="646" height="99" rx="10"/>
+    </g>
+    <path d="M73 174V636" stroke="#81919D" stroke-width="2" fill="none"/>
+    <g fill="#141D26" stroke="#D8BE8A" stroke-width="2">
+      <circle cx="73" cy="175" r="24"/>
+      <circle cx="73" cy="290" r="24"/>
+      <circle cx="73" cy="405" r="24"/>
+      <circle cx="73" cy="520" r="24"/>
+      <circle cx="73" cy="635" r="24"/>
+    </g>
+    <g text-anchor="middle" font-size="25" font-weight="700" fill="#D8BE8A">
+      <text x="73" y="184">1</text>
+      <text x="73" y="299">2</text>
+      <text x="73" y="414">3</text>
+      <text x="73" y="529">4</text>
+      <text x="73" y="644">5</text>
+    </g>
+    <g font-size="34" font-weight="700" fill="#F4F2ED">
+      <text x="138" y="167">Task</text>
+      <text x="138" y="282">Selected guidance</text>
+      <text x="138" y="397">Implementation &amp; tests</text>
+      <text x="138" y="512">Evidence</text>
+      <text x="138" y="627">Review</text>
+    </g>
+    <g font-size="24" fill="#D8DFE5">
+      <text x="138" y="200">Scope, constraints and acceptance</text>
+      <text x="138" y="315">Relevant skills for the work</text>
+      <text x="138" y="430">Changes and local verification</text>
+      <text x="138" y="545">Results, artifacts and gaps</text>
+      <text x="138" y="660">Assess readiness and remaining limits</text>
+    </g>
+  </g>
+</svg>
