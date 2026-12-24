@@ -219,7 +219,8 @@ def selector_module(skills: Path):
 
 
 def select_profile(skills: Path, project: Path, brief: str, budget: str, maximum: int,
-                   max_entrypoint_chars: int | None = None, packs: tuple[str, ...] = ()) -> dict:
+                   max_entrypoint_chars: int | None = None, packs: tuple[str, ...] = (),
+                   *, output: Path | None = None) -> dict:
     if not 1 <= maximum <= 48:
         raise ValueError("max-skills must be between 1 and 48")
     if max_entrypoint_chars is not None and max_entrypoint_chars < 1:
@@ -231,7 +232,9 @@ def select_profile(skills: Path, project: Path, brief: str, budget: str, maximum
     skills_index = module.prepare_skill_index(rows)
     relative_rows = [dict(row, path=os.path.relpath(row["path"], skills.resolve()).replace("\\", "/"))
                      for row in rows]
-    names, _, snippets = module.walk_project(project, max_files=80, read_snippets=True)
+    excluded = (output.resolve(),) if output is not None else ()
+    names, _, snippets = module.walk_project(project, max_files=80, read_snippets=True,
+                                              exclude_paths=excluded)
     intent = module.normalize(brief)
     project_text = module.normalize("\n".join(names) + "\n" + snippets)
     selected = module.enrich_selected(
@@ -427,6 +430,9 @@ def main() -> int:
             project = args.project.resolve()
             if not project.is_dir():
                 raise ValueError("project directory does not exist")
+            if not args.output and not (project / ".agent").resolve().is_relative_to(project):
+                raise ValueError("profile output escapes project")
+            args.output = args.output or project / ".agent" / "skill-profile.json"
             ekt = re.search(r"^[ \t]*EKT[ \t]+(?:QUICK|STANDARD|DEEP|INTERVIEW|BLIND[ \t]+DEBUG|REVIEW|STATUS)(?=[: \t]*$|[ \t]*:)",
                             args.brief, re.IGNORECASE | re.MULTILINE)
             route = route_task(project, args.brief) if args.route or GOD_COMMAND.match(args.brief.strip()) or ekt else None
@@ -434,7 +440,8 @@ def main() -> int:
             if route:
                 maximum = min(maximum, route["max_capabilities"])
             result = select_profile(args.skills_root, project, args.brief, route["budget"] if route else args.budget,
-                                    maximum, args.max_entrypoint_chars, tuple(route["skill_packs"]) if route else ())
+                                    maximum, args.max_entrypoint_chars, tuple(route["skill_packs"]) if route else (),
+                                    output=args.output.resolve())
             if route:
                 result["routing"] = route
                 result["omitted_routed_packs"] = sorted(set(route["skill_packs"]) - set(result["selected"]))
@@ -445,9 +452,6 @@ def main() -> int:
                 retained = result["installation"]["retained_managed_entrypoints"]
                 if retained:
                     print(f"Native cache retained {len(retained)} managed entrypoint(s) from earlier profiles.")
-            if not args.output and not (project / ".agent").resolve().is_relative_to(project):
-                raise ValueError("profile output escapes project")
-            args.output = args.output or project / ".agent" / "skill-profile.json"
         if args.check and args.output:
             if not args.output.exists() or json.loads(args.output.read_text(encoding="utf-8-sig")) != result:
                 raise ValueError("generated artifact is stale")

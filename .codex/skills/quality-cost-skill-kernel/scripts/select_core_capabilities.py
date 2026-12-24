@@ -9,6 +9,7 @@ import json
 import os
 import re
 from collections import Counter
+from collections.abc import Iterable
 from functools import lru_cache
 from pathlib import Path
 
@@ -758,7 +759,8 @@ def safe_read(path: Path, max_chars: int = 20000) -> str:
         return ""
 
 
-def walk_project(project: Path, max_files: int = 260, read_snippets: bool = True) -> tuple[list[str], Counter[str], str]:
+def walk_project(project: Path, max_files: int = 260, read_snippets: bool = True,
+                 *, exclude_paths: Iterable[Path] | None = None) -> tuple[list[str], Counter[str], str]:
     names: list[str] = []
     extensions: Counter[str] = Counter()
     snippets: list[str] = []
@@ -766,17 +768,21 @@ def walk_project(project: Path, max_files: int = 260, read_snippets: bool = True
     if max_files <= 0 or not project.exists():
         return names, extensions, ""
 
+    excluded = {path.resolve() for path in exclude_paths or ()}
     for root, dirs, files in os.walk(project):
         dirs[:] = sorted(name for name in dirs if name not in IGNORE_DIRS and not name.startswith(".cache"))
         rel_root = Path(root).relative_to(project)
         for file_name in sorted(files):
+            path = Path(root) / file_name
+            if excluded and path.resolve() in excluded:
+                continue
             rel = str((rel_root / file_name) if str(rel_root) != "." else Path(file_name)).replace("\\", "/")
             names.append(rel)
             suffix = Path(file_name).suffix.lower()
             if suffix:
                 extensions[suffix] += 1
             if read_snippets and (file_name in KEY_FILES or rel in KEY_FILES):
-                snippets.append(f"\n--- {rel} ---\n{safe_read(Path(root) / file_name)}")
+                snippets.append(f"\n--- {rel} ---\n{safe_read(path)}")
             if len(names) >= max_files:
                 return names, extensions, "\n".join(snippets)
     return names, extensions, "\n".join(snippets)
@@ -830,22 +836,68 @@ def build_skill_index(skills_root: Path) -> list[dict]:
     return sorted(items, key=lambda item: (str(item.get("name", "")), str(item.get("path", ""))))
 
 
+def read_index_rows(skill_index_path: Path) -> list[dict]:
+    items = load_json(skill_index_path)
+    if not isinstance(items, list):
+        raise ValueError(f"invalid skill index: {skill_index_path}")
+    base = skill_index_path.parent.parent if skill_index_path.parent.name == ".codex" else skill_index_path.parent
+    for item in items:
+        if not isinstance(item, dict) or not isinstance(item.get("path"), str) or not item["path"].strip():
+            raise ValueError(f"invalid skill index entry: {skill_index_path}")
+        path = Path(item["path"].replace("\\", "/"))
+        if not path.is_absolute():
+            item["path"] = str((base / path).resolve())
+    return items
+
+
+def read_discovery_mode(marker: Path) -> str:
+    try:
+        state = load_json(marker)
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"invalid compact discovery marker: {marker}") from exc
+    if (not isinstance(state, dict) or type(state.get("schema_version")) is not int
+            or state["schema_version"] != 1 or state.get("mode") not in ("compact", "legacy")):
+        raise ValueError(f"invalid discovery marker: {marker}")
+    return state["mode"]
+
+
+def load_compact_index(skills_root: Path, marker: Path) -> list[dict]:
+    library = marker.parent / "library"
+    own_index = skills_root.parent / "skill-index.json"
+    if not library.is_dir() or not own_index.is_file():
+        raise ValueError(f"compact skills root needs its own passive library and skill index: {skills_root}")
+    try:
+        items = read_index_rows(own_index)
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"invalid compact skill index: {own_index}") from exc
+    if not items:
+        raise ValueError(f"empty compact skill index: {own_index}")
+    names = set()
+    for item in items:
+        name = item.get("name")
+        folder = Path(str(item.get("path", ""))).resolve()
+        if (not isinstance(name, str) or not name.strip() or name in names
+                or not isinstance(item.get("description"), str) or not item["description"].strip()
+                or not (folder.is_relative_to(skills_root.resolve()) or folder.is_relative_to(library.resolve()))
+                or not (folder / "SKILL.md").is_file()):
+            raise ValueError(f"invalid or stale compact skill index entry: {own_index}")
+        names.add(name)
+    return prepare_skill_index(items)
+
+
 def load_skill_index(skill_index_path: Path, skills_root: Path | None) -> list[dict]:
     if skills_root is not None:
         if not skills_root.is_dir():
             raise ValueError(f"skills root directory does not exist: {skills_root}")
+        marker = skills_root.parent / "srednoff-os" / "discovery-profile.json"
+        if marker.exists() and read_discovery_mode(marker) == "compact":
+            return load_compact_index(skills_root, marker)
         built = build_skill_index(skills_root)
         if not built:
             raise ValueError(f"skills root has no skill manifests: {skills_root}")
         return prepare_skill_index(built)
     if skill_index_path.exists():
-        items = load_json(skill_index_path)
-        base = skill_index_path.parent.parent if skill_index_path.parent.name == ".codex" else skill_index_path.parent
-        for item in items:
-            path = Path(str(item.get("path", "")).replace("\\", "/"))
-            if not path.is_absolute():
-                item["path"] = str((base / path).resolve())
-        return prepare_skill_index(items)
+        return prepare_skill_index(read_index_rows(skill_index_path))
     return []
 
 
@@ -1219,8 +1271,16 @@ def apply_direct_skill_aliases(enriched: list[dict], skill_index: list[dict], br
                    for terms in (languages, risks)))
         for name, languages, risks in (*ENGINEERING_LANGUAGE_RULES, *RUSSIAN_ENGINEERING_RULES)
     )
+    structured_data_workflow = all(any(contains_term(brief_haystack, term) for term in terms) for terms in (
+        ("csv", "xlsx", "json"), ("import", "export", "импорт", "экспорт"),
+        ("preview", "invalid row", "duplicate record", "validation", "audit trail", "audit log",
+         "предпросмотр", "предварительн", "невалидн", "дубл", "валидац", "журнал аудита"),
+    ))
+    candidates.append(("data-import-export-pipeline", structured_data_workflow))
     # A platform name alone is not a request for conversion analysis.
     matches = {name for name, matched in candidates if matched}
+    if not structured_data_workflow and any(contains_term(brief_haystack, term) for term in ("csv module", "модуль csv")):
+        matches.discard("data-import-export-pipeline")
     if "docs-information-architect-agent" in matches and re.search(
             r"\b(?:no|without)\s+(?:a\s+)?ci(?:\s+(?:failure|error))?\b|\bбез\s+ошибок\s+ci\b",
             brief_haystack):

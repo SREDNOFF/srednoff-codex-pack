@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Use its own generated skill index when an explicit compact root is
+  selected; reject invalid or missing local metadata instead of falling back.
+- Exclude only the profile report itself from project signals, keeping
+  unchanged previews reproducible. Focus natural import/export task wording.
+- Bind the documented data-import preview to the input and normalized plan
+  revision before apply. Validate planned retained manifests before updating
+  and back up the generated index when it changes. Apply the same manifest
+  preflight to fresh global installs.
+
 - Clarify optional local hook setup and approved script paths in public
   examples; distinguish synthetic fixture evidence from installed host trust.
 
