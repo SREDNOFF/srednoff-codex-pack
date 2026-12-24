@@ -1109,7 +1109,12 @@ def record_mapping_text(record: dict) -> str:
     )
 
 
-def score_skill_mapping(record: dict, skill: dict, record_tokens: set[str]) -> int:
+def mapping_terms(record: dict) -> tuple[str, ...]:
+    return tuple(value for term in record["selection_terms"] if len(value := normalize(term)) > 4)
+
+
+def score_skill_mapping(record: dict, skill: dict, record_tokens: set[str],
+                        normalized_terms: tuple[str, ...] | None = None) -> int:
     skill_text = str(skill.get("_text", ""))
     if not record_tokens:
         record_tokens = tokenize(record_mapping_text(record))
@@ -1150,9 +1155,8 @@ def score_skill_mapping(record: dict, skill: dict, record_tokens: set[str]) -> i
     for hint, domain_id in specialized_domains.items():
         if hint in skill_name and record["domain_id"] != domain_id:
             score -= 8
-    for term in record["selection_terms"]:
-        term_norm = normalize(term)
-        if len(term_norm) > 4 and term_norm in skill_text:
+    for term_norm in mapping_terms(record) if normalized_terms is None else normalized_terms:
+        if term_norm in skill_text:
             score += 2
     return score
 
@@ -1160,8 +1164,9 @@ def score_skill_mapping(record: dict, skill: dict, record_tokens: set[str]) -> i
 def map_existing_skills(record: dict, skill_index: list[dict], limit: int = 3) -> list[dict]:
     scored: list[tuple[int, dict]] = []
     record_tokens = tokenize(record_mapping_text(record))
+    normalized_terms = mapping_terms(record)
     for skill in skill_index:
-        score = score_skill_mapping(record, skill, record_tokens)
+        score = score_skill_mapping(record, skill, record_tokens, normalized_terms)
         if score >= 4:
             scored.append((score, skill))
     # Absolute installation directory length is not evidence of relevance.

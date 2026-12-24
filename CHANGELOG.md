@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Reuse normalized mapping terms per capability and reuse canonical manifest
+  hashes in inventory; preserve mapping results and inventory content.
+- Reject unknown selector fixture labels instead of silently passing misspelled
+  assertions. Add a lossless identifier round-trip proof for data imports.
+- Point release validation to the maintained local and CI gates instead of
+  duplicating historical commands.
+
 - Reuse the existing task-wide scoring signal once per selector call and
   the public catalog snapshot once per compaction; preserve scores and order.
 - Focus ordinary English/Russian local webhook payload validation and stale

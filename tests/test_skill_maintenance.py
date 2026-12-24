@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import skill_catalog as catalog
@@ -73,6 +74,27 @@ class MaintenanceTests(unittest.TestCase):
         after = maintenance.inventory(self.root, self.sources(), "2026-11-16")
         self.assertNotEqual(before, after)
         self.assertEqual(after["records"][0]["behavioral_evidence"], "not-run")
+
+    def test_inventory_reuses_canonical_manifest_hash(self):
+        path = self.skill(self.root).resolve()
+        original = path.read_text(encoding="utf-8")
+        path.write_bytes(b"\xef\xbb\xbf" + original.replace("\n", "\r\n").encode("utf-8"))
+        other = path.parent / "contract.txt"
+        other.write_text("unchanged", encoding="utf-8")
+        manifest_hash = maintenance.canonical_hash(path)
+        resource_hash = maintenance.canonical_hash(other)
+        reads = []
+        read_text = Path.read_text
+        def record(file, *args, **kwargs):
+            if file == path:
+                reads.append(file)
+            return read_text(file, *args, **kwargs)
+        with patch.object(Path, "read_text", record):
+            row = maintenance.inventory(self.root, self.sources(), "2026-11-16")["records"][0]
+        self.assertEqual(row["content_sha256"], manifest_hash)
+        self.assertEqual(row["resources"]["SKILL.md"], manifest_hash)
+        self.assertEqual(row["resources"]["contract.txt"], resource_hash)
+        self.assertEqual(len(reads), 3)
 
     def test_inventory_resource_order_is_portable(self):
         path = self.skill(self.root)

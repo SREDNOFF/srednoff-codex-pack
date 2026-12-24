@@ -36,6 +36,16 @@ def validate_fixtures(fixtures: list[dict]) -> None:
             raise ValueError(f"fixture {fixture_id} must have at least one assertion")
 
 
+def validate_fixture_references(fixtures: list[dict], library: list[dict], kernel: list[dict]) -> None:
+    skill_names = {row["name"] for row in library}
+    labels = skill_names | {record[key] for record in kernel for key in ("id", "domain_id", "capability_slug")}
+    for fixture in fixtures:
+        for field, universe in (("expectedAny", labels), ("expectedAll", labels), ("excludedSkills", skill_names)):
+            unknown = sorted(set(fixture.get(field, [])) - universe)
+            if unknown:
+                raise ValueError(f"fixture {fixture['id']} {field} contains unknown labels: {', '.join(unknown)}")
+
+
 def evaluate(fixtures: list[dict], skills: Path, project: Path, maximum: int = 16,
              project_scan: bool | str = True) -> dict:
     validate_fixtures(fixtures)
@@ -51,6 +61,7 @@ def evaluate(fixtures: list[dict], skills: Path, project: Path, maximum: int = 1
     module = selector_module(skills)
     library = module.prepare_skill_index(index(skills))
     kernel = module.load_json(skills / "quality-cost-skill-kernel/references/core-3000-capabilities.json")
+    validate_fixture_references(fixtures, library, kernel)
     files, _, snippets = module.walk_project(project, max_files=700 if mode == "full" else 80,
                                              read_snippets=True) if mode != "off" else ([], {}, "")
     project_text = module.normalize("\n".join(files) + "\n" + snippets)

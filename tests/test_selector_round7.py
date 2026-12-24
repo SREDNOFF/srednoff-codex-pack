@@ -88,6 +88,26 @@ class SelectorRound7Tests(unittest.TestCase):
                         self.assertEqual(scan.call_count, group3 + 1)
                     self.assertEqual(current, reference)
 
+    def test_mapping_terms_are_normalized_once_without_changing_scores(self):
+        selector = self.selector
+        record = dict(next(row for row in self.kernel if row["domain_id"] == "testing-qa-quality"))
+        record["selection_terms"] = ["Regression test", "regression test", "tiny", "test fixtures"]
+        skills = selector.prepare_skill_index(catalog.index(catalog.SKILLS))
+        tokens = selector.tokenize(selector.record_mapping_text(record))
+        expected = [selector.score_skill_mapping(record, skill, tokens) for skill in skills]
+        terms = selector.mapping_terms(record)
+        self.assertEqual(terms, ("regression test", "regression test", "test fixtures"))
+        self.assertEqual([selector.score_skill_mapping(record, skill, tokens, terms) for skill in skills], expected)
+        original = selector.score_skill_mapping
+        def reference(rec, skill, rec_tokens, normalized_terms=None):
+            return original(rec, skill, rec_tokens)
+        with patch.object(selector, "score_skill_mapping", side_effect=reference):
+            reference_mapping = selector.map_existing_skills(record, skills)
+        with patch.object(selector, "mapping_terms", wraps=selector.mapping_terms) as normalize_terms:
+            actual_mapping = selector.map_existing_skills(record, skills)
+        self.assertEqual(normalize_terms.call_count, 1)
+        self.assertEqual(actual_mapping, reference_mapping)
+
     def test_local_webhook_validation_ordering_and_narrow_documentation(self):
         cases = (
             ("Validate webhook invalid payload", "api-interface-design", {"telegram-bot-api-reliability", "mcp-security-review"}),
