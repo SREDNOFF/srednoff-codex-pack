@@ -36,6 +36,25 @@ results, changed files, and any unverified behavior. Do not commit or publish.
 
 Expected evidence: a failing assertion for a mixed-case label before the fix, passing targeted tests afterwards, and a diff containing only the exercise changes. These expectations are not proof that your run succeeded: verify the actual command output. If testing cannot run, report the reason instead of claiming a pass. Review the final diff with `git diff` (for tracked files) and `git status --short` (for new files). Nothing here permits a push, release, or external access.
 
+## Local webhook receiver exercise
+
+In the same disposable project, preview a profile for an ordinary receiver with duplicate-delivery handling and schema validation. From the package checkout in PowerShell:
+
+```powershell
+python scripts/skill_catalog.py profile --project "$Project" --brief "Implement a local webhook receiver with delivery retries, idempotency, and schema validation; no real secrets or external network" --budget lean --max-skills 4
+```
+
+Use the reviewed selection to test an in-process handler; do not start a live endpoint or use real payloads, signing keys or external services. Define a synthetic event ID, entity ID and integer version. The exercise's state contract is that a higher version wins for the same entity. In a disposable local data store, test malformed input, a valid event, replay of the same event, and delivery of an older version after a newer one. Verify that invalid input produces no durable effect, the duplicate produces one logical durable effect in total, and stale delivery does not overwrite newer state. Include a local retry after a simulated failure between persistence and acknowledgement.
+
+Report which tests actually ran and their results. Local fixtures test the specified idempotency and ordering contract only; they do not prove an external provider's delivery guarantees, authentication, deployment readiness or exactly-once behavior.
+
+Repeat the same exercises with each available model when comparing pack behavior.
+Keep the project fixture, brief, selected profile and acceptance tests identical.
+The selector budget bounds the suggested entrypoints; it does not switch a model
+or set its reasoning effort. Report actual model availability, test results and
+skips separately. A successful smoke test does not establish a model-quality
+advantage over an untested alternative.
+
 ## Srednoff OS Maintenance Workflow
 
 ```powershell

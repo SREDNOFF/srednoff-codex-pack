@@ -9,13 +9,21 @@ from skill_catalog import SKILLS, index, selector_module
 
 
 def evaluate(fixtures: list[dict], skills: Path, project: Path, maximum: int = 16,
-             project_scan: bool = True) -> dict:
+             project_scan: bool | str = True) -> dict:
     if not 1 <= maximum <= 48:
         raise ValueError("max must be between 1 and 48")
+    mode = "auto" if project_scan is True else "off" if project_scan is False else project_scan
+    if mode not in {"auto", "full", "off"}:
+        raise ValueError("project scan must be auto, full, or off")
+    if mode != "off" and not project.is_dir():
+        raise ValueError(f"project directory not found: {project}")
+    if not skills.is_dir():
+        raise ValueError(f"skills root directory not found: {skills}")
     module = selector_module(skills)
     library = module.prepare_skill_index(index(skills))
     kernel = module.load_json(skills / "quality-cost-skill-kernel/references/core-3000-capabilities.json")
-    files, _, snippets = module.walk_project(project, max_files=80, read_snippets=True) if project_scan else ([], {}, "")
+    files, _, snippets = module.walk_project(project, max_files=700 if mode == "full" else 80,
+                                             read_snippets=True) if mode != "off" else ([], {}, "")
     project_text = module.normalize("\n".join(files) + "\n" + snippets)
     mapping_cache = {}
     original_mapping = module.map_existing_skills
@@ -63,13 +71,16 @@ def main() -> int:
     parser.add_argument("--skills-root", type=Path, default=SKILLS)
     parser.add_argument("--project", type=Path, default=Path("."))
     parser.add_argument("--max", type=int, default=16)
-    parser.add_argument("--project-scan", choices=["auto", "off"], default="auto",
+    parser.add_argument("--project-scan", choices=["auto", "full", "off"], default="auto",
                         help="Disable shared project signals for context-free fixtures.")
     args = parser.parse_args()
     if not 1 <= args.max <= 48:
         parser.error("--max must be between 1 and 48")
-    result = evaluate(json.loads(args.fixtures.read_text(encoding="utf-8-sig")),
-                      args.skills_root, args.project.resolve(), args.max, args.project_scan != "off")
+    try:
+        result = evaluate(json.loads(args.fixtures.read_text(encoding="utf-8-sig")),
+                          args.skills_root, args.project.resolve(), args.max, args.project_scan)
+    except (ValueError, OSError) as exc:
+        parser.error(str(exc))
     print(json.dumps(result, indent=2))
     return int(result["failed"] > 0)
 

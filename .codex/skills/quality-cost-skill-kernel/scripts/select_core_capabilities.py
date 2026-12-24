@@ -832,9 +832,12 @@ def build_skill_index(skills_root: Path) -> list[dict]:
 
 def load_skill_index(skill_index_path: Path, skills_root: Path | None) -> list[dict]:
     if skills_root is not None:
+        if not skills_root.is_dir():
+            raise ValueError(f"skills root directory does not exist: {skills_root}")
         built = build_skill_index(skills_root)
-        if built:
-            return prepare_skill_index(built)
+        if not built:
+            raise ValueError(f"skills root has no skill manifests: {skills_root}")
+        return prepare_skill_index(built)
     if skill_index_path.exists():
         items = load_json(skill_index_path)
         base = skill_index_path.parent.parent if skill_index_path.parent.name == ".codex" else skill_index_path.parent
@@ -1129,6 +1132,8 @@ PRINCIPAL_BRIEF_ALIASES = (
 )
 
 ENGINEERING_LANGUAGE_RULES = (
+    ("api-interface-design", ("webhook", "вебхук"), ("receiver", "endpoint", "handler", "schema", "contract", "validation", "приёмник", "приемник", "обработчик", "схем", "контракт", "валидац")),
+    ("background-jobs-queues", ("webhook", "вебхук"), ("redelivery", "retry", "retries", "dedup", "duplicate delivery", "duplicate deliveries", "duplicate event", "out of order", "idempotent", "idempotency", "повтор", "не по порядку", "порядок событ", "дедуплик", "идемпотент", "дубли")),
     ("test-driven-development", ("python", "typescript", "golang", "go"), ("regression test", "failing unit test", "unit test", "регрессионн", "юнит-тест")),
     ("ai-evals-regression-suite", ("llm", "model eval"), ("paired runs", "grader disagreement")),
     ("docs-information-architect-agent", ("readme",), ("typo", "spelling", "runnable example", "usage example", "опечат", "пример")),
@@ -1232,6 +1237,10 @@ def apply_direct_skill_aliases(enriched: list[dict], skill_index: list[dict], br
     if "telegram-bot-api-reliability" in matches and not any(
             term in brief_haystack for term in ("architecture", "архитектур")):
         matches.discard("telegram-bot-solution-architecture")
+    # Keep a provider-specific delivery task specialized unless the task also names a queue.
+    if "telegram-bot-api-reliability" in matches and not any(
+            contains_term(brief_haystack, term) for term in ("queue", "worker", "background job", "очеред", "воркер")):
+        matches.discard("background-jobs-queues")
     if "mcp-integration-builder" in matches:
         matches.add("mcp-security-review")
     for skill_name, _ in candidates:
@@ -1402,7 +1411,7 @@ def main() -> int:
     default_root = Path(__file__).resolve().parents[1]
     parser.add_argument("--catalog", default=str(default_root / "references" / "core-3000-capabilities.json"))
     parser.add_argument("--skill-index", default=None)
-    parser.add_argument("--skills-root", default="")
+    parser.add_argument("--skills-root", default=None)
     parser.add_argument("--project", default=".")
     parser.add_argument("--brief", default="")
     parser.add_argument("--budget", choices=["lean", "balanced", "deep", "turbo"], default="balanced")
@@ -1413,6 +1422,10 @@ def main() -> int:
     args = parser.parse_args()
     if args.max < 1:
         parser.error("--max must be positive")
+    if args.project_scan != "off" and (not args.project.strip() or not Path(args.project).is_dir()):
+        parser.error(f"project directory does not exist: {args.project}")
+    if args.skills_root is not None and not args.skills_root.strip():
+        parser.error("--skills-root must not be empty")
 
     catalog_path = Path(args.catalog)
     # In a checkout, resolve its own metadata before any separate CODEX_HOME.
@@ -1420,13 +1433,16 @@ def main() -> int:
     local_index = default_root.parent.parent / "skill-index.json"
     skill_index_path = Path(args.skill_index) if args.skill_index else local_index
     catalog = load_json(catalog_path)
-    skills_root = Path(args.skills_root) if args.skills_root else None
+    skills_root = Path(args.skills_root) if args.skills_root is not None else None
     if skills_root is None and not skill_index_path.exists():
         if args.skill_index is None:
             skills_root = default_root.parent
         else:
             parser.error(f"skill index not found: {skill_index_path}")
-    skill_index = load_skill_index(skill_index_path, skills_root)
+    try:
+        skill_index = load_skill_index(skill_index_path, skills_root)
+    except ValueError as exc:
+        parser.error(str(exc))
     skill_names = {str(skill.get("name", "")) for skill in skill_index}
     for skill_name, _ in (*DIRECT_SKILL_ALIASES, *PRINCIPAL_BRIEF_ALIASES):
         if skill_name not in skill_names:

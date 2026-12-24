@@ -253,7 +253,7 @@ def select_profile(skills: Path, project: Path, brief: str, budget: str, maximum
         "google-ads-mcp-reporting", "ppc-budget-bid-optimizer", "ppc-strategist-agent",
         "mcp-integration-builder", "mcp-security-review", "mcp-apps-ui-workflow",
         "telegram-bot-api-reliability", "site-api-integration-boundaries",
-        "api-contract-test-generator", "playwright-cli-task-workflow",
+        "api-contract-test-generator", "api-interface-design", "playwright-cli-task-workflow",
         "analytics-engineer-agent", "pytest-fixtures-and-parametrization",
         "sql-query-plan-optimizer", "seo-structured-data-validation",
         "requirements-analyst-agent",

@@ -7,26 +7,28 @@ Validation is the release evidence layer for Srednoff OS.
 Use the tested Python 3.12 environment. The test-only dependency is PyYAML 6.0.3 (see QUALITY.md and the CI workflow). Run both `python -m unittest discover -s tests -v` and `python -m unittest discover -s benchmarks -p "test_*.py" -v` separately. Report passed, failed and skipped counts for each suite. An optional engineering-example run (`python scripts/validate_engineering_examples.py`) reports BLOCKED for missing toolchains; overall PARTIAL can exit zero. Do not equate this with comprehensive language coverage. Local results are distinct from CI at the matching commit.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File ".\scripts\test-srednoff-os-selector.ps1"
-powershell -ExecutionPolicy Bypass -File ".\scripts\test-srednoff-os-v211.ps1"
-powershell -ExecutionPolicy Bypass -File ".\scripts\test-srednoff-os-v212.ps1"
-powershell -ExecutionPolicy Bypass -File ".\scripts\test-srednoff-os-security-fixtures.ps1"
-powershell -ExecutionPolicy Bypass -File ".\scripts\test-srednoff-os-profiles.ps1"
-powershell -ExecutionPolicy Bypass -File ".\scripts\test-srednoff-os-quality-modes.ps1"
-powershell -ExecutionPolicy Bypass -File ".\scripts\test-srednoff-os-policies.ps1"
-powershell -ExecutionPolicy Bypass -File ".\scripts\test-srednoff-os-bundles.ps1"
-powershell -ExecutionPolicy Bypass -File ".\scripts\test-srednoff-os-agents.ps1"
-powershell -ExecutionPolicy Bypass -File ".\scripts\test-srednoff-os-ru-cli.ps1"
-powershell -ExecutionPolicy Bypass -File ".\scripts\test-srednoff-os-neuraldeep-registry.ps1"
-powershell -ExecutionPolicy Bypass -File ".\scripts\test-srednoff-os-neuraldeep-importer.ps1"
-powershell -ExecutionPolicy Bypass -File ".\scripts\validate-quality-cost-kernel.ps1"
-powershell -ExecutionPolicy Bypass -File ".\scripts\validate-source-registry.ps1"
-powershell -ExecutionPolicy Bypass -File ".\scripts\validate-donor-research.ps1"
-powershell -ExecutionPolicy Bypass -File ".\scripts\validate-docs.ps1"
-powershell -ExecutionPolicy Bypass -File ".\scripts\quick-validate-all-skills.ps1" -Mode fast
+& ".\scripts\test-srednoff-os-selector.ps1"
+& ".\scripts\test-srednoff-os-v211.ps1"
+& ".\scripts\test-srednoff-os-v212.ps1"
+& ".\scripts\test-srednoff-os-security-fixtures.ps1"
+& ".\scripts\test-srednoff-os-profiles.ps1"
+& ".\scripts\test-srednoff-os-quality-modes.ps1"
+& ".\scripts\test-srednoff-os-policies.ps1"
+& ".\scripts\test-srednoff-os-bundles.ps1"
+& ".\scripts\test-srednoff-os-agents.ps1"
+& ".\scripts\test-srednoff-os-ru-cli.ps1"
+& ".\scripts\test-srednoff-os-neuraldeep-registry.ps1"
+& ".\scripts\test-srednoff-os-neuraldeep-importer.ps1"
+& ".\scripts\validate-quality-cost-kernel.ps1"
+& ".\scripts\validate-source-registry.ps1"
+& ".\scripts\validate-donor-research.ps1"
+& ".\scripts\validate-docs.ps1"
+& ".\scripts\quick-validate-all-skills.ps1" -Mode fast
 & ".\scripts\srednoff-os-doctor.ps1" -ProjectPath . -RunEvals
 python -m unittest discover -s benchmarks -p "test_*.py" -v
 ```
+
+Run the reviewed scripts from the package checkout in an approved PowerShell environment. If policy prevents execution, report the check as unavailable and follow your administrator's approved procedure; do not override the restriction. Synthetic hook fixtures test the package's own handler contract, not installed-host event compatibility or runtime hook trust.
 
 ## CI Gate
 

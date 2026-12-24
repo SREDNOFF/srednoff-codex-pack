@@ -323,7 +323,7 @@
     {
       "name": "background-jobs-queues",
       "description_chars": 97,
-      "body_words": 208,
+      "body_words": 285,
       "findings": [],
       "validation": "structural-only"
     },

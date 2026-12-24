@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Clarify optional local hook setup and approved script paths in public
+  examples; distinguish synthetic fixture evidence from installed host trust.
+
+- Route ordinary local webhook processing and redelivery tasks to relevant
+  API and queue guidance, with synthetic ordering and duplicate-delivery checks.
+- Reject missing explicit selector project/skill roots and orphaned nonempty
+  passive libraries before a fresh global install. Add focused regression cases.
+
 - Refuse conflicting existing global installation files before copying; retain
   unrelated private skills and generate the Bash legacy discovery index with
   Python even without PowerShell.

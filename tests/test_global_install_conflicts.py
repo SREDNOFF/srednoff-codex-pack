@@ -54,11 +54,29 @@ class GlobalInstallTests(unittest.TestCase):
         self.assertIn("technical-writer-agent/SKILL.md", result.stderr)
         self.assertEqual(snapshot(), before)
 
+    def check_orphaned_passive_state(self, kind):
+        for legacy in (False, True):
+            with self.subTest(legacy=legacy):
+                self.home = self.root / ("legacy orphan home" if legacy else "compact orphan home")
+                self.home.mkdir()
+                self.env["CODEX_HOME"] = str(self.home)
+                private = self.home / "srednoff-os/library/technical-writer-agent/SKILL.md"
+                private.parent.mkdir(parents=True)
+                private.write_text("---\nname: technical-writer-agent\ndescription: Private.\n---\n# Orphaned private passive workflow\n")
+                def snapshot():
+                    return {p.relative_to(self.home).as_posix(): p.read_bytes() if p.is_file() else None for p in self.home.rglob("*")}
+                before = snapshot()
+                result = self.install(kind, legacy=legacy)
+                self.assertTrue(snapshot() == before, "fresh installer must not modify an orphaned passive library")
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("srednoff-os/library", result.stderr)
+
     def check_legacy(self, kind):
         private = self.home / "skills/private-custom-skill/SKILL.md"
         private.parent.mkdir(parents=True)
         private.write_text("---\nname: private-custom-skill\ndescription: Private local workflow.\n---\n# Private\n")
         before = private.read_bytes()
+        (self.home / "srednoff-os/library").mkdir(parents=True)  # Empty state does not block a fresh install.
         template_docs = self.home / "templates/codex-md-os/docs"
         template_docs.mkdir(parents=True)
         shutil.copyfile(REPO / "docs/README.md", template_docs / "README.md")
@@ -76,12 +94,20 @@ class GlobalInstallTests(unittest.TestCase):
         self.check_conflicts("bash")
 
     @unittest.skipUnless(BASH, "Bash unavailable")
+    def test_bash_orphaned_passive_state_before_writes(self):
+        self.check_orphaned_passive_state("bash")
+
+    @unittest.skipUnless(BASH, "Bash unavailable")
     def test_bash_legacy_builds_index_and_preserves_unrelated_skill(self):
         self.check_legacy("bash")
 
     @unittest.skipUnless(PS, "PowerShell unavailable")
     def test_powershell_conflict_before_writes(self):
         self.check_conflicts("powershell")
+
+    @unittest.skipUnless(PS, "PowerShell unavailable")
+    def test_powershell_orphaned_passive_state_before_writes(self):
+        self.check_orphaned_passive_state("powershell")
 
     @unittest.skipUnless(PS, "PowerShell unavailable")
     def test_powershell_legacy_builds_index_and_preserves_unrelated_skill(self):

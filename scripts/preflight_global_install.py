@@ -19,6 +19,13 @@ def preflight(package: Path, home: Path) -> None:
     # These personal files retain the installers' documented special handling.
     for relative in (Path("AGENTS.md"), Path("code_review.md"), Path("skill-index.json")):
         project_path(home, relative)
+    # A passive library belongs to a managed discovery profile; without its
+    # marker an existing nonempty library might contain interrupted or private
+    # state. Refuse before copying (including legacy installs); an empty
+    # directory alone is harmless.
+    library = project_path(home, Path("srednoff-os/library"), directory=True)
+    if library.is_dir() and any(library.iterdir()):
+        raise ValueError("unrecognized passive state in srednoff-os/library; no installation files copied. Review and resolve before installing.")
     files = [package / name for name in ("AGENTS.md", "code_review.md", ".srednoff-package.json", ".codex/skill-index.json")]
     for root in ROOTS:
         folder = package / root
