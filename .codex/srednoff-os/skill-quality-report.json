@@ -239,7 +239,7 @@
     {
       "name": "api-contract-test-generator",
       "description_chars": 97,
-      "body_words": 318,
+      "body_words": 439,
       "findings": [],
       "validation": "structural-only"
     },
@@ -316,7 +316,7 @@
     {
       "name": "backend-engineer-agent",
       "description_chars": 263,
-      "body_words": 277,
+      "body_words": 367,
       "findings": [],
       "validation": "structural-only"
     },
@@ -617,7 +617,7 @@
     {
       "name": "cross-language-test-gate",
       "description_chars": 102,
-      "body_words": 225,
+      "body_words": 299,
       "findings": [],
       "validation": "structural-only"
     },
@@ -666,7 +666,7 @@
     {
       "name": "data-import-export-pipeline",
       "description_chars": 98,
-      "body_words": 273,
+      "body_words": 349,
       "findings": [],
       "validation": "structural-only"
     },
@@ -687,14 +687,14 @@
     {
       "name": "database-engineer-agent",
       "description_chars": 272,
-      "body_words": 242,
+      "body_words": 339,
       "findings": [],
       "validation": "structural-only"
     },
     {
       "name": "database-schema-migration-auditor",
       "description_chars": 126,
-      "body_words": 164,
+      "body_words": 235,
       "findings": [],
       "validation": "structural-only"
     },
@@ -1023,7 +1023,7 @@
     {
       "name": "frontend-ui-engineering",
       "description_chars": 160,
-      "body_words": 143,
+      "body_words": 225,
       "findings": [],
       "validation": "structural-only"
     },
@@ -1366,7 +1366,7 @@
     {
       "name": "localization-i18n-engineering",
       "description_chars": 95,
-      "body_words": 112,
+      "body_words": 229,
       "findings": [],
       "validation": "structural-only"
     },
@@ -1562,7 +1562,7 @@
     {
       "name": "monorepo-boundary-architecture",
       "description_chars": 119,
-      "body_words": 113,
+      "body_words": 308,
       "findings": [],
       "validation": "structural-only"
     },
@@ -1604,7 +1604,7 @@
     {
       "name": "mutation-testing-strategy",
       "description_chars": 115,
-      "body_words": 120,
+      "body_words": 348,
       "findings": [],
       "validation": "structural-only"
     },
@@ -1779,7 +1779,7 @@
     {
       "name": "postgres-lock-budget-migrations",
       "description_chars": 93,
-      "body_words": 70,
+      "body_words": 282,
       "findings": [],
       "validation": "structural-only"
     },
@@ -1842,7 +1842,7 @@
     {
       "name": "principal-architect-agent",
       "description_chars": 111,
-      "body_words": 163,
+      "body_words": 371,
       "findings": [],
       "validation": "structural-only"
     },
@@ -1919,7 +1919,7 @@
     {
       "name": "property-based-testing",
       "description_chars": 122,
-      "body_words": 117,
+      "body_words": 192,
       "findings": [],
       "validation": "structural-only"
     },
@@ -1940,7 +1940,7 @@
     {
       "name": "pytest-fixtures-and-parametrization",
       "description_chars": 200,
-      "body_words": 447,
+      "body_words": 545,
       "findings": [],
       "validation": "structural-only"
     },
@@ -1975,7 +1975,7 @@
     {
       "name": "python-packaging-pyproject-poetry-uv",
       "description_chars": 221,
-      "body_words": 441,
+      "body_words": 611,
       "findings": [],
       "validation": "structural-only"
     },
@@ -1989,14 +1989,14 @@
     {
       "name": "python-typing-and-mypy-strictness",
       "description_chars": 173,
-      "body_words": 395,
+      "body_words": 485,
       "findings": [],
       "validation": "structural-only"
     },
     {
       "name": "qa-automation-agent",
       "description_chars": 101,
-      "body_words": 122,
+      "body_words": 429,
       "findings": [],
       "validation": "structural-only"
     },
@@ -2080,7 +2080,7 @@
     {
       "name": "refactoring-coach-agent",
       "description_chars": 260,
-      "body_words": 249,
+      "body_words": 339,
       "findings": [],
       "validation": "structural-only"
     },
@@ -2486,7 +2486,7 @@
     {
       "name": "storybook-interaction-tests",
       "description_chars": 103,
-      "body_words": 116,
+      "body_words": 212,
       "findings": [],
       "validation": "structural-only"
     },
@@ -2626,14 +2626,14 @@
     {
       "name": "test-architect-agent",
       "description_chars": 263,
-      "body_words": 276,
+      "body_words": 569,
       "findings": [],
       "validation": "structural-only"
     },
     {
       "name": "test-driven-development",
       "description_chars": 94,
-      "body_words": 272,
+      "body_words": 406,
       "findings": [],
       "validation": "structural-only"
     },

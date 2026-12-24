@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Local form fixture</title></head>
+<body>
+  <form id="editor">
+    <label for="label">Label</label>
+    <input id="label" name="label">
+    <button type="submit">Save</button>
+  </form>
+  <p role="alert" id="error" hidden></p>
+  <p role="status" id="saved">Original</p>
+  <script>
+    const form = document.getElementById('editor');
+    const error = document.getElementById('error');
+    const saved = document.getElementById('saved');
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const value = new FormData(form).get('label').trim();
+      if (!value) {
+        error.textContent = 'Label is required';
+        error.hidden = false;
+        return;
+      }
+      error.hidden = true;
+      error.textContent = '';
+      saved.textContent = value;
+    });
+  </script>
+</body>
+</html>

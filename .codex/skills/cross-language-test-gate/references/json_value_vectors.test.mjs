@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+
+const vectors = JSON.parse(readFileSync(new URL('./json_value_vectors.json', import.meta.url), 'utf8'));
+
+function classify(payload) {
+  if (!Object.hasOwn(payload, 'value')) return { kind: 'missing' };
+  const value = payload.value;
+  if (value === null) return { kind: 'null' };
+  if (typeof value === 'boolean') return { kind: 'boolean', value };
+  if (Number.isInteger(value)) return { kind: 'integer', value };
+  if (typeof value === 'string') return { kind: 'text', value };
+  return { kind: 'error', code: 'unsupported-value' };
+}
+
+function truthinessMutant(payload) {
+  return classify({ value: payload.value || null });
+}
+
+test('shared contract', () => {
+  for (const vector of vectors) {
+    assert.deepStrictEqual(classify(vector.input), vector.expected, vector.id);
+  }
+});
+
+test('truthiness mutant rejected', () => {
+  const vector = vectors.find(row => row.id === 'zero');
+  assert.throws(() => assert.deepStrictEqual(truthinessMutant(vector.input), vector.expected), {
+    name: 'AssertionError'
+  });
+});

@@ -1,0 +1,37 @@
+"""Disposable SQLite example of an app-level revision predicate, not a PostgreSQL test."""
+
+import sqlite3
+import unittest
+
+
+def backfill(connection, record_id, observed_value, observed_revision):
+    with connection:
+        result = connection.execute(
+            "UPDATE items SET new_value=? WHERE id=? AND revision=? AND new_value IS NULL",
+            (observed_value, record_id, observed_revision),
+        )
+    return result.rowcount
+
+
+class BackfillRevisionTests(unittest.TestCase):
+    def test_stale_backfill_and_restart_preserve_newer_application_write(self):
+        with sqlite3.connect(":memory:") as connection:
+            connection.execute("CREATE TABLE items (id INTEGER PRIMARY KEY, old_value INTEGER, "
+                               "new_value INTEGER, revision INTEGER NOT NULL)")
+            connection.executemany("INSERT INTO items VALUES (?, ?, NULL, 1)", [(1, 7), (2, 4)])
+            connection.commit()
+            stale = connection.execute("SELECT old_value, revision FROM items WHERE id=1").fetchone()
+            # The application commits a newer revision while the logical backfill is paused.
+            with connection:
+                connection.execute("UPDATE items SET old_value=9,new_value=9,revision=2 WHERE id=1")
+            self.assertEqual(backfill(connection, 1, *stale), 0)
+            self.assertEqual(backfill(connection, 2, 4, 1), 1)
+            # Replay after a committed batch; completed rows are not changed again.
+            self.assertEqual(backfill(connection, 1, *stale), 0)
+            self.assertEqual(backfill(connection, 2, 4, 1), 0)
+            self.assertEqual(connection.execute("SELECT id,new_value,revision FROM items ORDER BY id").fetchall(),
+                             [(1, 9, 2), (2, 4, 1)])
+
+
+if __name__ == "__main__":
+    unittest.main()

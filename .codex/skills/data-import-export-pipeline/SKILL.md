@@ -20,6 +20,10 @@ Bind each approved preview to the input and normalized import-plan revision. If 
 
 Distinguish identifiers from quantities and preserve identifier text through import, storage and export. Exercise an isolated fixture with IDs `0012` and `9007199254740993`, a zero quantity, a quoted comma and a quoted multiline cell. Verify exactly two records, exact identifier text and cell values after round-trip; reject unsupported or lossy conversions rather than silently repairing them. Use the actual format parser and consumer contract; a CSV split or passing source-only type check is not round-trip evidence.
 
+For streamed text imports, exercise the same Unicode fixture in whole-buffer and one-byte chunks; split a multibyte character and a quoted record across chunks. Preserve decoder/parser state through chunk boundaries and flush at EOF. Under a strict encoding contract, truncated final bytes must fail rather than report a complete import. See [Python incremental decoding](https://docs.python.org/3/library/codecs.html#incrementaldecoder-objects) and the [Encoding Standard](https://encoding.spec.whatwg.org/#interface-textdecoder).
+
+From this skill's directory, run `python -B references/streamed_text_fixture.py` for three synthetic checks (no application pipeline or external I/O).
+
 ## Guardrails
 
 - Do not bulk import, overwrite, or delete user data without explicit confirmation.

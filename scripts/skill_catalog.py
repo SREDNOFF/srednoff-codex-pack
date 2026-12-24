@@ -268,7 +268,8 @@ def select_profile(skills: Path, project: Path, brief: str, budget: str, maximum
         "data-import-export-pipeline", "ai-evals-regression-suite",
         "data-table-grid-ux", "python-async-await-patterns",
         "release-notes-changelog-automation", "webgl-resource-lifecycle",
-        "gltf-validation-release-gate",
+        "gltf-validation-release-gate", "typescript-strictness-migration",
+        "database-engineer-agent", "code-simplification", "technical-writer-agent",
     }
     compact = bool(focused) or ("posthog" in intent and "staff-debugger-agent" in direct_names)
     fallback = not compact or packs or budget not in {"lean", "balanced"}

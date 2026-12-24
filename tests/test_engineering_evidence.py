@@ -1,7 +1,10 @@
 import importlib.util
 import hashlib
+import json
 from pathlib import Path
 import shutil
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import unittest
 
@@ -127,6 +130,38 @@ class EngineeringEvidenceTest(unittest.TestCase):
 
 
 class JUnitEvidenceTest(unittest.TestCase):
+    def test_junit_all_skipped_is_blocked_without_observed_pass(self):
+        skipped = evidence.junit_data(b'<testsuite tests="1" skipped="1"><testcase name="case"><skipped/></testcase></testsuite>')
+        result = evidence.compare_junit(skipped, skipped)
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertEqual(result["after_observed_passes"], 0)
+        self.assertEqual(result["recovered"], [])
+        self.assertEqual(result["newly_skipped"], [])
+
+    def test_junit_cli_observes_recovery_and_never_accepts_skip_only(self):
+        cases = (
+            (b'<testcase name="target"><skipped/></testcase>', b'<testcase name="target"><skipped/></testcase>', 2, "BLOCKED", 0),
+            (b'<testcase name="target"><failure/></testcase>', b'<testcase name="target"/>', 0, "PASS", 1),
+            (b'<testcase name="target"/>', b'<testcase name="target"><failure/></testcase>', 1, "FAIL", 0),
+        )
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            before, after = root / "before.xml", root / "after.xml"
+            unchanged_skip = b'<testcase name="unaffected"><skipped/></testcase>'
+            for left, right, code, status, observed in cases:
+                with self.subTest(status=status):
+                    before.write_bytes(b'<testsuite tests="2">' + left + unchanged_skip + b'</testsuite>')
+                    after.write_bytes(b'<testsuite tests="2">' + right + unchanged_skip + b'</testsuite>')
+                    result = subprocess.run([sys.executable, "-B", str(ROOT / "scripts/engineering_evidence.py"),
+                                             "compare-junit", str(before), str(after)], cwd=root,
+                                            capture_output=True, text=True, timeout=30)
+                    self.assertEqual(result.returncode, code, result.stdout + result.stderr)
+                    data = json.loads(result.stdout)
+                    self.assertEqual(data["status"], status)
+                    self.assertEqual(data["after_observed_passes"], observed)
+                    self.assertEqual(data["recovered"], [["", "target"]] if status == "PASS" else [])
+                    self.assertEqual(data["scope"], "report comparison only; execution provenance not verified")
+
     def test_junit_rejects_unaccounted_suite_failures(self):
         with self.assertRaisesRegex(ValueError, "inconsistent"):
             evidence.junit_data(b'<testsuite tests="1" failures="1"><testcase name="case"/></testsuite>')
@@ -169,3 +204,43 @@ class JUnitEvidenceTest(unittest.TestCase):
             )
             with self.assertRaisesRegex(ValueError, "ambiguous"):
                 evidence.junit_cases(report)
+
+
+class LocalSkillExamplesTest(unittest.TestCase):
+    def run_example(self, skill, filename, *args):
+        script = ROOT / ".codex/skills" / skill / "references" / filename
+        with TemporaryDirectory() as directory:
+            return subprocess.run([sys.executable, "-B", str(script), *args], cwd=directory,
+                                  capture_output=True, text=True, timeout=30)
+
+    def test_tdd_example_fails_on_intended_behavior_then_passes(self):
+        before = self.run_example("test-driven-development", "local_red_green.py", "--baseline")
+        self.assertEqual(before.returncode, 1, before.stdout + before.stderr)
+        self.assertIn("FAIL: test_mixed_case_label", before.stderr)
+        self.assertIn("Ran 2 tests", before.stderr)
+        self.assertIn("failures=1", before.stderr)
+        after = self.run_example("test-driven-development", "local_red_green.py")
+        self.assertEqual(after.returncode, 0, after.stdout + after.stderr)
+        self.assertIn("Ran 2 tests", after.stderr)
+        self.assertIn("OK", after.stderr)
+
+    def test_architect_and_qa_examples_execute_their_local_contracts(self):
+        for skill, filename, count in (("test-architect-agent", "local_layer_contract.py", 3),
+                                       ("qa-automation-agent", "local_form_contract.py", 2)):
+            with self.subTest(skill=skill):
+                result = self.run_example(skill, filename)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn(f"Ran {count} tests", result.stderr)
+                self.assertIn("OK", result.stderr)
+
+    def test_qa_local_oracle_rejects_deliberate_invalid_state_mutation(self):
+        result = self.run_example("qa-automation-agent", "local_form_contract.py", "--mutant")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("FAIL: test_invalid_submission_preserves_existing_value", result.stderr)
+        self.assertIn("Ran 2 tests", result.stderr)
+        self.assertIn("failures=1", result.stderr)
+
+    def test_optional_browser_example_missing_tool_is_blocked(self):
+        result = self.run_example("qa-automation-agent", "local_browser_form.py", "--chromium", "missing-chromium")
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn("BLOCKED", result.stdout)

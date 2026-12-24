@@ -30,5 +30,39 @@ class TaskGroupOwnershipTest(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(cleaned.is_set())
 
 
+@unittest.skipUnless(hasattr(asyncio.Queue, "shutdown"), "Python 3.13+ required for queue shutdown")
+class QueueShutdownTests(unittest.IsolatedAsyncioTestCase):
+    async def test_graceful_shutdown_drains_and_rejects_new_work(self):
+        queue = asyncio.Queue(maxsize=2)
+        queued = ("a", "b")
+        for item in queued:
+            queue.put_nowait(item)
+        queue.shutdown()
+        with self.assertRaises(asyncio.QueueShutDown):
+            queue.put_nowait("c")
+        completed = []
+        for _ in queued:
+            completed.append(await asyncio.wait_for(queue.get(), timeout=2))
+            queue.task_done()
+        await asyncio.wait_for(queue.join(), timeout=2)
+        self.assertEqual(completed, list(queued))
+        self.assertEqual(set(queued) - set(completed), set())
+        with self.assertRaises(asyncio.QueueShutDown):
+            queue.get_nowait()
+
+    async def test_immediate_shutdown_does_not_prove_processing(self):
+        queue = asyncio.Queue(maxsize=2)
+        queued = ("a", "b")
+        for item in queued:
+            queue.put_nowait(item)
+        completed = []
+        queue.shutdown(immediate=True)
+        await asyncio.wait_for(queue.join(), timeout=2)
+        self.assertEqual(completed, [])
+        self.assertEqual(set(queued) - set(completed), {"a", "b"})
+        with self.assertRaises(asyncio.QueueShutDown):
+            queue.get_nowait()
+
+
 if __name__ == "__main__":
     unittest.main()

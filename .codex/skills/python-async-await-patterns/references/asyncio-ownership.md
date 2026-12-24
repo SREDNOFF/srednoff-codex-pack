@@ -21,8 +21,17 @@ examples; see [third-party notices](THIRD_PARTY_NOTICES.md).
 - Confirm exception-group and cancellation-count behavior on the target
   minor release before using a test about simultaneous internal/external
   cancellation. Start with the single-cancellation invariant.
+- Python 3.13+ adds [`Queue.shutdown()`](https://docs.python.org/3.13/library/asyncio-queue.html#asyncio.Queue.shutdown).
+  Graceful shutdown permits draining queued work; immediate shutdown can
+  release `join()` despite discarded work. Track completed and discarded
+  item IDs separately, reject new work after shutdown, and do not infer
+  durable processing from `join()` alone. On older versions retain the
+  existing explicit shutdown mechanism, not a call to an unavailable API.
 
 From this skill directory run
 `python references/test_asyncio_ownership.py` on Python 3.11+.
 The fixture forces "sibling entered" before failure and proves group exit
 does not occur before cancellation cleanup.
+
+The same file includes graceful and immediate queue-shutdown fixtures on
+Python 3.13+; earlier versions report those cases as skipped, not passed.

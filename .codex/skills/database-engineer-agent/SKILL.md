@@ -33,3 +33,7 @@ For PostgreSQL isolation, write skew, serialization retries or transaction
 idempotency, use the local [transaction retry playbook](references/postgres-transaction-retries.md)
 and the pinned [PostgreSQL 17 isolation source](https://github.com/postgres/postgres/blob/359defb5f233eee7491f4e8b5fe76b82169715f2/doc/src/sgml/mvcc.sgml).
 Run two-session scenarios only in a disposable test database.
+
+## Retry-decision evidence
+
+Review the transaction owner's retry boundary separately from the database engine's isolation behavior. Run `python references/test_transaction_retry_contract.py` from this skill directory to exercise a synthetic bounded retry controller: a serialization failure triggers a fresh attempt and fresh read, exhausted attempts stop, and an unknown commit outcome is propagated rather than retried. This fixture uses local Python callables and simulated failures; actual SQLSTATE, locking, commit behavior and engine-specific isolation tests require a representative disposable database. Record the server version, isolation, expected invariant, fresh-read evidence and final committed state; never treat an engine-free fixture as isolation proof.
