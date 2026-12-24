@@ -18,7 +18,9 @@ Use a disposable project initialized with the [installation guide](../INSTALL.md
 python scripts/skill_catalog.py profile --project "$Project" --brief "Fix a Python text-normalization regression with a failing unit test" --budget lean --max-skills 4
 ```
 
-This writes `.agent/skill-profile.json` under the project; `--install` additionally writes selected managed entries under `.agents/skills`. Read the profile and review the selection before deciding whether to install it. Start a fresh Codex session in the project when native skill discovery needs refreshing. Do not copy private task artifacts into a public commit.
+This writes `.agent/skill-profile.json` under the project; it is a preview of the selection, not a filesystem dry run. `--install` additionally writes selected managed entries under `.agents/skills`. The selection is heuristic, and the maximum is a ceiling, not a required count. Read the profile and review the selection before deciding whether to install it. If suggestions do not fit the task, refine the brief and review again.
+
+`--check` compares an existing preview report against a fresh computation with the same inputs; it is not a deployment audit and cannot be combined with `--install`. Profiles are recomputed on each invocation; `selector_sha256` and `kernel_sha256` identify the input text snapshots, not end-to-end behavior, correctness, or runtime trust. Kernel capability-mapping evaluations are distinct from tests of the selected profile entrypoints. Start a fresh Codex session in the project when native skill discovery needs refreshing. Do not copy private task artifacts into a public commit.
 
 Give Codex the following task in the disposable project:
 

@@ -212,7 +212,9 @@ def selector_module(skills: Path):
     script = skills / "quality-cost-skill-kernel" / "scripts" / "select_core_capabilities.py"
     spec = importlib.util.spec_from_file_location("srednoff_selector", script)
     module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    source = script.read_text(encoding="utf-8-sig")
+    exec(compile(source, str(script), "exec", dont_inherit=True), module.__dict__)
+    module.__srednoff_source_sha256__ = hashlib.sha256(source.encode("utf-8")).hexdigest()
     return module
 
 
@@ -223,7 +225,8 @@ def select_profile(skills: Path, project: Path, brief: str, budget: str, maximum
     if max_entrypoint_chars is not None and max_entrypoint_chars < 1:
         raise ValueError("max-entrypoint-chars must be positive")
     module = selector_module(skills)
-    catalog = module.load_json(skills / "quality-cost-skill-kernel" / "references" / "core-3000-capabilities.json")
+    kernel_text = (skills / "quality-cost-skill-kernel" / "references" / "core-3000-capabilities.json").read_text(encoding="utf-8-sig")
+    catalog = json.loads(kernel_text)
     rows = index(skills)
     skills_index = module.prepare_skill_index(rows)
     relative_rows = [dict(row, path=os.path.relpath(row["path"], skills.resolve()).replace("\\", "/"))
@@ -254,6 +257,13 @@ def select_profile(skills: Path, project: Path, brief: str, budget: str, maximum
         "analytics-engineer-agent", "pytest-fixtures-and-parametrization",
         "sql-query-plan-optimizer", "seo-structured-data-validation",
         "requirements-analyst-agent",
+        "test-driven-development", "refactoring-coach-agent",
+        "docs-information-architect-agent", "frontend-ui-engineering",
+        "python-dataclasses-pydantic-validation", "database-schema-migration-auditor",
+        "search-indexing-rag", "observability-instrumentation",
+        "node-package-release-engineering", "background-jobs-queues",
+        "data-import-export-pipeline", "ai-evals-regression-suite",
+        "data-table-grid-ux", "python-async-await-patterns",
     }
     compact = bool(focused) or ("posthog" in intent and "staff-debugger-agent" in direct_names)
     fallback = not compact or packs or budget not in {"lean", "balanced"}
@@ -294,6 +304,8 @@ def select_profile(skills: Path, project: Path, brief: str, budget: str, maximum
         "source_paths": {name: folders[name].relative_to(skills.resolve()).as_posix()
                          if folders[name].is_relative_to(skills.resolve()) else str(folders[name]) for name in chosen},
         "catalog_sha256": hashlib.sha256(json.dumps(relative_rows, sort_keys=True).encode()).hexdigest(),
+        "selector_sha256": module.__srednoff_source_sha256__,
+        "kernel_sha256": hashlib.sha256(kernel_text.encode("utf-8")).hexdigest(),
         "project_signals_sha256": hashlib.sha256(project_text.encode()).hexdigest(),
         "selection_is_cache": True, "model_switching": "not-performed",
     }
@@ -404,6 +416,8 @@ def main() -> int:
     parser.add_argument("--install", action="store_true")
     parser.add_argument("--route", action="store_true", help="Use the existing OS router for the profile")
     args = parser.parse_args()
+    if args.check and args.install:
+        parser.error("--check and --install cannot be combined")
     try:
         if args.action == "index":
             result = index(args.skills_root, args.relative_base)

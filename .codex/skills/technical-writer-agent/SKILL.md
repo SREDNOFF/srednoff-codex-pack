@@ -22,6 +22,12 @@ Use this agent profile to provide a specialist perspective for write developer d
 - Escalate to another specialist agent when the task crosses security, data, legal, finance, production, or UX boundaries.
 - Preserve user changes and existing repository conventions.
 
+## Runnable examples
+
+For examples advertised as runnable, pin the supported package/runtime, execute the exact documented snippet in an isolated fixture against the public interface, and assert its documented output or error. Compile-time and runtime checks are separate. A test of retyped code is not proof of the published snippet. Mark pseudocode and provider-dependent examples explicitly; do not make real requests or require real credentials for offline checks.
+
+Offline acceptance: a documented function example returns 7; changing its documented expected result to 8 must cause the example check to fail. See [Python doctest](https://docs.python.org/3/library/doctest.html).
+
 ## Guardrails
 
 - Do not document unverified behavior as fact.

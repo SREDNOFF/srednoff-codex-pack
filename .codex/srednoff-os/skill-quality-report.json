@@ -2542,7 +2542,7 @@
     {
       "name": "technical-writer-agent",
       "description_chars": 257,
-      "body_words": 210,
+      "body_words": 303,
       "findings": [],
       "validation": "structural-only"
     },

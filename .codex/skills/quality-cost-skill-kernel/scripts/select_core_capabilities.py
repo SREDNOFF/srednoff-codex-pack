@@ -351,6 +351,20 @@ WORKFLOW_DOMAINS = {
 
 
 DIRECT_SKILL_ALIASES = [
+    # Concrete programming tasks need a practical workflow, not generic repo signals.
+    ("test-driven-development", ("python regression test", "регрессионный тест python", "typescript unit test", "go unit test", "юнит-тест typescript", "юнит-тест go")),
+    ("refactoring-coach-agent", ("rename variable", "rename a variable", "variable rename", "переименуй переменную", "переименование переменной")),
+    ("docs-information-architect-agent", ("readme typo", "typo in readme", "readme example", "опечатка readme", "опечатку в readme", "пример в readme")),
+    ("frontend-ui-engineering", ("css button", "button css", "кнопка css", "кнопку css")),
+    ("python-dataclasses-pydantic-validation", ("pydantic response", "ответ pydantic", "сериализация pydantic")),
+    ("database-schema-migration-auditor", ("postgresql backfill", "postgresql rolling backfill", "postgres backfill", "бэкфилл postgresql", "бэкфилл postgres")),
+    ("search-indexing-rag", ("rag retrieval", "поиск rag", "извлечение rag")),
+    ("observability-instrumentation", ("opentelemetry",)),
+    ("node-package-release-engineering", ("npm package exports", "npm pack tarball", "экспорты npm пакета")),
+    ("background-jobs-queues", ("queue redelivery", "повторная доставка очереди")),
+    ("data-import-export-pipeline", ("csv import", "import csv", "импорт csv")),
+    ("ai-evals-regression-suite", ("llm paired eval", "парные eval llm")),
+    ("data-table-grid-ux", ("keyboard-accessible react data table", "react data table keyboard", "react accessible data table", "react таблица с клавиатурой")),
     ("ci-failure-triage", ("ci failure", "ci error", "failed ci", "ошибка ci", "падает ci",
                            "failed pr checks", "failing pr checks", "github actions failure",
                            "упали проверки pr", "упал github actions")),
@@ -721,7 +735,7 @@ def contains_term(haystack: str, term: str) -> bool:
     term = normalize(term)
     if not term:
         return False
-    if re.fullmatch(r"[a-z0-9]+", term) and len(term) <= 3:
+    if re.fullmatch(r"[a-z0-9]+", term) and (len(term) <= 3 or term in {"aria", "rust"}):
         return re.search(rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])", haystack) is not None
     return term in haystack
 
@@ -736,7 +750,10 @@ def tokenize(text: str) -> set[str]:
 
 def safe_read(path: Path, max_chars: int = 20000) -> str:
     try:
-        return path.read_text(encoding="utf-8", errors="ignore")[:max_chars]
+        if max_chars <= 0:
+            return ""
+        with path.open(encoding="utf-8", errors="ignore") as stream:
+            return stream.read(max_chars)
     except Exception:
         return ""
 
@@ -746,7 +763,7 @@ def walk_project(project: Path, max_files: int = 260, read_snippets: bool = True
     extensions: Counter[str] = Counter()
     snippets: list[str] = []
 
-    if not project.exists():
+    if max_files <= 0 or not project.exists():
         return names, extensions, ""
 
     for root, dirs, files in os.walk(project):
@@ -948,12 +965,15 @@ def select_records(
     budget: str,
     max_items: int,
 ) -> list[tuple[float, dict]]:
+    if max_items < 1:
+        raise ValueError("max_items must be positive")
     intent_domains = infer_intent_domains(brief_haystack)
     file_blob = "\n".join(file_names).lower()
     scored = [
         (score_record(record, brief_haystack, project_haystack, file_blob, budget, intent_domains), record)
         for record in catalog
     ]
+    # Stable ties intentionally follow the checked-in catalog's priority order.
     scored.sort(key=lambda item: (item[0], -item[1]["group"], item[1]["kind"] == "skill"), reverse=True)
 
     limits = group_limits(max_items, budget)
@@ -1032,7 +1052,6 @@ def score_skill_mapping(record: dict, skill: dict, record_tokens: set[str]) -> i
     skill_name = str(skill.get("_name_lower", skill.get("name", ""))).lower()
     if skill_name in WORKFLOW_DOMAINS and record["domain_id"] not in WORKFLOW_DOMAINS[skill_name]:
         return -100
-    skill_path = str(skill.get("_path_lower", skill.get("path", ""))).lower()
     for priority, preferred_name in enumerate(DOMAIN_SKILL_HINTS.get(record["domain_id"], [])):
         if skill_name == preferred_name:
             score += 16 - priority
@@ -1040,10 +1059,6 @@ def score_skill_mapping(record: dict, skill: dict, record_tokens: set[str]) -> i
         score += 8
     if record["capability_slug"] in skill_name:
         score += 6
-    if "\\upstream" in skill_path or "/upstream" in skill_path:
-        score -= 5
-    if "claude-imported" in skill_path:
-        score -= 1
     specialized_domains = {
         "ios": "mobile-ios",
         "swiftui": "mobile-ios",
@@ -1080,7 +1095,8 @@ def map_existing_skills(record: dict, skill_index: list[dict], limit: int = 3) -
         score = score_skill_mapping(record, skill, record_tokens)
         if score >= 4:
             scored.append((score, skill))
-    scored.sort(key=lambda item: (item[0], -len(str(item[1].get("path", ""))), item[1].get("name", "")), reverse=True)
+    # Absolute installation directory length is not evidence of relevance.
+    scored.sort(key=lambda item: (item[0], item[1].get("name", "")), reverse=True)
     mapped = []
     seen_names: set[str] = set()
     for score, skill in scored:
@@ -1113,6 +1129,11 @@ PRINCIPAL_BRIEF_ALIASES = (
 )
 
 ENGINEERING_LANGUAGE_RULES = (
+    ("test-driven-development", ("python", "typescript", "golang", "go"), ("regression test", "failing unit test", "unit test", "регрессионн", "юнит-тест")),
+    ("ai-evals-regression-suite", ("llm", "model eval"), ("paired runs", "grader disagreement")),
+    ("docs-information-architect-agent", ("readme",), ("typo", "spelling", "runnable example", "usage example", "опечат", "пример")),
+    ("database-schema-migration-auditor", ("postgresql", "postgres"), ("backfill", "бэкфилл")),
+    ("data-table-grid-ux", ("react",), ("data table keyboard", "accessible data table", "клавиатурную навигацию в таблице", "клавиатурной навигации в таблице")),
     ("staff-debugger-agent", ("posthog",), ("flush", "shutdown", "завершени", "выгрузка очереди")),
     ("analytics-engineer-agent", ("posthog",), ("duplicate", "dedup", "дубл", "дедуплик")),
     ("mcp-security-review", ("mcp",), ("security review", "проверь безопасность", "аудит безопасности")),
@@ -1195,6 +1216,10 @@ def apply_direct_skill_aliases(enriched: list[dict], skill_index: list[dict], br
     )
     # A platform name alone is not a request for conversion analysis.
     matches = {name for name, matched in candidates if matched}
+    if "docs-information-architect-agent" in matches and re.search(
+            r"\b(?:no|without)\s+(?:a\s+)?ci(?:\s+(?:failure|error))?\b|\bбез\s+ошибок\s+ci\b",
+            brief_haystack):
+        matches.discard("ci-failure-triage")
     if brief_haystack.strip(" .?!") in {"read data", "change settings", "прочитай данные", "измени настройки"}:
         candidates.append(("requirements-analyst-agent", True))
         matches.add("requirements-analyst-agent")
@@ -1375,9 +1400,8 @@ def render_ids(selected: list[dict]) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser()
     default_root = Path(__file__).resolve().parents[1]
-    codex_home = default_codex_home()
     parser.add_argument("--catalog", default=str(default_root / "references" / "core-3000-capabilities.json"))
-    parser.add_argument("--skill-index", default=str(codex_home / "skill-index.json"))
+    parser.add_argument("--skill-index", default=None)
     parser.add_argument("--skills-root", default="")
     parser.add_argument("--project", default=".")
     parser.add_argument("--brief", default="")
@@ -1387,13 +1411,21 @@ def main() -> int:
     parser.add_argument("--format", choices=["compact", "ids"], default="compact")
     parser.add_argument("--project-scan", choices=["auto", "full", "off"], default="auto")
     args = parser.parse_args()
+    if args.max < 1:
+        parser.error("--max must be positive")
 
     catalog_path = Path(args.catalog)
-    skill_index_path = Path(args.skill_index)
+    # In a checkout, resolve its own metadata before any separate CODEX_HOME.
+    # An explicit --skill-index remains authoritative when no skills root was supplied.
+    local_index = default_root.parent.parent / "skill-index.json"
+    skill_index_path = Path(args.skill_index) if args.skill_index else local_index
     catalog = load_json(catalog_path)
     skills_root = Path(args.skills_root) if args.skills_root else None
     if skills_root is None and not skill_index_path.exists():
-        skills_root = default_root.parent
+        if args.skill_index is None:
+            skills_root = default_root.parent
+        else:
+            parser.error(f"skill index not found: {skill_index_path}")
     skill_index = load_skill_index(skill_index_path, skills_root)
     skill_names = {str(skill.get("name", "")) for skill in skill_index}
     for skill_name, _ in (*DIRECT_SKILL_ALIASES, *PRINCIPAL_BRIEF_ALIASES):

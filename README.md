@@ -313,11 +313,14 @@ bundle was blindly imported.
 | Design continuity | Optional saved short brief; default remains read-only |
 
 ```powershell
-python scripts/skill_catalog.py profile --project . --brief "Your task" --max-skills 12 --max-entrypoint-chars 16000 --install
+python scripts/skill_catalog.py profile --project "$Project" --brief "Your task" --max-skills 12 --max-entrypoint-chars 16000 --install
 python scripts/compact_skill_discovery.py --package CURRENT --previous-package PREVIOUS --active-root ACTIVE
 ```
 
-The second command is dry-run. Review it before `--apply`; `--restore` provides
+Run these examples from the package checkout with `$Project` set to the intended
+target project, not the package itself. The first command installs selected skills;
+omit `--install` to write and review the profile report first. The second command
+is dry-run. Review it before `--apply`; `--restore` provides
 conflict-safe rollback. Refresh host discovery/start a fresh session after
 migration: existing chat context is not erased. The startup skills counter is
 catalog availability, not active metadata. [Русский README](README.ru.md).
@@ -330,11 +333,13 @@ workflows. It narrows 192 trigger descriptions and specializes 105 existing
 workflows for code, design, advertising, 3D, websites, and UI/UX.
 
 ```powershell
-python scripts/skill_catalog.py profile --project . --brief "Your task" --max-skills 12 --install
+python scripts/skill_catalog.py profile --project "$Project" --brief "Your task" --max-skills 12 --install
 ```
 
-The limit bounds this task's selection, not every previously installed
-entrypoint. See `installation` in profile JSON for project-native counts.
+The limit is a ceiling, not a target: the heuristic selector may recommend fewer
+skills than requested. Review relevance before installation, and refine the brief
+if the suggestions do not fit. The limit bounds this task's selection, not every
+previously installed entrypoint. See `installation` in profile JSON for project-native counts.
 Earlier files are retained; user resources are not deleted.
 
 Read the [Russian introduction](README.ru.md). Model effectiveness and monetary

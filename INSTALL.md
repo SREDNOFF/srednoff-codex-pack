@@ -12,7 +12,7 @@ cd srednoff-codex-pack
 git checkout v2.3.0
 ```
 
-Follow the documentation from the checked-out tag for stable installation; `main` contains unreleased installer, diagnostics, and CI improvements not present in the stable archive. Review the scripts before running them. The installer writes managed files and creates backups where applicable. If you already have a managed installation, use the [conflict-preserving upgrade](RELEASE.md#upgrade), not the fresh installer. If you already have a managed project, use the project-upgrade procedure separately.
+Follow the documentation from the checked-out tag for stable installation; `main` contains unreleased installer, diagnostics, and CI improvements not present in the stable archive. Review the scripts before running them. The installer writes managed files and creates backups where applicable. The development-branch fresh installer checks for conflicting existing files before copying; resolve reported conflicts instead of overwriting personal workflows. Bash legacy discovery also generates the skill index with Python. If you already have a managed installation, use the [conflict-preserving upgrade](RELEASE.md#upgrade), not the fresh installer. If you already have a managed project, use the project-upgrade procedure separately.
 
 ## 2. Install and initialize a project
 

@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Refuse conflicting existing global installation files before copying; retain
+  unrelated private skills and generate the Bash legacy discovery index with
+  Python even without PowerShell.
+
+- Improve ordinary engineering skill selection with focused bilingual task
+  matches, bounded project reads, local index precedence, and portable ranking.
+  Reject invalid selection limits and incompatible profile check/install options.
+- Add selector and kernel input fingerprints, exact fixture-label checks,
+  actual selected-profile regressions, and native wrapper exit-code propagation.
+  Clarify the preview/install distinction and add runnable-example verification guidance.
+
 - Make project initialization additive on Bash and PowerShell: retain existing
   owner instructions and native skills, reject incompatible paths before
   copying, and leave complete repeated installations unchanged.

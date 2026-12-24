@@ -3262,8 +3262,8 @@
     "description": "Agent profile for write developer docs, user docs, API docs, tutorials, changelogs, and concise implementation notes. Use when Codex needs a specialist agent perspective for planning, implementation, review, debugging, validation, or handoff in this domain.",
     "path": ".codex/skills/technical-writer-agent",
     "has_openai_yaml": true,
-    "skill_md_bytes": 1742,
-    "content_sha256": "69c115f24e20321c49db0b4d489a90fc41e94dda8087bada974855a99136c65a",
+    "skill_md_bytes": 2427,
+    "content_sha256": "82b4abdfcf3ba1104ea4e44e41d8dad91d8fcb5b3646b3ec0281936d0f9887be",
     "instruction_tier": "workflow"
   },
   {
