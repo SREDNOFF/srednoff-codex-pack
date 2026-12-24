@@ -246,7 +246,7 @@
     {
       "name": "api-interface-design",
       "description_chars": 117,
-      "body_words": 125,
+      "body_words": 199,
       "findings": [],
       "validation": "structural-only"
     },

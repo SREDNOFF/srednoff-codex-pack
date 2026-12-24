@@ -8,8 +8,37 @@ from pathlib import Path
 from skill_catalog import SKILLS, index, selector_module
 
 
+def validate_fixtures(fixtures: list[dict]) -> None:
+    if not isinstance(fixtures, list) or not fixtures:
+        raise ValueError("selector fixtures must be a nonempty list")
+    seen = set()
+    for number, fixture in enumerate(fixtures, 1):
+        if not isinstance(fixture, dict):
+            raise ValueError(f"fixture {number} must be an object")
+        fixture_id = fixture.get("id")
+        if not isinstance(fixture_id, str) or not fixture_id.strip():
+            raise ValueError(f"fixture {number} must have a nonempty id")
+        if fixture_id.strip() in seen:
+            raise ValueError(f"duplicate fixture id: {fixture_id}")
+        seen.add(fixture_id.strip())
+        brief = fixture.get("brief")
+        if not isinstance(brief, str) or not brief.strip():
+            raise ValueError(f"fixture {fixture_id} must have a nonempty brief")
+        if fixture.get("budget", "balanced") not in ("lean", "balanced", "deep", "turbo"):
+            raise ValueError(f"fixture {fixture_id} has invalid budget")
+        assertions = []
+        for field in ("expectedAny", "expectedAll", "excludedSkills"):
+            values = fixture.get(field, [])
+            if not isinstance(values, list) or any(not isinstance(value, str) or not value.strip() for value in values):
+                raise ValueError(f"fixture {fixture_id} {field} must be a list of nonempty strings")
+            assertions.extend(values)
+        if not assertions:
+            raise ValueError(f"fixture {fixture_id} must have at least one assertion")
+
+
 def evaluate(fixtures: list[dict], skills: Path, project: Path, maximum: int = 16,
              project_scan: bool | str = True) -> dict:
+    validate_fixtures(fixtures)
     if not 1 <= maximum <= 48:
         raise ValueError("max must be between 1 and 48")
     mode = "auto" if project_scan is True else "off" if project_scan is False else project_scan

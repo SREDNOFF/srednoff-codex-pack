@@ -39,7 +39,8 @@ def compact(package: Path, previous: Path, active: Path, apply: bool = False) ->
     if manifests(active):
         index(active)
     copies, retiring, preserved = [], [], []
-    for row in index(source_root):
+    public_rows = index(source_root)
+    for row in public_rows:
         folder = Path(row["path"])
         relative = folder.relative_to(source_root)
         local = active / relative
@@ -82,7 +83,7 @@ def compact(package: Path, previous: Path, active: Path, apply: bool = False) ->
                   "anchors": sorted(ANCHORS), "restore": "Use compact_skill_discovery.py --restore (dry-run first); keep compact mode if current passive files differ."})
         # The ordinary index transparently merges the passive library and private active overrides.
         save_json(active.parent / "skill-index.json", index(active, active.parent.parent if active.parent.name == ".codex" else None))
-    return {"applied": apply, "public_library_skills": len(index(source_root)),
+    return {"applied": apply, "public_library_skills": len(public_rows),
             "manifests_to_retire": len(retiring), "preserved_custom_skills": sorted(preserved),
             "anchors": sorted(ANCHORS), "deletions": 0,
             "claim_boundary": "Reduces discovery candidates after host refresh; existing chat context is not erased."}

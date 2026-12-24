@@ -15,3 +15,5 @@ List legal transitions and who owns them. Specify initialization, negotiated cap
 
 ## Acceptance
 Test valid and invalid input, auth failures, empty pages, duplicate retries, and old-client behavior. Confirm implementation matches the documented schema.
+
+For operations supporting an idempotency key, define its scope and how the contract handles reuse with changed request content. In an isolated fixture, submit key K with quantity 7, replay the identical request, then reuse K with quantity 9. Verify the replay causes no second write; incompatible reuse returns the documented conflict or other explicit outcome without silently treating 9 as the original successful 7. Check the original durable state and the response separately.
