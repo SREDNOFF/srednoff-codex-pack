@@ -1296,7 +1296,48 @@ def apply_direct_skill_aliases(enriched: list[dict], skill_index: list[dict], br
          "предпросмотр", "предварительн", "невалидн", "дубл", "валидац", "журнал аудита"),
     ))
     candidates.append(("data-import-export-pipeline", structured_data_workflow))
+    # Match an explicit engineering task, not a tool name in isolation.
+    ordinary_code_workflows = (
+        ("node-package-release-engineering", (
+            ("npm",), ("package release", "package exports", "tarball", "релиз пакета", "релиз npm пакета", "релиз npm-пакета", "экспорт пакета", "архив пакета"),
+            ("exports", "build", "pack artifact", "tarball", "entrypoint", "сборк", "экспорт", "архив"),
+        )),
+        ("database-engineer-agent", (
+            ("postgresql", "postgres", "постгрес"), ("duplicate insert", "duplicate record", "unique constraint", "дублирующ", "повторн вставк", "уникальн"),
+            ("concurrent", "two workers", "parallel", "simultaneous", "одновременн", "параллельн", "два воркера"),
+        )),
+        ("test-driven-development", (
+            ("regression test", "регрессионн"),
+            ("fail before", "fails before", "failing before", "red-green", "до исправлен", "сначала пада"),
+        )),
+        ("python-dataclasses-pydantic-validation", (
+            ("pydantic",), ("field validation", "field validator", "serialize", "serialization", "валидац пол", "валидатор пол", "сериализац"),
+            ("add", "fix", "implement", "validate", "добав", "исправ", "реализ", "проверь"),
+        )),
+        ("code-simplification", (
+            ("typescript", "тайпскрипт"), ("refactor", "рефактор"),
+            ("redundant condition", "redundant branch", "duplicate condition", "simplify condition", "лишние услов", "лишних услов", "дублирующ"),
+        )),
+    )
+    # Explicit documentation-only instructions should not trigger these new
+    # implementation-oriented rules. Existing aliases and routed packs are unchanged.
+    documentation_only = all(any(contains_term(brief_haystack, term) for term in group) for group in (
+        ("readme", "documentation", "docs", "документац"),
+        ("no implementation change", "without changing implementation", "no code change",
+         "without changing code", "не меняй код", "без изменений кода", "без изменения кода"),
+    ))
+    candidates.extend((name, not documentation_only and all(any(contains_term(brief_haystack, term) for term in group)
+                                 for group in groups)) for name, groups in ordinary_code_workflows)
     ordinary_workflows = (
+        ("technical-writer-agent", (
+            ("readme",), ("runnable example", "usage example", "пример использования", "примеры использования", "исполняемый пример", "исполняемого примера"),
+            ("add", "update", "write", "document", "добав", "обнов", "напиш", "опиши"),
+        )),
+        ("technical-writer-agent", (
+            ("rest api", "rest-api", "api response", "api contract", "rest эндпоинт", "ответы api", "контракт api"),
+            ("response example", "error contract", "error response", "пример ответ", "примеры ответ", "контракт ошиб", "ответы с ошибк"),
+            ("document", "write docs", "write documentation", "update docs", "документир", "опиши"),
+        )),
         ("api-interface-design", (
             ("webhook", "вебхук"), ("payload", "данные", "данных", "событие"),
             ("invalid", "malformed", "reject", "validate", "невалидн", "некорректн", "отклон", "провер"),

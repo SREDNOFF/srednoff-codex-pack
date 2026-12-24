@@ -263,8 +263,9 @@ def compare_junit(before, after):
                        if state == "passed" and before.get(key) in adverse)
     skipped = sorted(key for key, state in after.items()
                      if state == "skipped" and before.get(key) != "skipped")
+    after_passes = sum(state == "passed" for state in after.values())
     return {
-        "status": "FAIL" if new_failures else "BLOCKED" if removed or persistent or skipped else "PASS",
+        "status": "FAIL" if new_failures else "BLOCKED" if removed or persistent or skipped or not after_passes else "PASS",
         "new_failures": new_failures,
         "persistent_failures": persistent,
         "recovered": recovered,
@@ -272,7 +273,7 @@ def compare_junit(before, after):
         "newly_skipped": skipped,
         "baseline_skipped": sum(state == "skipped" for state in before.values()),
         "after_skipped": sum(state == "skipped" for state in after.values()),
-        "after_observed_passes": sum(state == "passed" for state in after.values()),
+        "after_observed_passes": after_passes,
         "scope": "report comparison only; execution provenance not verified",
     }
 

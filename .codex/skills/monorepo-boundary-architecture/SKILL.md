@@ -12,6 +12,14 @@ description: "Use this skill for monorepo package boundaries, workspace dependen
 
 Use this skill for Programming tasks focused on monorepo package boundaries, workspace dependencies, shared libraries, build graph, ownership rules.
 
+## Boundary and affected-build rehearsal
+
+Inventory declared workspace dependencies and public export entrypoints before moving code. Trace reverse dependencies to identify builds/tests required by a package change; treat shared configuration, code generation, lockfile and relevant environment inputs as explicit cache inputs, not incidental source files. Verify dynamic imports or generated dependencies separately when static mapping cannot resolve them.
+
+Rehearse a three-package example: app depends on UI, UI depends on shared, and docs is independent. A shared-contract change must invalidate shared, UI and app, not docs. A public UI export is legal; importing its private source from app is not a public contract. Run `python references/test_workspace_boundaries.py` from this skill directory. The fixture models a declared graph and export table only; confirm actual package exports, build cache behavior and affected commands against the pinned workspace/build tool in the real project.
+
+For an actual local Node.js package-exports check, run `node references/exports-fixture/test_exports.mjs` (Node.js 18+, no installation). It imports a self-referenced package's public export and asserts its unexported package subpath is rejected by Node. This verifies package-specifier resolution in that runtime, not enforcement against relative imports, TypeScript aliases, or arbitrary bundler behavior. Validate those boundaries in the real workspace separately.
+
 ## Guardrails
 
 - Do not introduce cross-package dependencies that violate existing architecture.

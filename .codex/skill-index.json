@@ -292,8 +292,8 @@
     "description": "Use this skill for OpenAPI, JSON schema, typed clients, contract tests, compatibility assertions.",
     "path": ".codex/skills/api-contract-test-generator",
     "has_openai_yaml": true,
-    "skill_md_bytes": 2487,
-    "content_sha256": "2d577848672a749aa5e93538a1925eb4dadd16b7dc71bfd30d6ab374f3cd374e",
+    "skill_md_bytes": 3460,
+    "content_sha256": "c4f1e4861bc812b2cacee3fc01b721e3116a64812d0306e2842a8e99d37d07eb",
     "instruction_tier": "workflow"
   },
   {
@@ -391,8 +391,8 @@
     "description": "Agent profile for design and implement backend services, API logic, data access, jobs, auth boundaries, and error handling. Use when Codex needs a specialist agent perspective for planning, implementation, review, debugging, validation, or handoff in this domain.",
     "path": ".codex/skills/backend-engineer-agent",
     "has_openai_yaml": true,
-    "skill_md_bytes": 2218,
-    "content_sha256": "a66021a85f158421d8f9033729e99eb4d60a35185eb154acb2b4940904762381",
+    "skill_md_bytes": 2820,
+    "content_sha256": "c264207b533280a13f55f66e0e40d04ed8c5584e59a826b89648cd264ca35be3",
     "instruction_tier": "workflow"
   },
   {
@@ -778,8 +778,8 @@
     "description": "Use before finishing programming work in any language or framework to pick the right validation gates.",
     "path": ".codex/skills/cross-language-test-gate",
     "has_openai_yaml": true,
-    "skill_md_bytes": 1882,
-    "content_sha256": "d51a5d2c8311570cb90c711a6fbfd2cb1d33240fdb519a59230e8e4306f553d6",
+    "skill_md_bytes": 2488,
+    "content_sha256": "e86975b352ace48c23dc92c6e8f6866fedbdf3e54fcab5b8cf8e10cefa5b20b9",
     "instruction_tier": "workflow"
   },
   {
@@ -841,8 +841,8 @@
     "description": "Use this skill for CSV/XLSX/JSON import/export, validation, preview, dedupe, rollback, audit logs.",
     "path": ".codex/skills/data-import-export-pipeline",
     "has_openai_yaml": true,
-    "skill_md_bytes": 2070,
-    "content_sha256": "9e16f00fd2920c7d16d74985059c06c35f39bf5b5ed2b8f106f6b5cae48c5fe6",
+    "skill_md_bytes": 2755,
+    "content_sha256": "52fd8f05bef751d68cd42e23c3c048806f5bdf898fc6372e6d0e2d9018174004",
     "instruction_tier": "workflow"
   },
   {
@@ -868,8 +868,8 @@
     "description": "Agent profile for review data models, migrations, indexes, constraints, query plans, transactions, and backup/rollback implications. Use when Codex needs a specialist agent perspective for planning, implementation, review, debugging, validation, or handoff in this domain.",
     "path": ".codex/skills/database-engineer-agent",
     "has_openai_yaml": true,
-    "skill_md_bytes": 2181,
-    "content_sha256": "9e7d4cfbb9c411f2960de74f18def553482a693b7ab4c6d517d895ef36a69db7",
+    "skill_md_bytes": 2953,
+    "content_sha256": "3a39b4af6a8c8fa246ca64105dbedb4d22f6e9859d3444d9ab2e5039e5f452ca",
     "instruction_tier": "workflow"
   },
   {
@@ -877,8 +877,8 @@
     "description": "Review a database migration for data loss, lock duration, backward compatibility, backfill behavior, and rollback feasibility.",
     "path": ".codex/skills/database-schema-migration-auditor",
     "has_openai_yaml": true,
-    "skill_md_bytes": 1409,
-    "content_sha256": "719e0b36f5ba1c5aec06f1fece6756b4d7d3a3eb0ab9ce9197749474072f5552",
+    "skill_md_bytes": 1989,
+    "content_sha256": "34ba6829108a79990faa4b7e9c7ca69a00fc9e655f6320fde97ebc963cd5ad33",
     "instruction_tier": "workflow"
   },
   {
@@ -1300,8 +1300,8 @@
     "description": "Implement or repair interactive frontend UI in an existing web application, including async states, responsive layout, semantic controls, and keyboard behavior.",
     "path": ".codex/skills/frontend-ui-engineering",
     "has_openai_yaml": true,
-    "skill_md_bytes": 1272,
-    "content_sha256": "d3992ef6f2cd8933b563730e058fd91692af166f3a3b2169c5e867d91977271d",
+    "skill_md_bytes": 1967,
+    "content_sha256": "14029207094a11ecb2bd09d46c420874ca4076a11d8c079283de2aac064dd2ec",
     "instruction_tier": "workflow"
   },
   {
@@ -1741,8 +1741,8 @@
     "description": "Use this skill for i18n architecture, locale routing, ICU messages, formatting, translation QA.",
     "path": ".codex/skills/localization-i18n-engineering",
     "has_openai_yaml": true,
-    "skill_md_bytes": 1003,
-    "content_sha256": "37eac53efa181a5adeea10f466b07d0127ffb685b4948e7b550d17ae0803fa06",
+    "skill_md_bytes": 1889,
+    "content_sha256": "79e9e09872bf46c38b253a1b8635da553e2dc603de98b04aa22cf946a9c6ecda",
     "instruction_tier": "workflow"
   },
   {
@@ -1993,8 +1993,8 @@
     "description": "Use this skill for monorepo package boundaries, workspace dependencies, shared libraries, build graph, ownership rules.",
     "path": ".codex/skills/monorepo-boundary-architecture",
     "has_openai_yaml": true,
-    "skill_md_bytes": 1044,
-    "content_sha256": "a44c2c5e1c132870faa556e0772275f5f98a9617d13322c41bab84208b5f2170",
+    "skill_md_bytes": 2512,
+    "content_sha256": "e1f74514414246a13ccdb095f1a487cc55bb09b69f46880e2d0bdeb1c1f29d0d",
     "instruction_tier": "workflow"
   },
   {
@@ -2047,8 +2047,8 @@
     "description": "Use this skill for mutation testing ideas, weak assertion detection, test suite hardening, critical logic coverage.",
     "path": ".codex/skills/mutation-testing-strategy",
     "has_openai_yaml": true,
-    "skill_md_bytes": 1025,
-    "content_sha256": "8ce294c94174a93692b4b620bc7928b5674c141a4be04151e2d09f9ef40c4da5",
+    "skill_md_bytes": 2714,
+    "content_sha256": "d52171ed8f39983709e8a41e41e5a8e0dcfcefa88bdbed8fb4406c83f8750c6b",
     "instruction_tier": "workflow"
   },
   {
@@ -2272,8 +2272,8 @@
     "description": "Plan PostgreSQL schema or index changes with explicit lock, transaction and rollback budgets.",
     "path": ".codex/skills/postgres-lock-budget-migrations",
     "has_openai_yaml": false,
-    "skill_md_bytes": 775,
-    "content_sha256": "8ad161d25ba62cffdd87afbe570a9fa362fd7e30d2f7e8c06d00931973ae658e",
+    "skill_md_bytes": 2330,
+    "content_sha256": "6e7428664631ca17f4cfd5d4b57982197859208d7a61a99fcfa10df971f75c36",
     "instruction_tier": "workflow"
   },
   {
@@ -2353,8 +2353,8 @@
     "description": "Use this skill for principal-level architecture decisions, tradeoffs, risk review, phased implementation plans.",
     "path": ".codex/skills/principal-architect-agent",
     "has_openai_yaml": true,
-    "skill_md_bytes": 1378,
-    "content_sha256": "3827016b00e27150ecda8d7c657760504eb220ad95152fd6df66187ad4feb282",
+    "skill_md_bytes": 2861,
+    "content_sha256": "d2b1da44bc2d896738f650f230f489d2729285e19e45768d5d699dfe647ab4a3",
     "instruction_tier": "workflow"
   },
   {
@@ -2452,8 +2452,8 @@
     "description": "Add property-based tests when a domain has meaningful invariants or many input combinations beyond a finite example table.",
     "path": ".codex/skills/property-based-testing",
     "has_openai_yaml": true,
-    "skill_md_bytes": 1282,
-    "content_sha256": "ec6c24f09305d67c551c62df270dfb2f2c392e1a4937b36c1b6a8ff9328f115e",
+    "skill_md_bytes": 1912,
+    "content_sha256": "5b37a23d0d45b6a5dd62106d1232ffa0ebc91fd577ef5a54c57a63088fbf9caa",
     "instruction_tier": "workflow"
   },
   {
@@ -2479,8 +2479,8 @@
     "description": "Use this skill for pytest structure and mechanics - fixture scope and teardown, conftest layering, parametrize and ids, markers and selection, monkeypatch, and plugin choices for slow or flaky suites.",
     "path": ".codex/skills/pytest-fixtures-and-parametrization",
     "has_openai_yaml": false,
-    "skill_md_bytes": 3247,
-    "content_sha256": "e1a1baf45c8fbd513fa152e40df5e9f3dc13820fe68b58f13c5d8712a262971d",
+    "skill_md_bytes": 4060,
+    "content_sha256": "a41599c4ea5ee3af894f5d44565facb69d4e03621e5e6af40f617feaa44990b8",
     "instruction_tier": "workflow"
   },
   {
@@ -2524,8 +2524,8 @@
     "description": "Use this skill for Python dependency management and release: pyproject.toml metadata, uv or Poetry workflows, lock files, reproducible environments, version constraints, and publishing to an index with trusted publishing.",
     "path": ".codex/skills/python-packaging-pyproject-poetry-uv",
     "has_openai_yaml": false,
-    "skill_md_bytes": 3238,
-    "content_sha256": "1bb5d90398e821989ded9f82fdda02d368fc03ba27f31817e8b0ad9e31c1abc6",
+    "skill_md_bytes": 4450,
+    "content_sha256": "9632f55bf84c6eca332461e1bd1ab3c772acac26593a6164a02fb34d3a4a3b56",
     "instruction_tier": "workflow"
   },
   {
@@ -2542,8 +2542,8 @@
     "description": "Use this skill for Python type hints, generics, Protocol, TypedDict, overloads, and strict mypy or pyright configuration, including gradual typing of untyped legacy modules.",
     "path": ".codex/skills/python-typing-and-mypy-strictness",
     "has_openai_yaml": false,
-    "skill_md_bytes": 2982,
-    "content_sha256": "c63f5d2b8f61c2cbd4cdd0eaecbfc056ec80155e8abfc6c378dca9645fb773a1",
+    "skill_md_bytes": 3719,
+    "content_sha256": "1dd5048409244706e3896b8b26b8a7f0217ef6f59dceda40e1849ceb5a20b229",
     "instruction_tier": "workflow"
   },
   {
@@ -2551,8 +2551,8 @@
     "description": "Use this skill for test strategy, E2E automation, visual regression, flaky test control, QA evidence.",
     "path": ".codex/skills/qa-automation-agent",
     "has_openai_yaml": true,
-    "skill_md_bytes": 1020,
-    "content_sha256": "2891e255ee59c4d65e500b9d83cc7c07f837d9e92840dddf0975f11595424d3d",
+    "skill_md_bytes": 3380,
+    "content_sha256": "997eae63fd51bd90516d48d60bf0c1a0d11f6741ecc6bb9612d0a05b05a5e07e",
     "instruction_tier": "workflow"
   },
   {
@@ -2659,8 +2659,8 @@
     "description": "Agent profile for plan safe refactors, characterization tests, extraction steps, and behavior-preserving simplification. Use when Codex needs a specialist agent perspective for planning, implementation, review, debugging, validation, or handoff in this domain.",
     "path": ".codex/skills/refactoring-coach-agent",
     "has_openai_yaml": true,
-    "skill_md_bytes": 2025,
-    "content_sha256": "d2458f2bb274a46cb5d79e573d0ead3970ef90eb09184cb87d44644157329fdf",
+    "skill_md_bytes": 2684,
+    "content_sha256": "ddf6756f9d3ac0f956db833392228e17e42c035a3a3da438270b7d8b9dbc8aab",
     "instruction_tier": "workflow"
   },
   {
@@ -3190,8 +3190,8 @@
     "description": "Use this skill for Storybook play functions, interaction tests, component states, accessibility checks.",
     "path": ".codex/skills/storybook-interaction-tests",
     "has_openai_yaml": true,
-    "skill_md_bytes": 984,
-    "content_sha256": "66bb835225a36081dbf7407d966bd145a0a1fe5fedfd2997c486ea33856abe3c",
+    "skill_md_bytes": 1757,
+    "content_sha256": "46d7435120a5a94e1bf5965a1ed3494463484b718b27fab64b1b9442b55400fa",
     "instruction_tier": "workflow"
   },
   {
@@ -3370,8 +3370,8 @@
     "description": "Agent profile for design test strategy across unit, integration, contract, E2E, visual, performance, and regression layers. Use when Codex needs a specialist agent perspective for planning, implementation, review, debugging, validation, or handoff in this domain.",
     "path": ".codex/skills/test-architect-agent",
     "has_openai_yaml": true,
-    "skill_md_bytes": 2194,
-    "content_sha256": "a9b8342414b60411a530ab4144d8a8a5b3115a0bdde50fd1404f9a9e303fb3db",
+    "skill_md_bytes": 4100,
+    "content_sha256": "4fdb4e2b785788584d1e0f94aaa5778c7fe99ea0385745e34ca4af7ce6bd027f",
     "instruction_tier": "workflow"
   },
   {
@@ -3379,8 +3379,8 @@
     "description": "Use this skill for unit tests, regression tests, red-green-refactor workflow, testable design.",
     "path": ".codex/skills/test-driven-development",
     "has_openai_yaml": true,
-    "skill_md_bytes": 2503,
-    "content_sha256": "fcbf654248fbf965f2f0924e88158a6328255b270d8ee354b4a0146e20d5cbc4",
+    "skill_md_bytes": 3391,
+    "content_sha256": "e99073d30536300089fddcdb384302aa5961a5dfcfc50f1d4ccc424dc998c593",
     "instruction_tier": "workflow"
   },
   {

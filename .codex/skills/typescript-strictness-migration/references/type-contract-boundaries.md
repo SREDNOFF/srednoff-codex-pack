@@ -35,6 +35,17 @@ const crossed: Message = { kind: "sent", data: { code: 500 } };
   Do not switch on exactOptionalPropertyTypes or noUncheckedIndexedAccess
   across a monorepo just to fix one boundary.
 
+For patch-like objects, distinguish an omitted optional field from an own
+property whose value is `undefined`; determine whether null is explicitly
+supported by the contract. For sparse keyed collections, handle missing
+entries before use. The primary [exact optional properties](https://www.typescriptlang.org/tsconfig/exactOptionalPropertyTypes.html)
+and [unchecked indexed access](https://www.typescriptlang.org/tsconfig/noUncheckedIndexedAccess.html)
+documentation explains the compiler flags. A separate local fixture uses
+`tsc --strict --exactOptionalPropertyTypes --noUncheckedIndexedAccess --noEmit --target ES2022 references/optional_index_contract.ts`.
+Run `node --experimental-strip-types references/optional_index_contract.ts`
+on a supporting Node version to check the distinct runtime behavior; this
+does not validate the compile-time negative cases.
+
 For a public API, pin which argument may infer a type parameter. For
 TypeScript 5.4+, use built-in `NoInfer<T>` on the validation-only argument
 when it must not widen inference. Check the consumer with an invalid value

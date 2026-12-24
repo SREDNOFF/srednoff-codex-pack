@@ -1,0 +1,42 @@
+"""Bounded JSON semantics contract; independent expected vectors."""
+import json
+from pathlib import Path
+import unittest
+
+
+VECTORS = json.loads(Path(__file__).with_name("json_value_vectors.json").read_text(encoding="utf-8"))
+
+
+def classify(payload):
+    if "value" not in payload:
+        return {"kind": "missing"}
+    value = payload["value"]
+    if value is None:
+        return {"kind": "null"}
+    kinds = {bool: "boolean", int: "integer", str: "text"}
+    kind = kinds.get(type(value))
+    return {"kind": kind, "value": value} if kind else {"kind": "error", "code": "unsupported-value"}
+
+
+def truthiness_mutant(payload):
+    return classify({"value": payload.get("value") or None})
+
+
+def canonical(value):
+    return json.dumps(value, sort_keys=True, ensure_ascii=False)
+
+
+class JsonValueVectorTests(unittest.TestCase):
+    def test_shared_contract(self):
+        for vector in VECTORS:
+            with self.subTest(vector=vector["id"]):
+                self.assertEqual(canonical(classify(vector["input"])), canonical(vector["expected"]))
+
+    def test_truthiness_mutant_rejected(self):
+        vector = next(row for row in VECTORS if row["id"] == "zero")
+        with self.assertRaises(AssertionError):
+            self.assertEqual(canonical(truthiness_mutant(vector["input"])), canonical(vector["expected"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

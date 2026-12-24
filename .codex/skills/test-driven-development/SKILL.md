@@ -20,6 +20,10 @@ Run the same behavioral assertion on the original and patched revisions with equ
 
 Where the runner exports JUnit, run `python scripts/engineering_evidence.py compare-junit baseline.xml patched.xml` from the Srednoff OS package. Require the target test in the recovered list and disclose any unaffected pre-existing skips. Treat the comparison as artifact analysis, not execution attestation.
 
+If the patched report has zero observed passes, the comparison is BLOCKED even if every skip also existed on the baseline. A green report without the target in `recovered` is not proof of the regression fix. A test added only to the patched revision must also be exercised against the original behavior with the same oracle; do not treat an import or setup error as the intended red result.
+
+Local executable exercise: run [local_red_green.py](references/local_red_green.py) first with `--baseline`, then without that flag. Both runs use the same two independent expected values. The intentional baseline must fail `test_mixed_case_label` while `test_lowercase_label` passes; the corrected run must pass both with no skips. Verify the named failure and both counts, not simply two different exit codes. This toy demonstrates the test method, not proof about a project's production code.
+
 ## Fresh verification
 
 Use [Superpowers verification-before-completion](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/verification-before-completion/SKILL.md) as a completion cross-check: identify the exact check that establishes the claim, run it on the current state, read the exit status and failure/skip counts, and narrow the claim if the check does not cover it. Prior success is stale after altering the exercised path.

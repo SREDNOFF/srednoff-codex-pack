@@ -1,0 +1,10 @@
+[
+  {"id":"missing", "input":{}, "expected":{"kind":"missing"}},
+  {"id":"null", "input":{"value":null}, "expected":{"kind":"null"}},
+  {"id":"false", "input":{"value":false}, "expected":{"kind":"boolean","value":false}},
+  {"id":"zero", "input":{"value":0}, "expected":{"kind":"integer","value":0}},
+  {"id":"empty", "input":{"value":""}, "expected":{"kind":"text","value":""}},
+  {"id":"integer", "input":{"value":7}, "expected":{"kind":"integer","value":7}},
+  {"id":"fraction", "input":{"value":1.5}, "expected":{"kind":"error","code":"unsupported-value"}},
+  {"id":"array", "input":{"value":[]}, "expected":{"kind":"error","code":"unsupported-value"}}
+]

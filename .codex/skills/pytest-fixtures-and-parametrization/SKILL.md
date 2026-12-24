@@ -31,6 +31,12 @@ Use this skill for Programming tasks focused on how a pytest suite is organized 
 - Register markers in configuration, keep slow or external-dependency tests behind an opt-in marker, and keep the default run fast and hermetic.
 - Prefer the built-in `monkeypatch`, `tmp_path`, and `caplog` fixtures over hand-rolled setup, and add a plugin only when it solves a measured problem.
 
+## Partial setup failure
+
+Give each fallible resource acquisition its own narrow fixture and pair successful acquisition with cleanup before another setup action can fail. A failure before `yield` can skip that fixture's teardown code; earlier completed fixtures still need to release their resources. See [pytest's safe fixture structure](https://docs.pytest.org/en/stable/how-to/fixtures.html#safe-fixture-structure).
+
+Run `python references/partial_setup_cleanup_test.py -v` from this skill directory. Expect two passing tests demonstrating cleanup of an earlier successful acquisition after a later failure and detecting an intentionally leaky setup. The stdlib context-manager fixture demonstrates the lifetime invariant only; validate actual pytest fixture behavior in the project's pinned pytest runtime.
+
 ## Guardrails
 
 - Do not let tests share mutable state through a broad-scope fixture; order dependence is a latent failure, not a passing suite.

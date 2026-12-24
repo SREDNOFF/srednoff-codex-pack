@@ -28,6 +28,12 @@ Pin the old consumer, old/new producer, transport/schema version and expected wi
 
 Include omitted, null, empty, false and zero as separate vectors unless the pinned contract intentionally equates them. When accepting extension fields, test collisions in both insertion orders: custom metadata must not replace authoritative values unless the API explicitly delegates ownership. Do not update a golden file until the changed behavior is approved.
 
+## Two-sided interaction evidence
+
+For consumer-driven checks, keep a concrete interaction independent of the provider implementation: the consumer must send the requested filter and handle the required fields, while the provider must independently satisfy that same interaction in a reproducible state. Test only fields the consumer relies on; put unrelated functional checks in separate tests. Use fresh synthetic provider state per replay. See [Pact's workflow](https://docs.pact.io/getting_started/how_pact_works) and [provider states](https://docs.pact.io/provider/using_provider_states_effectively).
+
+Run `python references/category_interaction_test.py -v` from this skill directory. Expect two passing tests: the in-process consumer and provider agree on a category-filter interaction, and a provider that ignores the filter is rejected by the same oracle. This is a local contract example, not Pact verification, a running endpoint or coverage of an external API.
+
 ## Guardrails
 
 - Do not generate tests that assert stale or undocumented behavior as a contract.

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Treat JUnit comparisons without observed successful tests as blocked. Add
+  real red/green, mock/contract and optional local browser verification examples.
+- Strengthen ordinary architecture, backend, workspace, migration, async,
+  typing, packaging, data, localization and frontend instructions with
+  executable local examples and explicit unavailable-toolchain boundaries.
+- Focus ordinary npm release, PostgreSQL duplicate inserts, regression-first,
+  Pydantic, TypeScript and documentation task selection. Validate the existing
+  cases and new focused bilingual and negative controls.
+
 - Reuse normalized mapping terms per capability and reuse canonical manifest
   hashes in inventory; preserve mapping results and inventory content.
 - Reject unknown selector fixture labels instead of silently passing misspelled

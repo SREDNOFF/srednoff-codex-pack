@@ -19,6 +19,8 @@ Use this agent profile to provide a specialist perspective for design and implem
 
 Record successful, retryable, terminal and unknown outcomes per item; a partial response is not a batch-wide retry authorization. Assert retries include only eligible IDs, use a bounded attempt/deadline budget, preserve idempotency keys and keep successful effects from being repeated. For cancellation, prove which layer observes it and which owns cleanup; no background work should be abandoned without an owner.
 
+Before a partial-failure change, pin the input/output contract and the durable-effect boundary. In a local fixture, item A completes, B fails transiently, C fails permanently, and D loses its response. Retry only B within its budget; reconcile D before deciding whether it may be retried. Prove successful A is not repeated, B keeps its original key, and the final reported states match the durable ledger. Run `python references/test_partial_batch.py` from this skill directory for an executable stdlib retry-plan example. It tests selection and reconciliation, not a live queue or external service.
+
 ## Collaboration Rules
 
 - Use this agent profile as a focused lens, not as a separate uncontrolled actor.

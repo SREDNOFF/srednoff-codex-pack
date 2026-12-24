@@ -31,6 +31,10 @@ Use this skill for Programming tasks focused on Python type annotations, structu
 - Keep every suppression narrow: a specific error code, one line, and a reason comment.
 - Wire the checker into CI at the strictness the repo actually passes, so the ratchet cannot slip backwards.
 
+## Narrowing across mutable boundaries
+
+Type narrowing can become stale when an alias, callback or awaited operation changes the validated object. Prefer a validated immutable snapshot of the relevant values, or revalidate after the boundary. `TypeGuard` and `TypeIs` describe checker narrowing; they do not enforce runtime validity. Check the target Python and checker versions before choosing `TypeIs` (standard library Python 3.13+). See the [Python typing guide](https://typing.python.org/en/latest/guides/type_narrowing.html). The local `python references/test_narrowing_snapshot.py` fixture checks a callback mutating the original list after validation; run the project's configured type checker separately for compiler evidence.
+
 ## Guardrails
 
 - Do not silence type errors with bare `Any`, unscoped `# type: ignore`, or a `cast` when the correct fix is a corrected annotation.

@@ -1,0 +1,135 @@
+"""Run reviewed ordinary synthetic programming examples in disposable local directories."""
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+ROOT = Path(__file__).resolve().parents[1]
+SKILLS = ROOT / '.codex/skills'
+
+
+class ProgrammingExamplesTests(unittest.TestCase):
+    def run_example(self, command):
+        with tempfile.TemporaryDirectory() as directory:
+            result = subprocess.run(command, cwd=directory, stdin=subprocess.DEVNULL,
+                                    capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=60)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        return result.stdout + result.stderr
+
+    def python_example(self, skill, filename, count):
+        output = self.run_example([sys.executable, '-B', str(SKILLS / skill / 'references' / filename)])
+        self.assertIn(f'Ran {count} test', output)
+        self.assertIn('OK', output)
+        self.assertNotIn('skipped=', output)
+
+    def test_backend_partial_batch(self):
+        self.python_example('backend-engineer-agent', 'test_partial_batch.py', 3)
+
+    def test_refactor_contract(self):
+        self.python_example('refactoring-coach-agent', 'test_refactor_contract.py', 3)
+
+    def test_architecture_rollout_decision(self):
+        self.python_example('principal-architect-agent', 'test_rollout_decision.py', 2)
+
+    def test_node_local_package_exports(self):
+        node = self.node((18, 0))
+        self.run_example([node, str(SKILLS / 'monorepo-boundary-architecture/references/exports-fixture/test_exports.mjs')])
+
+    def test_workspace_boundaries_model(self):
+        self.python_example('monorepo-boundary-architecture', 'test_workspace_boundaries.py', 2)
+
+    def test_backfill_revision(self):
+        self.python_example('database-schema-migration-auditor', 'test_backfill_revision.py', 1)
+
+    def test_transaction_retry_model(self):
+        self.python_example('database-engineer-agent', 'test_transaction_retry_contract.py', 2)
+
+    def test_mutation_boundary(self):
+        self.python_example('mutation-testing-strategy', 'boundary_mutation_test.py', 5)
+
+    def test_property_examples(self):
+        self.python_example('property-based-testing', 'stable_unique_property_test.py', 2)
+
+    def test_contract_interaction(self):
+        self.python_example('api-contract-test-generator', 'category_interaction_test.py', 2)
+
+    def test_cross_language_python_vectors(self):
+        self.python_example('cross-language-test-gate', 'json_value_vectors_test.py', 2)
+
+    def test_cross_language_node_vectors(self):
+        node = self.node((20, 0))
+        output = self.run_example([node, '--test', '--test-reporter=tap',
+            str(SKILLS / 'cross-language-test-gate/references/json_value_vectors.test.mjs')])
+        self.assert_tap(output, 2)
+
+    def test_partial_setup_cleanup(self):
+        self.python_example('pytest-fixtures-and-parametrization', 'partial_setup_cleanup_test.py', 2)
+
+    def test_narrowing_snapshot(self):
+        self.python_example('python-typing-and-mypy-strictness', 'test_narrowing_snapshot.py', 2)
+
+    @unittest.skipUnless(sys.version_info >= (3, 13), 'Queue.shutdown requires Python 3.13+')
+    def test_asyncio_queue_shutdown(self):
+        self.python_example('python-async-await-patterns', 'test_asyncio_ownership.py', 3)
+
+    def test_python_sdist_wheel_artifact(self):
+        if sys.version_info < (3, 12):
+            self.skipTest('Python 3.12+ required')
+        probe = subprocess.run([sys.executable, '-I', '-B', '-c',
+            "import importlib.util,sys; sys.exit(0 if all(importlib.util.find_spec(t) is not None "
+            "for t in ('setuptools','wheel')) else 1)"], capture_output=True, timeout=10)
+        if probe.returncode == 1:
+            self.skipTest('setuptools/wheel unavailable in isolated Python')
+        self.assertEqual(probe.returncode, 0, probe.stderr)
+        self.python_example('python-packaging-pyproject-poetry-uv', 'test_sdist_wheel.py', 2)
+
+    def test_streamed_utf8(self):
+        self.python_example('data-import-export-pipeline', 'streamed_text_fixture.py', 3)
+
+    def test_local_time_fixture(self):
+        try:
+            ZoneInfo('America/New_York')
+        except ZoneInfoNotFoundError:
+            self.skipTest('IANA time-zone data unavailable')
+        self.python_example('localization-i18n-engineering', 'local_time_fixture.py', 2)
+
+    def assert_tap(self, output, count):
+        lines = {line.strip() for line in output.splitlines()}
+        for summary in (f'# tests {count}', f'# pass {count}', '# fail 0', '# skipped 0', '# cancelled 0'):
+            self.assertIn(summary, lines, output)
+
+    def node(self, minimum):
+        node = shutil.which('node')
+        if not node:
+            self.skipTest('Node runtime unavailable')
+        version = subprocess.check_output([node, '--version'], text=True, timeout=10).strip()
+        if tuple(map(int, version.lstrip('v').split('.')[:2])) < minimum:
+            self.skipTest(f'Node {minimum[0]}.{minimum[1]}+ required')
+        return node
+
+    def test_frontend_event_and_state_models(self):
+        node = self.node((20, 0))
+        output = self.run_example([node, '--test', '--test-reporter=tap',
+            str(SKILLS / 'frontend-ui-engineering/references/ime_event_model.test.cjs'),
+            str(SKILLS / 'storybook-interaction-tests/references/controlled_state_model.test.cjs')])
+        self.assert_tap(output, 4)
+
+    def test_typescript_optional_index_runtime(self):
+        node = self.node((22, 6))
+        self.run_example([node, '--experimental-strip-types',
+            str(SKILLS / 'typescript-strictness-migration/references/optional_index_contract.ts')])
+
+    def test_typescript_optional_index_compiler(self):
+        compiler = shutil.which('tsc')
+        if not compiler:
+            self.skipTest('TypeScript compiler not installed')
+        self.run_example([compiler, '--strict', '--exactOptionalPropertyTypes', '--noUncheckedIndexedAccess',
+                          '--noEmit', '--target', 'ES2022',
+                          str(SKILLS / 'typescript-strictness-migration/references/optional_index_contract.ts')])
+
+
+if __name__ == '__main__':
+    unittest.main()
