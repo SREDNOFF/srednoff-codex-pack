@@ -666,7 +666,7 @@
     {
       "name": "data-import-export-pipeline",
       "description_chars": 98,
-      "body_words": 119,
+      "body_words": 194,
       "findings": [],
       "validation": "structural-only"
     },

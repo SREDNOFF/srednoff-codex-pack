@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 from init_project_files import project_path
-from update_installed_library import ROOTS
+from update_installed_library import ROOTS, validate_planned_manifests
 
 
 def preflight(package: Path, home: Path) -> None:
@@ -34,6 +34,7 @@ def preflight(package: Path, home: Path) -> None:
         files.append(folder)
         files.extend(folder.rglob("*"))
     conflicts = []
+    planned = []
     for source in sorted(set(files)):
         relative = source.relative_to(package)
         if source.is_symlink() or not source.resolve().is_relative_to(package) or not (source.is_file() or source.is_dir()):
@@ -47,9 +48,12 @@ def preflight(package: Path, home: Path) -> None:
             target = project_path(home, destination, directory=source.is_dir())
             if source.is_file() and target.is_file() and source.read_bytes() != target.read_bytes():
                 conflicts.append(destination.as_posix())
+            if source.is_file():
+                planned.append((source, target))
     if conflicts:
         raise ValueError("existing files differ; no installation files copied. Review and resolve conflicts: "
                          + ", ".join(sorted(conflicts)[:8]))
+    validate_planned_manifests(home / "skills", planned)
 
 
 def main() -> int:

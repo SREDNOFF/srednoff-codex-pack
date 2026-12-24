@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import shutil
 
-from skill_catalog import DISCOVERY_ANCHORS, index, save_json
+from skill_catalog import DISCOVERY_ANCHORS, index, metadata, save_json
 
 ROOTS = (".agent", ".codex/skills", ".codex/srednoff-os", "scripts", "evals",
          "profiles", "policies", "registry", "integrations", "bundles", "agents", "docs")
@@ -39,7 +39,7 @@ def destinations(relative: Path, home: Path, project: bool = False):
     parts = relative.parts
     if parts[:2] == (".codex", "skills"):
         marker = home / "srednoff-os/discovery-profile.json"
-        compact_mode = marker.is_file() and json.loads(marker.read_text(encoding="utf-8" )).get("mode") == "compact"
+        compact_mode = marker.is_file() and json.loads(marker.read_text(encoding="utf-8-sig")).get("mode") == "compact"
         if compact_mode:
             yield home / "srednoff-os/library" / Path(*parts[2:])
         if not compact_mode or parts[2] in DISCOVERY_ANCHORS:
@@ -50,6 +50,49 @@ def destinations(relative: Path, home: Path, project: bool = False):
         yield home / relative
 
 
+def validate_planned_manifests(root: Path, operations: list[tuple[Path, Path]]) -> None:
+    """Check the manifests that the existing index builder will see after copying.
+
+    Use planned replacement sources instead of rejecting an old manifest that
+    the update will legitimately repair. Do not copy private files to staging.
+    """
+    planned = {target: source for source, target in operations}
+
+    def names(directory: Path, overrides: set[str]) -> set[str]:
+        candidates = set(directory.rglob("SKILL.md"))
+        candidates.update(path for path in planned if path.name == "SKILL.md" and
+                          path.is_relative_to(directory))
+        found = set()
+        for path in sorted(candidates):
+            if ".system" in path.parts or any(".bak." in part for part in path.parts):
+                continue
+            try:
+                name = metadata(planned.get(path, path))[0]["name"]
+            except (ValueError, OSError) as exc:
+                raise ValueError(f"catalog preflight failed for {path.relative_to(root.parent).as_posix()}: {exc}") from exc
+            if name in overrides:
+                continue  # Active skills intentionally override passive copies.
+            if name in found:
+                raise ValueError(f"catalog preflight failed: duplicate skill name: {name}")
+            found.add(name)
+        return found
+
+    active = names(root, set())
+    marker = root.parent / "srednoff-os/discovery-profile.json"
+    marker_source = planned.get(marker, marker)
+    passive = set()
+    if marker_source.is_file() and json.loads(marker_source.read_text(encoding="utf-8-sig")).get("mode") == "compact":
+        library = marker.parent / "library"
+        if library.is_symlink() or not library.resolve().is_relative_to(root.parent.resolve()):
+            raise ValueError("catalog preflight failed: passive library escapes installation metadata")
+        # A missing library can be restored by planned package files.
+        if not library.is_dir() and not any(path.is_relative_to(library) for path in planned):
+            raise ValueError("catalog preflight failed: compact discovery marker has no passive library")
+        passive = names(library, active)
+    if not active and not passive:
+        raise ValueError("catalog preflight failed: empty skill catalog")
+
+
 def update(package: Path, previous: Path, home: Path, apply: bool = False, project: bool = False) -> dict:
     package, previous, home = package.resolve(), previous.resolve(), home.resolve()
     for root in (package, previous):
@@ -58,6 +101,13 @@ def update(package: Path, previous: Path, home: Path, apply: bool = False, proje
     if home == package or home == previous or home.is_relative_to(package) or home.is_relative_to(previous):
         raise ValueError("installation home must be separate from package sources")
     index_path = home / ".codex/skill-index.json" if project else home / "skill-index.json"
+    for parent in index_path.parents:
+        if parent.is_symlink() or (parent.exists() and not parent.is_dir()):
+            raise ValueError("index destination parent is not an ordinary directory")
+        if parent == home:
+            break
+    if index_path.is_symlink() or (index_path.exists() and not index_path.is_file()):
+        raise ValueError("index destination is not an ordinary file")
     if not index_path.resolve().is_relative_to(home):
         raise ValueError("index destination escapes installation home")
     files = [package / "AGENTS.md", package / "code_review.md", package / ".codex/skill-index.json"]
@@ -85,10 +135,13 @@ def update(package: Path, previous: Path, home: Path, apply: bool = False, proje
                 conflicts.append(target.relative_to(home).as_posix())
                 continue
             operations.append((source, target))
+    root = home / ".codex/skills" if project else home / "skills"
+    validate_planned_manifests(root, operations)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     backup = home / (".agent/backups" if project else "backups") / f"srednoff-update-{stamp}"
     if not backup.resolve().is_relative_to(home):
         raise ValueError("backup destination escapes installation root")
+    index_rebuilt = False
     if apply:
         for source, target in operations:
             if target.exists():
@@ -97,10 +150,18 @@ def update(package: Path, previous: Path, home: Path, apply: bool = False, proje
                 shutil.copy2(target, saved)
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, target)
-        root = home / ".codex/skills" if project else home / "skills"
-        save_json(index_path, index(root, home if project else None))
+        rows = index(root, home if project else None)
+        next_index = (json.dumps(rows, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+        if not index_path.is_file() or index_path.read_bytes() != next_index:
+            if index_path.is_file():
+                saved = backup / index_path.relative_to(home)
+                saved.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(index_path, saved)
+            save_json(index_path, rows)
+            index_rebuilt = True
     return {"applied": apply, "changed_files": len(operations), "preserved_conflicts": conflicts,
-            "personal_agents_preserved": True, "backup": str(backup) if apply else None}
+            "personal_agents_preserved": True, "backup": str(backup) if apply else None,
+            "index_rebuilt": index_rebuilt}
 
 
 def main() -> int:

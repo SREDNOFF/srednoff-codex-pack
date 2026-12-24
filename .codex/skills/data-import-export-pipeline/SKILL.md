@@ -12,6 +12,10 @@ description: "Use this skill for CSV/XLSX/JSON import/export, validation, previe
 
 Use this skill for Programming tasks focused on CSV/XLSX/JSON import/export, validation, preview, dedupe, rollback, audit logs.
 
+## Preview consistency proof
+
+Bind each approved preview to the input and normalized import-plan revision. If the input, schema, mapping or validation rules change before apply, require a fresh preview; resumed batches use the same validated plan or stop. In an isolated fixture, preview item A with quantity 7, replace the input with quantity 9, then assert applying the stale preview performs no durable writes. Verify a fresh preview separately before applying the new plan.
+
 ## Guardrails
 
 - Do not bulk import, overwrite, or delete user data without explicit confirmation.
