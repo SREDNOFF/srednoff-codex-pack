@@ -17,11 +17,14 @@ $QuickValidate = Join-Path $CodexHome "skills\.system\skill-creator\scripts\quic
 
 if ($Rebuild) {
     python $Build
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
 python $Validate
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 if (Test-Path -LiteralPath $QuickValidate -PathType Leaf) {
     python $QuickValidate $SkillRoot
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 } else {
     Write-Output "skip skill quick_validate: validator not found at $QuickValidate"
 }

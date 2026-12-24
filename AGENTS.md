@@ -42,14 +42,13 @@ the learner context or treat progress as publication permission.
 At the start of every new Codex session, and before substantial work in every existing project/session, verify that Srednoff OS is loaded:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File "$HOME\.codex\scripts\srednoff-os-status.ps1" -ProjectPath "<project-path>"
+$CodexHome = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME ".codex" }
+& (Join-Path $CodexHome "scripts/srednoff-os-status.ps1") -ProjectPath "<project-path>"
 ```
 
-Send one short commentary notification to the user:
-
-```text
-Srednoff.Agency Codex Engineering Pack (Srednoff OS) v2.3.0 loaded: OK | package=OK | project=OK | hooks=CONFIGURED | hook_trust=NOT_VERIFIED
-```
+Report the actual status output concisely. Do not copy a canned success line;
+if the status tool is unavailable, state that it was not run. Treat a warning
+as a warning, and distinguish hook configuration from runtime trust.
 
 If project checks warn, initialize/sync the managed project only when appropriate.
 A hook warning needs configuration review, not a project sync; never infer
@@ -60,10 +59,10 @@ powershell -ExecutionPolicy Bypass -File "$HOME\.codex\templates\codex-md-os\scr
 powershell -ExecutionPolicy Bypass -File "$HOME\.codex\scripts\sync-codex-skills-to-projects.ps1" -ProjectPath "<project-path>" -IncludeScripts
 ```
 
-For Srednoff OS maintenance, run:
+For Srednoff OS maintenance, start with diagnostics; request repair only when separately authorized:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File "$HOME\.codex\scripts\srednoff-os-doctor.ps1" -ProjectPath "<project-path>" -RunEvals -FixSafe
+& (Join-Path $CodexHome "scripts/srednoff-os-doctor.ps1") -ProjectPath "<project-path>" -RunEvals
 ```
 
 ---

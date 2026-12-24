@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- Refuse a compact-to-legacy discovery restore if it would silently reactivate
+  a stale manifest, changed resource or incomplete library after an update.
+
+- Keep Bash global installation and project templates aligned with the documented
+  distribution: copy docs and verify a fresh isolated install-to-init flow.
+- Check every Bash script in CI; propagate native validator failures immediately.
+  Report project readiness consistently and check that distribution templates exist.
+- Clarify stable installation versus main, preserve hooks and use diagnostics before
+  repair. Omit raw task briefs from cached skill profiles; keep a fingerprint and
+  exclude local profile/deployment artifacts from the distribution repository.
+- Strengthen existing engineering skills for packed Node.js consumer tests, durable
+  queue recovery, Python executor cancellation, CI interruption, and independent
+  high-risk review. Skill names, descriptions and catalog count remain unchanged.
+
 - Refresh passive copies of compact project anchors as well as their active
   copies, preserving local modifications independently in either location.
 

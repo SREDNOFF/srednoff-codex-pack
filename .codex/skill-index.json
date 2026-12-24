@@ -400,8 +400,8 @@
     "description": "Use this skill for queues, retries, idempotency, cron, dead-letter queues, background processing.",
     "path": ".codex/skills/background-jobs-queues",
     "has_openai_yaml": true,
-    "skill_md_bytes": 1025,
-    "content_sha256": "41d46f94319daa8818eddd1e5d375bf2f2a9e0ca4f0dff1ba5e016abe666983e",
+    "skill_md_bytes": 1660,
+    "content_sha256": "3ea8f3f421c7d124cbec4a49332a9d5b6bd6ff9e9e80cead0d14aa5b916e566a",
     "instruction_tier": "workflow"
   },
   {
@@ -1345,8 +1345,8 @@
     "description": "Create or repair Python CI in GitHub Actions with a supported-version matrix, dependency caches, separate gates, and useful artifacts.",
     "path": ".codex/skills/github-actions-python-ci-pipeline",
     "has_openai_yaml": false,
-    "skill_md_bytes": 2981,
-    "content_sha256": "5cb7fe4d6fad96b8117fcbd3decf5ce103d636b7c1b5610a323d9d3ebf727e09",
+    "skill_md_bytes": 3236,
+    "content_sha256": "f4ad8d72e308004d31c14d08a9995ae05d3336c0157fc4da20f47d83aa45f7e0",
     "instruction_tier": "workflow"
   },
   {
@@ -2110,8 +2110,8 @@
     "description": "Use this skill for npm package exports, ESM/CJS compatibility, semantic versioning, release automation, changelogs.",
     "path": ".codex/skills/node-package-release-engineering",
     "has_openai_yaml": true,
-    "skill_md_bytes": 1053,
-    "content_sha256": "f9ca22da74c40bf08d04a997214314d5b25ba85a1a6612a36a312d89efc1b57e",
+    "skill_md_bytes": 1825,
+    "content_sha256": "3664fb9109eafca1213e8cbe56072c73567393508df811629400192e7840e847",
     "instruction_tier": "workflow"
   },
   {
@@ -2362,8 +2362,8 @@
     "description": "Agent profile for principal-level programming review before merge, release, or production handoff.",
     "path": ".codex/skills/principal-code-reviewer-agent",
     "has_openai_yaml": true,
-    "skill_md_bytes": 3006,
-    "content_sha256": "098d1b8d9c4d483c9d284f46d9ad2bee82d935cd65408c50cccaa2aaa83ee32d",
+    "skill_md_bytes": 3119,
+    "content_sha256": "02b0b0b5153d0f31ffdcc8d0598c46cf11cb635fde11d62c8648bbfc3870d430",
     "instruction_tier": "workflow"
   },
   {
@@ -2488,8 +2488,8 @@
     "description": "Use this skill for asyncio design and repair - TaskGroup, structured concurrency, cancellation and timeouts, blocking calls inside the event loop, and the deadlocks they cause.",
     "path": ".codex/skills/python-async-await-patterns",
     "has_openai_yaml": false,
-    "skill_md_bytes": 3543,
-    "content_sha256": "8f8936a6c847ed40f41a4b91e68f8fdd4bef66f440ac5998d074184f8a0a39db",
+    "skill_md_bytes": 3906,
+    "content_sha256": "dda20a0a97e9a075bdc7c4d772c06dfec61bcc7254b2d3d61b1db039d75d340e",
     "instruction_tier": "workflow"
   },
   {

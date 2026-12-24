@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import shutil
 
-from skill_catalog import DISCOVERY_ANCHORS, index, resources, save_json
+from skill_catalog import DISCOVERY_ANCHORS, index, metadata, passive_library, resources, save_json
 from update_installed_library import equivalent
 
 ANCHORS = DISCOVERY_ANCHORS
@@ -68,13 +68,40 @@ def compact(package: Path, previous: Path, active: Path, apply: bool = False) ->
         for manifest, retired in retiring:
             manifest.rename(retired)
         save_json(state_root / "discovery-profile.json", {"schema_version": 1, "mode": "compact",
-                  "anchors": sorted(ANCHORS), "restore": "Restore each SKILL.srednoff-passive.md to SKILL.md; never overwrite edits."})
+                  "anchors": sorted(ANCHORS), "restore": "Use compact_skill_discovery.py --restore (dry-run first); keep compact mode if current passive files differ."})
         # The ordinary index transparently merges the passive library and private active overrides.
         save_json(active.parent / "skill-index.json", index(active, active.parent.parent if active.parent.name == ".codex" else None))
     return {"applied": apply, "public_library_skills": len(index(source_root)),
             "manifests_to_retire": len(retiring), "preserved_custom_skills": sorted(preserved),
             "anchors": sorted(ANCHORS), "deletions": 0,
             "claim_boundary": "Reduces discovery candidates after host refresh; existing chat context is not erased."}
+
+
+def validate_restore(active: Path, operations: list[tuple[Path, Path]]) -> None:
+    library = passive_library(active)
+    if library is None:
+        return
+    # Active private overrides already win over passive public copies by name.
+    names = {row["name"] for row in index(active)
+             if Path(row["path"]).is_relative_to(active)}
+    planned = {manifest: retired for retired, manifest in operations}
+    for retired, manifest in operations:
+        name = metadata(retired)[0]["name"]
+        if name in names:
+            raise ValueError("restore would activate a duplicate skill")
+        names.add(name)
+        folder = manifest.parent
+        passive = library / folder.relative_to(active)
+        expected = {p.relative_to(passive): p for p in resources(passive)}
+        actual = {p.relative_to(folder): p for p in resources(folder)}
+        # Compare the prospective active tree, including nested retired manifests.
+        actual.update({target.relative_to(folder): source
+                       for target, source in planned.items() if target.is_relative_to(folder)})
+        if actual.keys() != expected.keys() or any(
+                not equivalent(actual[key], expected[key]) for key in expected):
+            raise ValueError("restore would downgrade or change current passive resources")
+    if {row["name"] for row in index(library)} - names:
+        raise ValueError("restore would omit current passive skills")
 
 
 def restore(active: Path, apply: bool = False) -> dict:
@@ -87,6 +114,7 @@ def restore(active: Path, apply: bool = False) -> dict:
         if retired.is_symlink() or not retired.resolve().is_relative_to(active) or manifest.exists():
             raise ValueError("restore conflict or escaping manifest")
         operations.append((retired, manifest))
+    validate_restore(active, operations)
     if apply:
         for retired, manifest in operations:
             retired.rename(manifest)

@@ -323,7 +323,7 @@
     {
       "name": "background-jobs-queues",
       "description_chars": 97,
-      "body_words": 118,
+      "body_words": 208,
       "findings": [],
       "validation": "structural-only"
     },
@@ -1058,7 +1058,7 @@
     {
       "name": "github-actions-python-ci-pipeline",
       "description_chars": 134,
-      "body_words": 464,
+      "body_words": 498,
       "findings": [],
       "validation": "structural-only"
     },
@@ -1653,7 +1653,7 @@
     {
       "name": "node-package-release-engineering",
       "description_chars": 115,
-      "body_words": 121,
+      "body_words": 222,
       "findings": [],
       "validation": "structural-only"
     },
@@ -1849,7 +1849,7 @@
     {
       "name": "principal-code-reviewer-agent",
       "description_chars": 98,
-      "body_words": 349,
+      "body_words": 369,
       "findings": [],
       "validation": "structural-only"
     },
@@ -1947,7 +1947,7 @@
     {
       "name": "python-async-await-patterns",
       "description_chars": 176,
-      "body_words": 450,
+      "body_words": 504,
       "findings": [],
       "validation": "structural-only"
     },

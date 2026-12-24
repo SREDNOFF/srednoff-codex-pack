@@ -749,12 +749,12 @@
     },
     {
       "name": "background-jobs-queues",
-      "content_sha256": "41d46f94319daa8818eddd1e5d375bf2f2a9e0ca4f0dff1ba5e016abe666983e",
+      "content_sha256": "3ea8f3f421c7d124cbec4a49332a9d5b6bd6ff9e9e80cead0d14aa5b916e566a",
       "resources": {
         "agents/openai.yaml": "9c898cb53cef6876a3bdf20df4552d0dfd239cb7bb294b135a63139c0b83daa9",
-        "SKILL.md": "41d46f94319daa8818eddd1e5d375bf2f2a9e0ca4f0dff1ba5e016abe666983e"
+        "SKILL.md": "3ea8f3f421c7d124cbec4a49332a9d5b6bd6ff9e9e80cead0d14aa5b916e566a"
       },
-      "body_chars": 873,
+      "body_chars": 1508,
       "description_chars": 97,
       "topic_sources": [
         "openapi"
@@ -2466,11 +2466,11 @@
     },
     {
       "name": "github-actions-python-ci-pipeline",
-      "content_sha256": "5cb7fe4d6fad96b8117fcbd3decf5ce103d636b7c1b5610a323d9d3ebf727e09",
+      "content_sha256": "f4ad8d72e308004d31c14d08a9995ae05d3336c0157fc4da20f47d83aa45f7e0",
       "resources": {
-        "SKILL.md": "5cb7fe4d6fad96b8117fcbd3decf5ce103d636b7c1b5610a323d9d3ebf727e09"
+        "SKILL.md": "f4ad8d72e308004d31c14d08a9995ae05d3336c0157fc4da20f47d83aa45f7e0"
       },
-      "body_chars": 2781,
+      "body_chars": 3036,
       "description_chars": 134,
       "topic_sources": [
         "oidc",
@@ -3878,12 +3878,12 @@
     },
     {
       "name": "node-package-release-engineering",
-      "content_sha256": "f9ca22da74c40bf08d04a997214314d5b25ba85a1a6612a36a312d89efc1b57e",
+      "content_sha256": "3664fb9109eafca1213e8cbe56072c73567393508df811629400192e7840e847",
       "resources": {
         "agents/openai.yaml": "ade0591fe86b24d38bb8d1eef7e226be4804d9cb762f9ccda4b476186e4b7705",
-        "SKILL.md": "f9ca22da74c40bf08d04a997214314d5b25ba85a1a6612a36a312d89efc1b57e"
+        "SKILL.md": "3664fb9109eafca1213e8cbe56072c73567393508df811629400192e7840e847"
       },
-      "body_chars": 873,
+      "body_chars": 1645,
       "description_chars": 115,
       "topic_sources": [
         "node",
@@ -4342,12 +4342,12 @@
     },
     {
       "name": "principal-code-reviewer-agent",
-      "content_sha256": "098d1b8d9c4d483c9d284f46d9ad2bee82d935cd65408c50cccaa2aaa83ee32d",
+      "content_sha256": "02b0b0b5153d0f31ffdcc8d0598c46cf11cb635fde11d62c8648bbfc3870d430",
       "resources": {
         "agents/openai.yaml": "53f538f534951e1020e7b4ec8299931c665ba248d8a7051ced73056b3c665164",
-        "SKILL.md": "098d1b8d9c4d483c9d284f46d9ad2bee82d935cd65408c50cccaa2aaa83ee32d"
+        "SKILL.md": "02b0b0b5153d0f31ffdcc8d0598c46cf11cb635fde11d62c8648bbfc3870d430"
       },
-      "body_chars": 2848,
+      "body_chars": 2961,
       "description_chars": 98,
       "topic_sources": [
         "openai-authoring",
@@ -4567,14 +4567,14 @@
     },
     {
       "name": "python-async-await-patterns",
-      "content_sha256": "8f8936a6c847ed40f41a4b91e68f8fdd4bef66f440ac5998d074184f8a0a39db",
+      "content_sha256": "dda20a0a97e9a075bdc7c4d772c06dfec61bcc7254b2d3d61b1db039d75d340e",
       "resources": {
         "references/asyncio-ownership.md": "4b9a0b58cb3217802e7831cb747e12718889dc2ca783a4bb1a6ff133d7fcbebd",
         "references/test_asyncio_ownership.py": "e2b48bdc3c02a9ba80ef13acc8a6f554ae558ea1b613746cc044cd8c0c0072ec",
         "references/THIRD_PARTY_NOTICES.md": "8ceaab71b527eb5db43810b74afc618ee36556197d2d51c45fd00aac483988c1",
-        "SKILL.md": "8f8936a6c847ed40f41a4b91e68f8fdd4bef66f440ac5998d074184f8a0a39db"
+        "SKILL.md": "dda20a0a97e9a075bdc7c4d772c06dfec61bcc7254b2d3d61b1db039d75d340e"
       },
-      "body_chars": 3307,
+      "body_chars": 3670,
       "description_chars": 176,
       "topic_sources": [
         "python",

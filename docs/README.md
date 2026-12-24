@@ -1,6 +1,6 @@
 # Srednoff OS Documentation
 
-This directory is the public documentation layer for Srednoff OS v2.2.0.
+This directory documents the current development branch of the Srednoff.Agency Codex Engineering Pack (stable release: v2.3.0).
 
 ## Navigation
 
@@ -16,6 +16,8 @@ This directory is the public documentation layer for Srednoff OS v2.2.0.
 | [Validation](validation.md) | Local and CI release gates, doctor checks, and evidence table |
 | [Benchmark v2 plan](benchmark-v2-plan.md) | Measurement integrity, arm definitions, selector ROI, and public-claim gates |
 | [Principal Engineering](principal-engineering.md) | GOD MODE, regression gates, Git evidence, memory, and handoff V2 |
+| [Skill pilots](skill-pilots.md) | Scoped pilot evidence and limitations |
+| [Second skill audit](skill-audit-round-two.md) | Follow-up skill routing and validation evidence |
 | [Release and upgrade](../RELEASE.md) | Verified release checks, installation, and known limits |
 | [Engineering Knowledge Transfer](engineering-knowledge.md) | Private lessons, exercises, review and the local approval gate |
 | [Growth, Web, and Mini Apps pack](growth-web-miniapps-skill-pack.md) | 54 selector-first skills for paid media, SEO, websites, Telegram, and Mini Apps |

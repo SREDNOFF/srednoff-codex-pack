@@ -273,7 +273,8 @@ def select_profile(skills: Path, project: Path, brief: str, budget: str, maximum
         folder = folders[name]
         fingerprints[name] = {p.relative_to(folder).as_posix(): digest(p) for p in resources(folder)}
     return {
-        "schema_version": 1, "budget": budget, "brief": brief,
+        "schema_version": 1, "budget": budget,
+        "brief_sha256": hashlib.sha256(brief.encode("utf-8")).hexdigest(),
         "max_skills": maximum, "selected": chosen, "files": fingerprints,
         "entrypoint_chars": used_chars, "max_entrypoint_chars": max_entrypoint_chars,
         "omitted_by_entrypoint_budget": omitted,

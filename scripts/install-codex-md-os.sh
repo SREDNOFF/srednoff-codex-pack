@@ -80,6 +80,7 @@ copy_item "registry"
 copy_item "integrations"
 copy_item "bundles"
 copy_item "agents"
+copy_item "docs"
 copy_item "scripts"
 
 copy_dir_contents "$package_root/.codex/skills" "$codex_home/skills" "skills"
@@ -92,6 +93,7 @@ copy_dir_contents "$package_root/registry" "$codex_home/registry" "registry"
 copy_dir_contents "$package_root/integrations" "$codex_home/integrations" "integrations"
 copy_dir_contents "$package_root/bundles" "$codex_home/bundles" "bundles"
 copy_dir_contents "$package_root/agents" "$codex_home/agents" "agents"
+copy_dir_contents "$package_root/docs" "$codex_home/docs" "docs"
 
 if [ ! -f "$codex_home/AGENTS.md" ]; then
   cp "$package_root/AGENTS.md" "$codex_home/AGENTS.md"

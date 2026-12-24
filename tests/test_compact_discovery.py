@@ -138,5 +138,79 @@ class CompactTests(unittest.TestCase):
         self.assertTrue((destination / ".agents/skills/blender-web-asset-authoring/SKILL.md").is_file())
 
 
+    def assert_restore_blocked_without_changes(self, message):
+        def snapshot():
+            return {p.relative_to(self.home): p.read_bytes()
+                    for p in self.home.rglob("*") if p.is_file()}
+        before = snapshot()
+        for apply in (False, True):
+            with self.assertRaisesRegex(ValueError, message):
+                compact.restore(self.active, apply)
+            self.assertEqual(snapshot(), before)
+
+    def test_restore_refuses_stale_manifest_after_update(self):
+        self.apply()
+        previous = self.root / "previous"
+        shutil.copytree(self.package, previous)
+        manifest = self.source / "SKILL.md"
+        manifest.write_text(manifest.read_text() + "\nnext")
+        updater.update(self.package, previous, self.home, True)
+        self.assert_restore_blocked_without_changes("restore would downgrade")
+
+    def test_restore_refuses_changed_resources_after_update(self):
+        reference = self.source / "guide.md"
+        reference.write_text("original")
+        (self.active / "owned-skill/guide.md").write_text("original")
+        self.apply()
+        previous = self.root / "previous"
+        shutil.copytree(self.package, previous)
+        reference.write_text("updated")
+        updater.update(self.package, previous, self.home, True)
+        self.assert_restore_blocked_without_changes("restore would downgrade")
+
+    def test_restore_refuses_new_passive_skill_after_update(self):
+        self.apply()
+        previous = self.root / "previous"
+        shutil.copytree(self.package, previous)
+        added = self.package / ".codex/skills/added"
+        added.mkdir()
+        (added / "SKILL.md").write_text(
+            "---\nname: added\ndescription: A new skill.\n---\n# Added\n")
+        updater.update(self.package, previous, self.home, True)
+        self.assert_restore_blocked_without_changes("restore would omit")
+
+    def test_restore_preserves_existing_active_override(self):
+        local = self.active / "owned-skill/SKILL.md"
+        local.write_text(local.read_text() + "\nprivate extension")
+        before = local.read_bytes()
+        self.apply()
+        self.assertEqual(compact.restore(self.active, True)["manifests_to_restore"], 0)
+        self.assertEqual(local.read_bytes(), before)
+        self.assertIsNone(catalog.passive_library(self.active))
+
+    def test_restore_refuses_duplicate_name_in_another_active_folder(self):
+        self.apply()
+        override = self.active / "custom-folder"
+        override.mkdir()
+        (override / "SKILL.md").write_text((self.source / "SKILL.md").read_text())
+        self.assert_restore_blocked_without_changes("restore would activate a duplicate skill")
+
+
+    def test_restore_covers_nested_retired_manifests(self):
+        nested = self.source / "nested"
+        nested.mkdir()
+        (nested / "SKILL.md").write_text(
+            "---\nname: nested\ndescription: A nested skill.\n---\n# Nested\n")
+        (nested / "guide.md").write_text("nested resource")
+        shutil.copytree(nested, self.active / "owned-skill/nested")
+        self.assertEqual(self.apply()["manifests_to_retire"], 2)
+        result = compact.restore(self.active, True)
+        self.assertEqual(result["manifests_to_restore"], 2)
+        self.assertEqual({row["name"] for row in catalog.index(self.active)},
+                         {"owned-skill", "nested"})
+        self.assertEqual((self.active / "owned-skill/nested/guide.md").read_text(),
+                         "nested resource")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -12,6 +12,10 @@ description: "Use this skill for queues, retries, idempotency, cron, dead-letter
 
 Use this skill for Programming tasks focused on queues, retries, idempotency, cron, dead-letter queues, background processing.
 
+## Recovery proof
+
+Use a disposable local fixture with controlled time and a durable outcome ledger. Interrupt a worker after persisting an effect but before acknowledgement; restart and redeliver the same job. If leases are supported, exercise expiry while another worker completes the job and reject stale completion according to the ownership contract. Verify one logical durable effect, unchanged idempotency key and correct acknowledgement across both worker lifetimes. Unknown outcomes require reconciliation before a retry; do not claim exactly-once behavior for an external effect without proof from that provider's contract.
+
 ## Guardrails
 
 - Do not create jobs that can double-charge, double-send, or corrupt state on retry.

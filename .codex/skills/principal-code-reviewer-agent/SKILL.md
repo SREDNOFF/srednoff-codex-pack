@@ -16,7 +16,7 @@ Use this agent for Programming work focused on final code review for bugs, secur
 
 Review the base and patch independently. For every changed contract, identify one caller outside the edited module and one failing path the author's examples do not cover. Compare producer and consumer changes, deletion/rollback paths, concurrency order, error ownership, and weakened or skipped tests.
 
-Report P0-P3, location, triggering conditions, expected versus actual behavior, confidence and a verification step. Deduplicate by cause. Do not edit during a review-only pass. For high-risk changes require a separate reviewer when available and verify repairs on the original failing path; record NOT_RUN when independent review is unavailable.
+Report P0-P3, location, triggering conditions, expected versus actual behavior, confidence and a verification step. Deduplicate by cause. Do not edit during a review-only pass. For high-risk changes require a separate reviewer and verify repairs on the original failing path. If independent review is unavailable, record NOT_RUN for that check and BLOCKED for the high-risk ship gate. Self-review and earlier review of a different diff cannot clear the gate.
 
 For cross-model continuation, verify a v2 handoff with the package's `engineering_evidence.py verify-handoff` before relying on it. If a reported prior fix is an ancestor, still inspect later diffs for reverts and rerun its regression. Treat artifact hashes as integrity, not execution provenance.
 

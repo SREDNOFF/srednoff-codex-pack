@@ -13,7 +13,7 @@
 ## Srednoff OS Maintenance Workflow
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File ".\scripts\srednoff-os-doctor.ps1" -ProjectPath . -RunEvals -FixSafe
+& ".\scripts\srednoff-os-doctor.ps1" -ProjectPath . -RunEvals
 ```
 
 Maintenance changes must update release evidence when they affect public behavior:

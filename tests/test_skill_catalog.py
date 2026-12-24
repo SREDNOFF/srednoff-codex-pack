@@ -311,19 +311,32 @@ class CatalogTests(unittest.TestCase):
         domains = {row["domain_id"] for _, row in rows}
         self.assertTrue(module.infer_intent_domains(brief).issubset(domains))
 
+    @unittest.skipUnless(shutil.which("pwsh") or shutil.which("powershell"), "PowerShell is unavailable")
     def test_unrelated_prose_is_not_a_mobile_domain(self):
         import subprocess
         repo = SCRIPT.parents[1]
         command = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
                    str(repo / "scripts/srednoff-os-domain-router.ps1"),
                    "-ProjectPath", str(repo), "-Brief", "Srednoff OS maintenance release", "-Json"]
-        import os
-        if os.name != "nt":
-            command[0] = "pwsh"
+        command[0] = shutil.which("pwsh") or shutil.which("powershell")
         result = subprocess.run(command, capture_output=True, text=True, check=True)
         data = json.loads(result.stdout)
         self.assertNotIn("mobile-apps", data["domains"])
         self.assertIn("agents-research", data["domains"])
+
+    def test_profile_cache_excludes_raw_task_brief(self):
+        import hashlib
+        project = self.root / "profile-privacy"
+        project.mkdir()
+        brief = "Python unit tests for synthetic private client description"
+        outcome = subprocess.run([sys.executable, str(SCRIPT), "profile", "--project", str(project),
+                                  "--brief", brief], capture_output=True, text=True, timeout=60)
+        self.assertEqual(outcome.returncode, 0, outcome.stdout + outcome.stderr)
+        raw = (project / ".agent/skill-profile.json").read_text(encoding="utf-8")
+        profile = json.loads(raw)
+        self.assertNotIn("brief", profile)
+        self.assertNotIn(brief, raw)
+        self.assertEqual(profile["brief_sha256"], hashlib.sha256(brief.encode("utf-8")).hexdigest())
 
     def test_profile_cap_and_specific_workflow(self):
         project = self.root / "fixture"

@@ -89,5 +89,36 @@ class BootstrapTests(unittest.TestCase):
         self.assertTrue((project / ".agent/SREDNOFF_OS_OPERATING_RULES.md").is_file())
 
 
+    @unittest.skipIf(os.name == "nt" or not shutil.which("bash"), "Portable Bash smoke runs on Unix")
+    def test_bash_global_install_then_init_preserves_docs_and_compact_index(self):
+        package = self.root / "package"
+        # Installer normalizes its own scripts' modes; isolate the source checkout too.
+        shutil.copytree(REPO, package, symlinks=True, ignore=shutil.ignore_patterns(".git", "__pycache__", "*.pyc"))
+        env = dict(self.env, HOME=str(self.home), USERPROFILE=str(self.home),
+                   XDG_CONFIG_HOME=str(self.home / ".config"), PYTHONDONTWRITEBYTECODE="1")
+        env.pop("BASH_ENV", None)
+        env.pop("SREDNOFF_LEGACY_DISCOVERY", None)
+        instructions = self.home / "AGENTS.md"
+        instructions.write_text("Personal instructions stay.")
+        template = self.home / "templates/codex-md-os"
+        project = self.root / "project with spaces"
+        for script, args in ((package / "scripts/install-codex-md-os.sh", []),
+                             (template / "scripts/init-codex-project.sh", [str(project), "Blender product model"])):
+            result = subprocess.run(["bash", str(script), *args], env=env, cwd=package,
+                                    text=True, capture_output=True, timeout=180)
+            self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
+        for root in (self.home, template, project):
+            for doc in ("README.md", "validation.md"):
+                self.assertEqual((root / "docs" / doc).read_bytes(), (REPO / "docs" / doc).read_bytes())
+        self.assertTrue(instructions.read_text().startswith("Personal instructions stay."))
+        self.assert_compact(self.home / "skills", self.home / "skill-index.json")
+        self.assert_compact(project / ".codex/skills", project / ".codex/skill-index.json")
+        before = hashlib.sha256(instructions.read_bytes()).hexdigest()
+        failed = subprocess.run(["bash", str(package / "scripts/install-codex-md-os.sh")], env=env, cwd=package,
+                                text=True, capture_output=True, timeout=30)
+        self.assertNotEqual(failed.returncode, 0)
+        self.assertEqual(before, hashlib.sha256(instructions.read_bytes()).hexdigest())
+
+
 if __name__ == "__main__":
     unittest.main()

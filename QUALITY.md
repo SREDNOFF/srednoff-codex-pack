@@ -179,6 +179,6 @@ powershell -ExecutionPolicy Bypass -File ".\scripts\validate-quality-cost-kernel
 powershell -ExecutionPolicy Bypass -File ".\scripts\validate-source-registry.ps1"
 powershell -ExecutionPolicy Bypass -File ".\scripts\validate-donor-research.ps1"
 powershell -ExecutionPolicy Bypass -File ".\scripts\validate-docs.ps1"
-powershell -ExecutionPolicy Bypass -File ".\scripts\srednoff-os-doctor.ps1" -ProjectPath . -RunEvals -FixSafe
+& ".\scripts\srednoff-os-doctor.ps1" -ProjectPath . -RunEvals
 python -m unittest discover -s benchmarks -p "test_*.py" -v
 ```
