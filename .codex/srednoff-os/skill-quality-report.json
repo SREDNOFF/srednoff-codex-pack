@@ -673,7 +673,7 @@
     {
       "name": "data-table-grid-ux",
       "description_chars": 102,
-      "body_words": 120,
+      "body_words": 194,
       "findings": [],
       "validation": "structural-only"
     },

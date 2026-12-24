@@ -132,6 +132,23 @@ class UpdatePreflightTests(unittest.TestCase):
                     updater.update(self.current, self.previous, self.home, True, project)
                 self.assertEqual(self.snapshot(), before)
 
+    def test_incompatible_planned_file_parent_blocks_before_writes(self):
+        self.write(self.current / "docs/readme.md", "ordinary documentation")
+        self.write(self.home / "docs", "ordinary file")
+        before = self.snapshot()
+        for apply in (False, True):
+            with self.subTest(apply=apply), self.assertRaisesRegex(ValueError, "update destination parent"):
+                updater.update(self.current, self.previous, self.home, apply)
+            self.assertEqual(self.snapshot(), before)
+
+    def test_incompatible_backup_parent_blocks_before_writes(self):
+        self.write(self.home / "backups", "ordinary file")
+        before = self.snapshot()
+        for apply in (False, True):
+            with self.subTest(apply=apply), self.assertRaisesRegex(ValueError, "backup destination parent"):
+                updater.update(self.current, self.previous, self.home, apply)
+            self.assertEqual(self.snapshot(), before)
+
 
 if __name__ == "__main__":
     unittest.main()

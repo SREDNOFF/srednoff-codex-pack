@@ -93,6 +93,16 @@ def validate_planned_manifests(root: Path, operations: list[tuple[Path, Path]]) 
         raise ValueError("catalog preflight failed: empty skill catalog")
 
 
+def validate_file_destination(path: Path, home: Path, label: str) -> None:
+    for parent in path.parents:
+        if parent.is_symlink() or (parent.exists() and not parent.is_dir()):
+            raise ValueError(f"{label} parent is not an ordinary directory: {path.relative_to(home).as_posix()}")
+        if parent == home:
+            break
+    if path.is_symlink() or (path.exists() and not path.is_file()):
+        raise ValueError(f"{label} is not an ordinary file: {path.relative_to(home).as_posix()}")
+
+
 def update(package: Path, previous: Path, home: Path, apply: bool = False, project: bool = False) -> dict:
     package, previous, home = package.resolve(), previous.resolve(), home.resolve()
     for root in (package, previous):
@@ -101,13 +111,7 @@ def update(package: Path, previous: Path, home: Path, apply: bool = False, proje
     if home == package or home == previous or home.is_relative_to(package) or home.is_relative_to(previous):
         raise ValueError("installation home must be separate from package sources")
     index_path = home / ".codex/skill-index.json" if project else home / "skill-index.json"
-    for parent in index_path.parents:
-        if parent.is_symlink() or (parent.exists() and not parent.is_dir()):
-            raise ValueError("index destination parent is not an ordinary directory")
-        if parent == home:
-            break
-    if index_path.is_symlink() or (index_path.exists() and not index_path.is_file()):
-        raise ValueError("index destination is not an ordinary file")
+    validate_file_destination(index_path, home, "index destination")
     if not index_path.resolve().is_relative_to(home):
         raise ValueError("index destination escapes installation home")
     files = [package / "AGENTS.md", package / "code_review.md", package / ".codex/skill-index.json"]
@@ -134,6 +138,7 @@ def update(package: Path, previous: Path, home: Path, apply: bool = False, proje
             if target.exists() and not equivalent(target, previous / relative):
                 conflicts.append(target.relative_to(home).as_posix())
                 continue
+            validate_file_destination(target, home, "update destination")
             operations.append((source, target))
     root = home / ".codex/skills" if project else home / "skills"
     validate_planned_manifests(root, operations)
@@ -141,6 +146,13 @@ def update(package: Path, previous: Path, home: Path, apply: bool = False, proje
     backup = home / (".agent/backups" if project else "backups") / f"srednoff-update-{stamp}"
     if not backup.resolve().is_relative_to(home):
         raise ValueError("backup destination escapes installation root")
+    for _, target in operations:
+        if target.exists():
+            validate_file_destination(backup / target.relative_to(home), home, "backup destination")
+    if operations and index_path.is_file():
+        # A rebuilt index may also need a backup after copying. Validate its
+        # destination up front, before any earlier operation can write.
+        validate_file_destination(backup / index_path.relative_to(home), home, "backup destination")
     index_rebuilt = False
     if apply:
         for source, target in operations:
@@ -155,6 +167,7 @@ def update(package: Path, previous: Path, home: Path, apply: bool = False, proje
         if not index_path.is_file() or index_path.read_bytes() != next_index:
             if index_path.is_file():
                 saved = backup / index_path.relative_to(home)
+                validate_file_destination(saved, home, "backup destination")
                 saved.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(index_path, saved)
             save_json(index_path, rows)

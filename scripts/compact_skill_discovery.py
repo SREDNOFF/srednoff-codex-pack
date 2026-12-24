@@ -6,10 +6,16 @@ import json
 from pathlib import Path
 import shutil
 
-from skill_catalog import DISCOVERY_ANCHORS, index, metadata, passive_library, resources, save_json
-from update_installed_library import equivalent
+from skill_catalog import DISCOVERY_ANCHORS, index, manifests, metadata, passive_library, resources, save_json
+from update_installed_library import equivalent, validate_file_destination
 
 ANCHORS = DISCOVERY_ANCHORS
+
+
+def validate_outputs(active: Path) -> None:
+    home = active.parent
+    validate_file_destination(home / "srednoff-os/discovery-profile.json", home, "discovery marker destination")
+    validate_file_destination(home / "skill-index.json", home, "index destination")
 
 
 def compact(package: Path, previous: Path, active: Path, apply: bool = False) -> dict:
@@ -21,12 +27,17 @@ def compact(package: Path, previous: Path, active: Path, apply: bool = False) ->
         raise ValueError("current/previous complete public packages and active skills root are required")
     state_root = active.parent / "srednoff-os"
     library = state_root / "library"
+    validate_outputs(active)
     if not (state_root / "discovery-profile.json").resolve().is_relative_to(active.parent):
         raise ValueError("discovery marker escapes installation root")
     if not (active.parent / "skill-index.json").resolve().is_relative_to(active.parent):
         raise ValueError("index escapes installation root")
     if state_root.is_symlink() or library.is_symlink() or not library.resolve().is_relative_to(active.parent):
         raise ValueError("passive destination escapes installation root")
+    # Validate current discovery before planning copies or retiring manifests.
+    # An empty active root can still be populated from the reviewed package.
+    if manifests(active):
+        index(active)
     copies, retiring, preserved = [], [], []
     for row in index(source_root):
         folder = Path(row["path"])
@@ -106,6 +117,7 @@ def validate_restore(active: Path, operations: list[tuple[Path, Path]]) -> None:
 
 def restore(active: Path, apply: bool = False) -> dict:
     active = active.resolve()
+    validate_outputs(active)
     if not (active.parent / "srednoff-os/discovery-profile.json").resolve().is_relative_to(active.parent):
         raise ValueError("restore marker escapes installation root")
     operations = []
