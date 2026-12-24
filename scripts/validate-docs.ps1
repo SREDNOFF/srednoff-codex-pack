@@ -31,7 +31,11 @@ $RequiredDocs = @(
     "benchmark-v2-plan.md",
     "growth-web-miniapps-skill-pack.md",
     "skill-modernization-2026-10.md",
-    "november-2026-research.md"
+    "november-2026-research.md",
+    "principal-engineering.md",
+    "engineering-knowledge.md",
+    "skill-pilots.md",
+    "skill-audit-round-two.md"
 )
 
 if (-not (Test-Path -LiteralPath $DocsRoot -PathType Container)) {

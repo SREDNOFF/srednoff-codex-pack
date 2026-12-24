@@ -36,8 +36,9 @@ Public files must not contain:
 Existing Codex project folders can be synchronized with:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File "$HOME\.codex\scripts\sync-codex-skills-to-projects.ps1" -ProjectPath "<project-path>" -IncludeScripts
+$CodexHome = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME '.codex' }
+& (Join-Path $CodexHome 'scripts\sync-codex-skills-to-projects.ps1') -ProjectPath "<project-path>" -IncludeScripts
 ```
 
-Sync must not delete project files. If a target file exists and differs, the scripts create timestamped backups.
+Sync must not delete project files. If a target file exists and differs, the scripts create timestamped backups. Review the script and target path before running it, and follow your environment's approved execution procedure if restricted.
 

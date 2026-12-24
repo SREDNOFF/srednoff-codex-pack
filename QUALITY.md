@@ -1,6 +1,6 @@
 # Srednoff OS Quality Status
 
-This file documents what is currently verified and what is intentionally not promised.
+This file records historical release-validation snapshots and scope limitations. For current branch/PR status, inspect GitHub Actions for the exact commit; previous passes do not certify new changes.
 
 For the [skill pilots](docs/skill-pilots.md), install the test-only dependency
 with `python -m pip install PyYAML==6.0.3` in your development environment.
@@ -179,6 +179,6 @@ powershell -ExecutionPolicy Bypass -File ".\scripts\validate-quality-cost-kernel
 powershell -ExecutionPolicy Bypass -File ".\scripts\validate-source-registry.ps1"
 powershell -ExecutionPolicy Bypass -File ".\scripts\validate-donor-research.ps1"
 powershell -ExecutionPolicy Bypass -File ".\scripts\validate-docs.ps1"
-powershell -ExecutionPolicy Bypass -File ".\scripts\srednoff-os-doctor.ps1" -ProjectPath . -RunEvals -FixSafe
+& ".\scripts\srednoff-os-doctor.ps1" -ProjectPath . -RunEvals
 python -m unittest discover -s benchmarks -p "test_*.py" -v
 ```

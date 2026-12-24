@@ -168,6 +168,41 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(row["path"], "library/sample-skill")
         self.assertEqual(len(row["content_sha256"]), 64)
 
+    def test_index_reads_each_manifest_once(self):
+        from unittest.mock import patch
+        folder = self.skill()
+        original = Path.read_text
+        reads = []
+        def record(path, *args, **kwargs):
+            if path.name == "SKILL.md":
+                reads.append(path)
+            return original(path, *args, **kwargs)
+        with patch.object(Path, "read_text", record):
+            catalog.index(self.skills, self.root)
+        self.assertEqual(reads, [folder / "SKILL.md"])
+
+    def test_profile_catalog_snapshot_is_reused_and_portable(self):
+        import hashlib
+        from unittest.mock import patch
+        project = self.root / "profile-snapshot"
+        project.mkdir()
+        expected = hashlib.sha256(json.dumps(
+            catalog.index(catalog.SKILLS, catalog.SKILLS), sort_keys=True).encode()).hexdigest()
+        with patch.object(catalog, "index", wraps=catalog.index) as index_call:
+            profile = catalog.select_profile(catalog.SKILLS, project, "pytest fixtures", "balanced", 3)
+        self.assertEqual(index_call.call_count, 1)
+        self.assertEqual(profile["catalog_sha256"], expected)
+
+    def test_walk_project_order_is_stable_at_sampling_boundary(self):
+        from unittest.mock import patch
+        selector = catalog.selector_module(catalog.SKILLS)
+        for order in (["z.py", "a.py", "m.py"], ["m.py", "a.py", "z.py"]):
+            with self.subTest(order=order), patch.object(selector.os, "walk", return_value=iter([(str(self.root), [], order)])):
+                names, extensions, snippets = selector.walk_project(self.root, max_files=2, read_snippets=False)
+                self.assertEqual(names, ["a.py", "m.py"])
+                self.assertEqual(extensions[".py"], 2)
+                self.assertEqual(snippets, "")
+
     def test_block_description(self):
         folder = self.skill(description=">\n  Use for structured\n  migration checks.")
         self.assertEqual(catalog.metadata(folder / "SKILL.md")[0]["description"],
@@ -311,19 +346,32 @@ class CatalogTests(unittest.TestCase):
         domains = {row["domain_id"] for _, row in rows}
         self.assertTrue(module.infer_intent_domains(brief).issubset(domains))
 
+    @unittest.skipUnless(shutil.which("pwsh") or shutil.which("powershell"), "PowerShell is unavailable")
     def test_unrelated_prose_is_not_a_mobile_domain(self):
         import subprocess
         repo = SCRIPT.parents[1]
         command = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
                    str(repo / "scripts/srednoff-os-domain-router.ps1"),
                    "-ProjectPath", str(repo), "-Brief", "Srednoff OS maintenance release", "-Json"]
-        import os
-        if os.name != "nt":
-            command[0] = "pwsh"
+        command[0] = shutil.which("pwsh") or shutil.which("powershell")
         result = subprocess.run(command, capture_output=True, text=True, check=True)
         data = json.loads(result.stdout)
         self.assertNotIn("mobile-apps", data["domains"])
         self.assertIn("agents-research", data["domains"])
+
+    def test_profile_cache_excludes_raw_task_brief(self):
+        import hashlib
+        project = self.root / "profile-privacy"
+        project.mkdir()
+        brief = "Python unit tests for synthetic private client description"
+        outcome = subprocess.run([sys.executable, str(SCRIPT), "profile", "--project", str(project),
+                                  "--brief", brief], capture_output=True, text=True, timeout=60)
+        self.assertEqual(outcome.returncode, 0, outcome.stdout + outcome.stderr)
+        raw = (project / ".agent/skill-profile.json").read_text(encoding="utf-8")
+        profile = json.loads(raw)
+        self.assertNotIn("brief", profile)
+        self.assertNotIn(brief, raw)
+        self.assertEqual(profile["brief_sha256"], hashlib.sha256(brief.encode("utf-8")).hexdigest())
 
     def test_profile_cap_and_specific_workflow(self):
         project = self.root / "fixture"

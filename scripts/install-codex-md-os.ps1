@@ -58,6 +58,9 @@ function Copy-DirectoryContents {
     Write-Output "installed global: $Label -> $Destination"
 }
 
+& python -B (Join-Path $PackageRoot "scripts\preflight_global_install.py") --package $PackageRoot --home $CodexHome
+if ($LASTEXITCODE -ne 0) { throw "Fresh global installation preflight failed." }
+
 New-Item -ItemType Directory -Force -Path $CodexHome, $TemplateDir | Out-Null
 
 Copy-TemplateItem "AGENTS.md"
@@ -107,6 +110,7 @@ if ((Test-Path -LiteralPath $LocalCodeReview) -and (-not (Test-Path -LiteralPath
     Write-Output "installed global: $GlobalCodeReview"
 }
 
+Backup-Path -Path (Join-Path $CodexHome "skill-index.json")
 $SkillIndexScript = Join-Path $PackageRoot "scripts\generate-skill-index.ps1"
 if (Test-Path -LiteralPath $SkillIndexScript -PathType Leaf) {
     & $SkillIndexScript -SkillsRoot (Join-Path $CodexHome "skills") -OutputPath (Join-Path $CodexHome "skill-index.json") | Out-Host
@@ -114,14 +118,14 @@ if (Test-Path -LiteralPath $SkillIndexScript -PathType Leaf) {
 
 Write-Output ""
 if (-not $LegacyDiscovery) {
-    & python (Join-Path $PackageRoot "scripts\compact_skill_discovery.py") --package $PackageRoot --previous-package $PackageRoot --active-root (Join-Path $CodexHome "skills") --apply
+    & python -B (Join-Path $PackageRoot "scripts\compact_skill_discovery.py") --package $PackageRoot --previous-package $PackageRoot --active-root (Join-Path $CodexHome "skills") --apply
     if ($LASTEXITCODE -ne 0) { throw "Fresh compact discovery setup failed." }
 }
 
 Write-Output "Srednoff.Agency Codex Engineering Pack (Srednoff OS) v2.3.0 installed."
 Write-Output ""
 Write-Output "Add it to a project:"
-Write-Output "  powershell -ExecutionPolicy Bypass -File `"$TemplateDir\scripts\init-codex-project.ps1`" C:\path\to\project"
+Write-Output "  & `"$TemplateDir\scripts\init-codex-project.ps1`" C:\path\to\project"
 Write-Output ""
 Write-Output "Optional bash-compatible command:"
 Write-Output "  $TemplateDir/scripts/init-codex-project.sh /path/to/project"

@@ -9,7 +9,7 @@ Donor: [srednoff-os-for-claude](https://github.com/srednoff888-art/srednoff-os-f
 | Mechanism | Codex adaptation | Evidence |
 |---|---|---|
 | Capped project skill installation | Bounded native `.agents/skills` deployment, default 12 | `scripts/skill_catalog.py profile` |
-| PROFILE.lock | JSON profile with content/project fingerprints | `.agent/skill-profile.json` |
+| PROFILE.lock | JSON profile with content, project and task-brief fingerprints (no raw brief) | `.agent/skill-profile.json` |
 | Catalog JSON drift checks | Portable index with content hashes and strict `--check` | CI freshness gate |
 | Broken reference checking | Relative Markdown references checked outside code samples | Catalog tests |
 | Skill lifecycle | File ownership ledger, preserve user edits, no pruning | Collision/update tests |

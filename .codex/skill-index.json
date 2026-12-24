@@ -202,8 +202,8 @@
     "description": "Use this skill for LLM evals, golden datasets, structured outputs, drift detection, regression gates.",
     "path": ".codex/skills/ai-evals-regression-suite",
     "has_openai_yaml": true,
-    "skill_md_bytes": 1043,
-    "content_sha256": "ad1ba9e5a343d90f9efd8ffc2b3c7afb9803bce20dbf650ae304caccc13b80d5",
+    "skill_md_bytes": 1787,
+    "content_sha256": "dfba942a87364036092ce105dd32a1d94052f46c53de170e6011fa13ff4a3d06",
     "instruction_tier": "workflow"
   },
   {
@@ -400,8 +400,8 @@
     "description": "Use this skill for queues, retries, idempotency, cron, dead-letter queues, background processing.",
     "path": ".codex/skills/background-jobs-queues",
     "has_openai_yaml": true,
-    "skill_md_bytes": 1025,
-    "content_sha256": "41d46f94319daa8818eddd1e5d375bf2f2a9e0ca4f0dff1ba5e016abe666983e",
+    "skill_md_bytes": 2174,
+    "content_sha256": "01a6cfb4bcc6f816cd00b28642ef2653faf1174c41a8d4566811a3bdf0faec63",
     "instruction_tier": "workflow"
   },
   {
@@ -877,8 +877,8 @@
     "description": "Review a database migration for data loss, lock duration, backward compatibility, backfill behavior, and rollback feasibility.",
     "path": ".codex/skills/database-schema-migration-auditor",
     "has_openai_yaml": true,
-    "skill_md_bytes": 797,
-    "content_sha256": "369238a7539d407bc1a4c0a5fe16bbcf19a7a4008a1052f12682176a8fd93461",
+    "skill_md_bytes": 1409,
+    "content_sha256": "719e0b36f5ba1c5aec06f1fece6756b4d7d3a3eb0ab9ce9197749474072f5552",
     "instruction_tier": "workflow"
   },
   {
@@ -1345,8 +1345,8 @@
     "description": "Create or repair Python CI in GitHub Actions with a supported-version matrix, dependency caches, separate gates, and useful artifacts.",
     "path": ".codex/skills/github-actions-python-ci-pipeline",
     "has_openai_yaml": false,
-    "skill_md_bytes": 2981,
-    "content_sha256": "5cb7fe4d6fad96b8117fcbd3decf5ce103d636b7c1b5610a323d9d3ebf727e09",
+    "skill_md_bytes": 3236,
+    "content_sha256": "f4ad8d72e308004d31c14d08a9995ae05d3336c0157fc4da20f47d83aa45f7e0",
     "instruction_tier": "workflow"
   },
   {
@@ -2110,8 +2110,8 @@
     "description": "Use this skill for npm package exports, ESM/CJS compatibility, semantic versioning, release automation, changelogs.",
     "path": ".codex/skills/node-package-release-engineering",
     "has_openai_yaml": true,
-    "skill_md_bytes": 1053,
-    "content_sha256": "f9ca22da74c40bf08d04a997214314d5b25ba85a1a6612a36a312d89efc1b57e",
+    "skill_md_bytes": 1825,
+    "content_sha256": "3664fb9109eafca1213e8cbe56072c73567393508df811629400192e7840e847",
     "instruction_tier": "workflow"
   },
   {
@@ -2128,8 +2128,8 @@
     "description": "Use this skill for structured logs, metrics, traces, alerts, production diagnostics, privacy-safe telemetry.",
     "path": ".codex/skills/observability-instrumentation",
     "has_openai_yaml": true,
-    "skill_md_bytes": 582,
-    "content_sha256": "84f4f174a7a3453f913e0c0a08976a28763a420bb19f6eb05c79f9aa270350ff",
+    "skill_md_bytes": 1199,
+    "content_sha256": "5fde1423f4dac311e4e6761c9521b32fdc7d8c996c3970e884e3a964311e499b",
     "instruction_tier": "workflow"
   },
   {
@@ -2362,8 +2362,8 @@
     "description": "Agent profile for principal-level programming review before merge, release, or production handoff.",
     "path": ".codex/skills/principal-code-reviewer-agent",
     "has_openai_yaml": true,
-    "skill_md_bytes": 3006,
-    "content_sha256": "098d1b8d9c4d483c9d284f46d9ad2bee82d935cd65408c50cccaa2aaa83ee32d",
+    "skill_md_bytes": 3119,
+    "content_sha256": "02b0b0b5153d0f31ffdcc8d0598c46cf11cb635fde11d62c8648bbfc3870d430",
     "instruction_tier": "workflow"
   },
   {
@@ -2488,8 +2488,8 @@
     "description": "Use this skill for asyncio design and repair - TaskGroup, structured concurrency, cancellation and timeouts, blocking calls inside the event loop, and the deadlocks they cause.",
     "path": ".codex/skills/python-async-await-patterns",
     "has_openai_yaml": false,
-    "skill_md_bytes": 3543,
-    "content_sha256": "8f8936a6c847ed40f41a4b91e68f8fdd4bef66f440ac5998d074184f8a0a39db",
+    "skill_md_bytes": 3906,
+    "content_sha256": "dda20a0a97e9a075bdc7c4d772c06dfec61bcc7254b2d3d61b1db039d75d340e",
     "instruction_tier": "workflow"
   },
   {
@@ -2506,8 +2506,8 @@
     "description": "Use this skill for Python data modeling and input validation - Pydantic v2 models, validators and settings, dataclasses versus attrs, request and config schema design, serialization, and clear validation errors.",
     "path": ".codex/skills/python-dataclasses-pydantic-validation",
     "has_openai_yaml": false,
-    "skill_md_bytes": 3190,
-    "content_sha256": "0bb8da0e42b6822c76693cf4b6743b8002d7446ca9ff16b4dad825eccd61f8e8",
+    "skill_md_bytes": 3645,
+    "content_sha256": "aa5840d70a2054f1f29d5d2bab5cc04cc2dd43a86dc74b50099edece93da55fd",
     "instruction_tier": "workflow"
   },
   {
@@ -2758,8 +2758,8 @@
     "description": "Use this skill for search indexing, embeddings, RAG chunking, freshness, retrieval evaluation, source citations.",
     "path": ".codex/skills/search-indexing-rag",
     "has_openai_yaml": true,
-    "skill_md_bytes": 1024,
-    "content_sha256": "5af9813755e4aa6ce20e1238e2015c440d30e136cdd9cc8c16843b975609510d",
+    "skill_md_bytes": 1741,
+    "content_sha256": "cb283a7df1c70a953d6d462635edfacde373899530b812c041ecb4edf868dda3",
     "instruction_tier": "workflow"
   },
   {
@@ -3262,8 +3262,8 @@
     "description": "Agent profile for write developer docs, user docs, API docs, tutorials, changelogs, and concise implementation notes. Use when Codex needs a specialist agent perspective for planning, implementation, review, debugging, validation, or handoff in this domain.",
     "path": ".codex/skills/technical-writer-agent",
     "has_openai_yaml": true,
-    "skill_md_bytes": 1742,
-    "content_sha256": "69c115f24e20321c49db0b4d489a90fc41e94dda8087bada974855a99136c65a",
+    "skill_md_bytes": 2427,
+    "content_sha256": "82b4abdfcf3ba1104ea4e44e41d8dad91d8fcb5b3646b3ec0281936d0f9887be",
     "instruction_tier": "workflow"
   },
   {

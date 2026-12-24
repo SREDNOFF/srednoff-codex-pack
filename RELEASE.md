@@ -2,6 +2,8 @@
 
 ## v2.3.0: Principal Engineering & Human Knowledge Transfer
 
+This section describes the tagged stable release, not every later commit on main. See [the v2.3.0 release](https://github.com/SREDNOFF/srednoff-codex-pack/releases/tag/v2.3.0).
+
 **Srednoff.Agency Codex Engineering Pack.** Better agents. Better engineers.
 The existing repository uses the new `srednoff-codex-pack` slug; internal
 commands and managed installation paths remain compatible.
@@ -51,7 +53,7 @@ existing UI, 3D, web, mobile and marketing workflows.
 | Selector and security | 61/61 selector evals; 18/18 security fixtures |
 | Local Doctor | 49 OK, 0 FAIL; 1 WARN for unsynchronized historical projects |
 | Upstream records | 31 pinned components; lock validation is not legal clearance |
-| Hosted CI | [Windows and Ubuntu workflow](https://github.com/srednoff888-art/srednoff-codex-pack/actions/workflows/ci.yml) |
+| Hosted CI | [Windows and Ubuntu workflow](https://github.com/SREDNOFF/srednoff-codex-pack/actions/workflows/ci.yml) |
 | Engineering examples | Node.js, Python asyncio, TypeScript runtime, Go and Go seed tests, Rust and C++ on hosted runners; standalone TypeScript compilation and Kotlin checks blocked on the hosted images |
 
 Technical examples cover individual invariants, not every supported
@@ -61,10 +63,11 @@ runtime; a controlled full-OS comparison has not been performed.
 
 ### Upgrade
 
-Use the fresh installer only for a new Codex home. Existing installations
-should supply the exact previous public distribution as the three-way base
-(for example, a separate checkout of `v2.1.2-20261116` if that is the installed
-package). Run from the new checkout, replacing `PREVIOUS`:
+Use the [fresh installer](INSTALL.md) only for an unmanaged Codex home.
+For a managed installation, supply the exact previous public distribution as
+the three-way base. Verify the previous version before proceeding; do not
+guess it from main. From the target checkout (use a release tag for a stable
+upgrade), preview the changes, replacing `PREVIOUS`:
 
 ```powershell
 $CodexHome = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME ".codex" }
@@ -72,13 +75,30 @@ python scripts/update_installed_library.py --package . --previous-package PREVIO
 # Review the dry-run conflicts and proposed file count before adding --apply.
 ```
 
-Apply using the same command with `--apply`, then check Status and Doctor from
-the installed scripts. The updater backs up changed files, preserves
-personal instructions and modified files, and reports unresolved conflicts.
+Review the preview and back up your installation before rerunning with
+`--apply`. The updater backs up changed files, preserves personal instructions
+and modified files, and reports unresolved conflicts. After applying, run
+[Status and Doctor without repair](INSTALL.md#3-verify-without-repair) from the
+installed scripts. Do not treat a warning as a pass. Existing hook settings
+and runtime trust remain separate; review any desired hook changes separately.
 Use `--project-installation` with the target project path as `--home` to
 upgrade a managed project separately. Open a fresh Codex session to verify
 native discovery; an existing chat may retain its old context. Neither a
 selected profile nor a passing gate authorizes a push, merge or release.
+
+For Bash with Python 3, the same preview is:
+
+```bash
+codex_home="${CODEX_HOME:-$HOME/.codex}"
+python3 scripts/update_installed_library.py --package . --previous-package PREVIOUS --home "$codex_home"
+```
+
+Inspect the preview before supplying `--apply`.
+
+Compact discovery restoration is a discovery-mode change, not a version
+rollback. The development branch refuses restoration if an update changed
+the passive library or if legacy activation would omit skills. Keep compact
+mode active until a reviewed migration resolves any reported conflict.
 
 [Full changelog](CHANGELOG.md) · [Engineering workflow](docs/principal-engineering.md) ·
 [English README](README.md) · [Русский README](README.ru.md)

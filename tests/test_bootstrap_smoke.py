@@ -89,5 +89,140 @@ class BootstrapTests(unittest.TestCase):
         self.assertTrue((project / ".agent/SREDNOFF_OS_OPERATING_RULES.md").is_file())
 
 
+    @unittest.skipIf(os.name == "nt" or not shutil.which("bash"), "Portable Bash smoke runs on Unix")
+    def test_bash_global_install_then_init_preserves_docs_and_compact_index(self):
+        package = self.root / "package"
+        # Installer normalizes its own scripts' modes; isolate the source checkout too.
+        shutil.copytree(REPO, package, symlinks=True, ignore=shutil.ignore_patterns(".git", "__pycache__", "*.pyc"))
+        env = dict(self.env, HOME=str(self.home), USERPROFILE=str(self.home),
+                   XDG_CONFIG_HOME=str(self.home / ".config"), PYTHONDONTWRITEBYTECODE="1")
+        env.pop("BASH_ENV", None)
+        env.pop("SREDNOFF_LEGACY_DISCOVERY", None)
+        instructions = self.home / "AGENTS.md"
+        instructions.write_text("Personal instructions stay.")
+        template = self.home / "templates/codex-md-os"
+        project = self.root / "project with spaces"
+        for script, args in ((package / "scripts/install-codex-md-os.sh", []),
+                             (template / "scripts/init-codex-project.sh", [str(project), "Blender product model"])):
+            result = subprocess.run(["bash", str(script), *args], env=env, cwd=package,
+                                    text=True, capture_output=True, timeout=180)
+            self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
+        for root in (self.home, template, project):
+            for doc in ("README.md", "validation.md"):
+                self.assertEqual((root / "docs" / doc).read_bytes(), (REPO / "docs" / doc).read_bytes())
+        self.assertTrue(instructions.read_text().startswith("Personal instructions stay."))
+        self.assert_compact(self.home / "skills", self.home / "skill-index.json")
+        self.assert_compact(project / ".codex/skills", project / ".codex/skill-index.json")
+        before = hashlib.sha256(instructions.read_bytes()).hexdigest()
+        failed = subprocess.run(["bash", str(package / "scripts/install-codex-md-os.sh")], env=env, cwd=package,
+                                text=True, capture_output=True, timeout=30)
+        self.assertNotEqual(failed.returncode, 0)
+        self.assertEqual(before, hashlib.sha256(instructions.read_bytes()).hexdigest())
+
+
+    def test_existing_project_instructions_and_native_skills_are_preserved(self):
+        for kind in self.available_init_commands():
+            with self.subTest(kind=kind):
+                project = self.root / (kind + " existing")
+                project.mkdir()
+                instructions = project / "AGENTS.md"
+                instructions.write_bytes(b"private project instructions\r\n")
+                review = project / "code_review.md"
+                review.write_bytes(b"private review process\n")
+                native = project / ".agents/skills/blender-web-asset-authoring/SKILL.md"
+                native.parent.mkdir(parents=True)
+                native.write_bytes(b"---\nname: blender-web-asset-authoring\ndescription: Private.\n---\n# Private\n")
+                before = native.read_bytes()
+                self.run_init_kind(kind, project)
+                self.assertEqual(instructions.read_bytes(), b"private project instructions\r\n")
+                self.assertEqual(review.read_bytes(), b"private review process\n")
+                self.assertEqual(native.read_bytes(), before)
+                self.assertFalse((project / ".agent/skill-deployment.json").exists())
+                self.assertTrue((project / "docs/validation.md").is_file())
+                self.assert_compact(project / ".codex/skills", project / ".codex/skill-index.json")
+
+    def test_existing_package_file_conflict_is_preflighted(self):
+        for kind in self.available_init_commands():
+            with self.subTest(kind=kind):
+                project = self.root / (kind + " collision")
+                project.mkdir()
+                conflict = project / "docs/README.md"
+                conflict.parent.mkdir()
+                conflict.write_bytes(b"Private docs")
+                before = self.project_snapshot(project)
+                result = self.run_init_kind(kind, project, success=False)
+                self.assertIn("existing files differ", result.stdout + result.stderr)
+                self.assertEqual(self.project_snapshot(project), before)
+
+    def test_existing_generated_filename_conflict_is_preflighted(self):
+        for kind in self.available_init_commands():
+            with self.subTest(kind=kind):
+                project = self.root / (kind + " generated collision")
+                project.mkdir()
+                index = project / ".codex/skill-index.json"
+                index.parent.mkdir()
+                index.write_bytes(b"private index")
+                before = self.project_snapshot(project)
+                result = self.run_init_kind(kind, project, success=False)
+                self.assertIn("existing generated project state", result.stdout + result.stderr)
+                self.assertEqual(self.project_snapshot(project), before)
+
+    def test_repeat_compact_init_is_noop(self):
+        for kind in self.available_init_commands():
+            with self.subTest(kind=kind):
+                project = self.root / (kind + " repeat")
+                self.run_init_kind(kind, project)
+                self.assert_compact(project / ".codex/skills", project / ".codex/skill-index.json")
+                before = self.project_snapshot(project)
+                result = self.run_init_kind(kind, project)
+                self.assertIn("Existing project index verified; no files changed", result.stdout + result.stderr)
+                self.assertEqual(self.project_snapshot(project), before)
+
+    def test_partial_init_is_not_reported_as_success(self):
+        for kind in self.available_init_commands():
+            with self.subTest(kind=kind):
+                project = self.root / (kind + " partial")
+                self.run_init_kind(kind, project)
+                index = project / ".codex/skill-index.json"
+                index.unlink()
+                before = self.project_snapshot(project)
+                result = self.run_init_kind(kind, project, success=False)
+                self.assertIn("state is incomplete", result.stdout + result.stderr)
+                self.assertEqual(self.project_snapshot(project), before)
+
+    @staticmethod
+    def available_init_commands():
+        kinds = []
+        if PS:
+            kinds.append("powershell")
+        if os.name != "nt" and shutil.which("bash"):
+            kinds.append("bash")
+        if not kinds:
+            raise unittest.SkipTest("No supported shell available")
+        return kinds
+
+    def run_init_kind(self, kind, project, success=True):
+        args = [PS, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+                str(REPO / "scripts/init-codex-project.ps1"), "-ProjectPath", str(project),
+                "-Brief", "Blender product model"] if kind == "powershell" else [
+                "bash", str(REPO / "scripts/init-codex-project.sh"), str(project), "Blender product model"]
+        env = dict(self.env, HOME=str(self.home), USERPROFILE=str(self.home),
+                   XDG_CONFIG_HOME=str(self.home / ".config"), PYTHONDONTWRITEBYTECODE="1")
+        env.pop("BASH_ENV", None)
+        env.pop("SREDNOFF_LEGACY_DISCOVERY", None)
+        env.pop("SREDNOFF_SKIP_NATIVE_SKILLS", None)
+        result = subprocess.run(args, env=env, cwd=REPO, text=True, capture_output=True, timeout=180)
+        if success:
+            self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
+        else:
+            self.assertNotEqual(result.returncode, 0)
+        return result
+
+    @staticmethod
+    def project_snapshot(project):
+        return {p.relative_to(project): (p.read_bytes(), p.stat().st_mtime_ns, p.stat().st_mode)
+                for p in project.rglob("*") if p.is_file()}
+
+
 if __name__ == "__main__":
     unittest.main()

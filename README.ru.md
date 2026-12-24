@@ -13,29 +13,31 @@ Principal Engineering & Human Knowledge Transfer Edition, v2.3.0.
 
 Автор: **Ivan Srednoff (Иван Среднёв)**. [Srednoff.agency](https://Srednoff.agency).
 
-**v2.2.0** превращает Codex в инженерную среду с воспроизводимым маршрутом
+Начиная с **v2.2.0**, пакет организует работу Codex в инженерной среде с воспроизводимым маршрутом
 от поиска первопричины до проверенного изменения. Principal Engineering Pack
 дополняет существующие направления: сайты, UI/UX и 3D, мобильные приложения,
 SEO, PPC и российские интеграции.
 
 ## Быстрый старт
 
+[Стабильный релиз v2.3.0](https://github.com/SREDNOFF/srednoff-codex-pack/releases/tag/v2.3.0); в `main` могут быть более новые изменения. Для существующей установки используйте [трёхстороннее обновление](RELEASE.md#upgrade), а не установщик чистого профиля.
+
+Windows (PowerShell):
+
 ```powershell
 git clone https://github.com/SREDNOFF/srednoff-codex-pack.git
 cd srednoff-codex-pack
 git checkout v2.3.0
-powershell -ExecutionPolicy Bypass -File .\scripts\install-codex-md-os.ps1
+$CodexHome = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME '.codex' }
+$Project = 'C:\path\to\project'
+& '.\scripts\install-codex-md-os.ps1'
+& (Join-Path $CodexHome 'templates\codex-md-os\scripts\init-codex-project.ps1') $Project
+& (Join-Path $CodexHome 'scripts\srednoff-os-status.ps1') -ProjectPath $Project
 ```
 
-Для Linux: `bash scripts/install-codex-md-os.sh`. Если Srednoff OS уже
-установлена, используйте [трёхстороннее обновление](RELEASE.md#upgrade),
-а не установщик для чистого профиля. Оно сохраняет пользовательские правки и
-показывает конфликты. [Инициализация проекта и статус](README.md#quick-start).
+Замените путь проекта. Установка и инициализация записывают файлы; следуйте инструкции выбранного тега, поскольку новые гарантии могут отсутствовать в старых релизах. Используйте сначала чистый тестовый проект. Проверка статуса не запускает ремонт. Подробные требования, команды Linux и настройка хуков: [INSTALL.md](INSTALL.md). В чистом профиле `package=OK` может сочетаться с `hooks=NOT_CONFIGURED`; фактический статус следует читать из результата команды. Сохраните имеющиеся настройки, а нужные группы хуков добавляйте только после отдельного просмотра и подтверждения доверия в Codex. EKT Stop включается отдельно.
 
-В чистом профиле `package=OK` может сочетаться с `hooks=NOT_CONFIGURED`.
-Установщик не активирует хуки: добавьте нужные группы из
-[примера](hooks.example.json), проверьте абсолютные пути и отдельно
-подтвердите доверие в Codex. Для EKT Stop требуется отдельное включение.
+После установки откройте новую сессию Codex в тестовом проекте. Начните с [простого инженерного упражнения](docs/workflows.md#first-task-walkthrough), чтобы проверить фактическую работу, прежде чем применять пакет к важному проекту.
 
 ## GOD MODE
 
@@ -47,8 +49,10 @@ GOD MODE: Найди причину утечки горутин Go при отм
 ```
 
 ```powershell
-python scripts/skill_catalog.py profile --project . --brief "GOD MODE: Go, утечка горутин, отмена и совместимость SDK" --route --install
+python scripts/skill_catalog.py profile --project "$Project" --brief "GOD MODE: Go, утечка горутин, отмена и совместимость SDK" --route
 ```
+
+Команда записывает отчёт профиля в указанный проект, а не устанавливает навыки. Сначала проверьте отчёт и отсутствие пропущенных обязательных пакетов; установка с `--install` — отдельное действие в выбранном тестовом проекте.
 
 | Режим | Как работает |
 |---|---|
@@ -164,8 +168,14 @@ benchmark harness проверяют инфраструктуру измерен
 ## Установка Выборки
 
 ```powershell
-python scripts/skill_catalog.py profile --project . --brief "Задача проекта" --max-skills 12 --install
+python scripts/skill_catalog.py profile --project "$Project" --brief "Задача проекта" --max-skills 12 --install
 ```
+
+Запускайте команду из каталога пакета, указав в `$Project` путь целевого проекта,
+а не самого пакета. Сначала уберите `--install`, чтобы записать и проверить отчёт
+профиля без установки навыков. Селектор предлагает эвристическую выборку, а
+`--max-skills` задаёт её верхнюю границу, не обязательное количество. Если
+выборка не соответствует задаче, уточните запрос перед установкой.
 
 Библиотека остаётся в `.codex/skills`, а полный каталог capabilities читают
 скрипты. В контекст попадают выбранные instructions. Кэш выбора не запрещает

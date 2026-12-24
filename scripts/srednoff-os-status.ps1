@@ -26,7 +26,22 @@ function Resolve-LocalOrHome {
     return $HomePath
 }
 
-$TemplateRoot = Resolve-LocalOrHome "." "templates\codex-md-os" "Container"
+function Test-DistributionTemplate {
+    param([string]$Root)
+    if (-not $Root) { return $false }
+    $ManifestPath = Join-Path $Root ".srednoff-package.json"
+    if (-not (Test-Path -LiteralPath $ManifestPath -PathType Leaf)) { return $false }
+    try {
+        $Manifest = Get-Content -LiteralPath $ManifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ($Manifest.schema_version -ne 1 -or $Manifest.kind -ne "srednoff-os-distribution") { return $false }
+    } catch { return $false }
+    foreach ($RelativePath in @("AGENTS.md", "scripts/init-codex-project.ps1", "scripts/init-codex-project.sh", "scripts/skill_catalog.py", "scripts/init_project_files.py", ".codex/skills/quality-cost-skill-kernel/references/core-3000-capabilities.json")) {
+        if (-not (Test-Path -LiteralPath (Join-Path $Root $RelativePath) -PathType Leaf)) { return $false }
+    }
+    return $true
+}
+
+$TemplateAvailable = (Test-DistributionTemplate -Root $PackageRoot) -or (Test-DistributionTemplate -Root (Join-Path $CodexHome "templates/codex-md-os"))
 $SkillRoot = Resolve-LocalOrHome ".codex\skills" "skills" "Container"
 $KernelRoot = Join-Path $SkillRoot "quality-cost-skill-kernel"
 $KernelCatalog = Join-Path $KernelRoot "references\core-3000-capabilities.json"
@@ -103,7 +118,7 @@ $Checks = [ordered]@{
     VersionManifest = ($Version -in @("v2.3.0", "v2.2.0", "v2.1.2"))
     Hooks = ($HookConfiguration -eq "CONFIGURED")
     Doctor = (Test-Path -LiteralPath $Doctor -PathType Leaf)
-    Template = (Test-Path -LiteralPath $TemplateRoot -PathType Container)
+    Template = $TemplateAvailable
     Kernel = ($KernelCount -eq $ExpectedKernelRecords)
     Selector = (Test-Path -LiteralPath $Selector -PathType Leaf)
     SkillIndex = ($SkillIndexCount -gt 0)
@@ -116,12 +131,15 @@ $Failed = @($Checks.GetEnumerator() | Where-Object { -not $_.Value } | ForEach-O
 $Status = if ($Failed.Count -eq 0) { "OK" } else { "WARN" }
 $PackageFailed = @($Failed | Where-Object { $_ -ne "Hooks" -and $_ -notlike "Project*" })
 $PackageStatus = if ($PackageFailed.Count -eq 0) { "OK" } else { "WARN" }
+$ProjectFailed = @($Failed | Where-Object { $_ -like "Project*" })
+$ProjectStatus = if ($ProjectFailed.Count -eq 0) { "OK" } else { "SYNC_NEEDED" }
 
 $Result = [ordered]@{
     name = "Srednoff OS"
     version = $Version
     status = $Status
     package_status = $PackageStatus
+    project_status = $ProjectStatus
     hook_configuration = $HookConfiguration
     hook_trust = "NOT_VERIFIED"
     project = $ProjectRoot
@@ -137,6 +155,5 @@ if ($Json) {
     exit 0
 }
 
-$ProjectState = if ($Checks.ProjectAgents -and $Checks.ProjectKernel) { "project=OK" } else { "project=SYNC_NEEDED" }
 $FailedText = if ($Failed.Count -gt 0) { " | failed=" + ($Failed -join ",") } else { "" }
-Write-Output "Srednoff.Agency Codex Engineering Pack (Srednoff OS) $Version loaded: $Status | package=$PackageStatus | $ProjectState | hooks=$HookConfiguration | hook_trust=NOT_VERIFIED | skills=$SkillIndexCount | kernel=$KernelCount | selector=$($Checks.Selector)$FailedText"
+Write-Output "Srednoff.Agency Codex Engineering Pack (Srednoff OS) $Version loaded: $Status | package=$PackageStatus | project=$ProjectStatus | hooks=$HookConfiguration | hook_trust=NOT_VERIFIED | skills=$SkillIndexCount | kernel=$KernelCount | selector=$($Checks.Selector)$FailedText"

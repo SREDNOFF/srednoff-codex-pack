@@ -164,7 +164,9 @@ jobs:
             echo "No shell scripts found"
             exit 1
           fi
-          bash -n "${sh_files[@]}"
+          for file in "${sh_files[@]}"; do
+            bash -n "$file"
+          done
 
       - name: ShellCheck
         shell: bash

@@ -169,7 +169,7 @@
     {
       "name": "ai-evals-regression-suite",
       "description_chars": 101,
-      "body_words": 122,
+      "body_words": 212,
       "findings": [],
       "validation": "structural-only"
     },
@@ -323,7 +323,7 @@
     {
       "name": "background-jobs-queues",
       "description_chars": 97,
-      "body_words": 118,
+      "body_words": 285,
       "findings": [],
       "validation": "structural-only"
     },
@@ -694,7 +694,7 @@
     {
       "name": "database-schema-migration-auditor",
       "description_chars": 126,
-      "body_words": 79,
+      "body_words": 164,
       "findings": [],
       "validation": "structural-only"
     },
@@ -1058,7 +1058,7 @@
     {
       "name": "github-actions-python-ci-pipeline",
       "description_chars": 134,
-      "body_words": 464,
+      "body_words": 498,
       "findings": [],
       "validation": "structural-only"
     },
@@ -1653,7 +1653,7 @@
     {
       "name": "node-package-release-engineering",
       "description_chars": 115,
-      "body_words": 121,
+      "body_words": 222,
       "findings": [],
       "validation": "structural-only"
     },
@@ -1667,7 +1667,7 @@
     {
       "name": "observability-instrumentation",
       "description_chars": 108,
-      "body_words": 53,
+      "body_words": 133,
       "findings": [],
       "validation": "structural-only"
     },
@@ -1849,7 +1849,7 @@
     {
       "name": "principal-code-reviewer-agent",
       "description_chars": 98,
-      "body_words": 349,
+      "body_words": 369,
       "findings": [],
       "validation": "structural-only"
     },
@@ -1947,7 +1947,7 @@
     {
       "name": "python-async-await-patterns",
       "description_chars": 176,
-      "body_words": 450,
+      "body_words": 504,
       "findings": [],
       "validation": "structural-only"
     },
@@ -1961,7 +1961,7 @@
     {
       "name": "python-dataclasses-pydantic-validation",
       "description_chars": 211,
-      "body_words": 438,
+      "body_words": 493,
       "findings": [],
       "validation": "structural-only"
     },
@@ -2157,7 +2157,7 @@
     {
       "name": "search-indexing-rag",
       "description_chars": 112,
-      "body_words": 117,
+      "body_words": 223,
       "findings": [],
       "validation": "structural-only"
     },
@@ -2542,7 +2542,7 @@
     {
       "name": "technical-writer-agent",
       "description_chars": 257,
-      "body_words": 210,
+      "body_words": 303,
       "findings": [],
       "validation": "structural-only"
     },

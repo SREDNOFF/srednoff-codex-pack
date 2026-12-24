@@ -8,11 +8,22 @@ from pathlib import Path
 from skill_catalog import SKILLS, index, selector_module
 
 
-def evaluate(fixtures: list[dict], skills: Path, project: Path, maximum: int = 16) -> dict:
+def evaluate(fixtures: list[dict], skills: Path, project: Path, maximum: int = 16,
+             project_scan: bool | str = True) -> dict:
+    if not 1 <= maximum <= 48:
+        raise ValueError("max must be between 1 and 48")
+    mode = "auto" if project_scan is True else "off" if project_scan is False else project_scan
+    if mode not in {"auto", "full", "off"}:
+        raise ValueError("project scan must be auto, full, or off")
+    if mode != "off" and not project.is_dir():
+        raise ValueError(f"project directory not found: {project}")
+    if not skills.is_dir():
+        raise ValueError(f"skills root directory not found: {skills}")
     module = selector_module(skills)
     library = module.prepare_skill_index(index(skills))
     kernel = module.load_json(skills / "quality-cost-skill-kernel/references/core-3000-capabilities.json")
-    files, _, snippets = module.walk_project(project, max_files=80, read_snippets=True)
+    files, _, snippets = module.walk_project(project, max_files=700 if mode == "full" else 80,
+                                             read_snippets=True) if mode != "off" else ([], {}, "")
     project_text = module.normalize("\n".join(files) + "\n" + snippets)
     mapping_cache = {}
     original_mapping = module.map_existing_skills
@@ -35,7 +46,7 @@ def evaluate(fixtures: list[dict], skills: Path, project: Path, maximum: int = 1
         excluded = fixture.get("excludedSkills", [])
         missing = sorted(set(expected_all) - labels)
         unwanted = sorted(set(excluded) & names)
-        any_ok = not expected_any or any(any(expect in label for label in labels) for expect in expected_any)
+        any_ok = matches_any(expected_any, labels)
         results.append({"id": fixture["id"], "passed": any_ok and not missing and not unwanted,
                         "missing": missing, "unwanted": unwanted, "mapped_skills": sorted(names)})
     return {"total": len(results), "passed": sum(row["passed"] for row in results),
@@ -50,15 +61,26 @@ def selected_labels(output: list[dict]) -> set[str]:
             | {row["capability_slug"] for row in output})
 
 
+def matches_any(expected: list[str], labels: set[str]) -> bool:
+    return not expected or bool(set(expected) & labels)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fixtures", type=Path, required=True)
     parser.add_argument("--skills-root", type=Path, default=SKILLS)
     parser.add_argument("--project", type=Path, default=Path("."))
     parser.add_argument("--max", type=int, default=16)
+    parser.add_argument("--project-scan", choices=["auto", "full", "off"], default="auto",
+                        help="Disable shared project signals for context-free fixtures.")
     args = parser.parse_args()
-    result = evaluate(json.loads(args.fixtures.read_text(encoding="utf-8-sig")),
-                      args.skills_root, args.project.resolve(), args.max)
+    if not 1 <= args.max <= 48:
+        parser.error("--max must be between 1 and 48")
+    try:
+        result = evaluate(json.loads(args.fixtures.read_text(encoding="utf-8-sig")),
+                          args.skills_root, args.project.resolve(), args.max, args.project_scan)
+    except (ValueError, OSError) as exc:
+        parser.error(str(exc))
     print(json.dumps(result, indent=2))
     return int(result["failed"] > 0)
 

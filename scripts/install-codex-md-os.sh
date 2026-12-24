@@ -20,17 +20,8 @@ backup_path() {
   fi
 }
 
-find_powershell() {
-  if command -v pwsh >/dev/null 2>&1; then
-    printf '%s\n' "pwsh"
-    return 0
-  fi
-  if command -v powershell >/dev/null 2>&1; then
-    printf '%s\n' "powershell"
-    return 0
-  fi
-  return 1
-}
+if command -v python3 >/dev/null 2>&1; then python_cmd="python3"; else python_cmd="python"; fi
+"$python_cmd" -B "$package_root/scripts/preflight_global_install.py" --package "$package_root" --home "$codex_home"
 
 copy_item() {
   local rel="$1"
@@ -44,7 +35,12 @@ copy_item() {
 
   mkdir -p "$(dirname -- "$dst")"
   backup_path "$dst"
-  cp -R "$src" "$dst"
+  if [ -d "$src" ]; then
+    mkdir -p "$dst"
+    cp -R "$src"/. "$dst"/
+  else
+    cp "$src" "$dst"
+  fi
   printf 'installed template: %s\n' "$rel"
 }
 
@@ -80,6 +76,7 @@ copy_item "registry"
 copy_item "integrations"
 copy_item "bundles"
 copy_item "agents"
+copy_item "docs"
 copy_item "scripts"
 
 copy_dir_contents "$package_root/.codex/skills" "$codex_home/skills" "skills"
@@ -92,6 +89,7 @@ copy_dir_contents "$package_root/registry" "$codex_home/registry" "registry"
 copy_dir_contents "$package_root/integrations" "$codex_home/integrations" "integrations"
 copy_dir_contents "$package_root/bundles" "$codex_home/bundles" "bundles"
 copy_dir_contents "$package_root/agents" "$codex_home/agents" "agents"
+copy_dir_contents "$package_root/docs" "$codex_home/docs" "docs"
 
 if [ ! -f "$codex_home/AGENTS.md" ]; then
   cp "$package_root/AGENTS.md" "$codex_home/AGENTS.md"
@@ -110,15 +108,11 @@ fi
 chmod +x "$package_root/scripts/init-codex-project.sh" "$package_root/scripts/install-codex-md-os.sh" 2>/dev/null || true
 chmod +x "$template_dir/scripts/init-codex-project.sh" "$template_dir/scripts/install-codex-md-os.sh" 2>/dev/null || true
 
-if [ -f "$package_root/scripts/generate-skill-index.ps1" ] && powershell_cmd="$(find_powershell)"; then
-  "$powershell_cmd" -NoProfile -ExecutionPolicy Bypass -File "$package_root/scripts/generate-skill-index.ps1" -SkillsRoot "$codex_home/skills" -OutputPath "$codex_home/skill-index.json"
-else
-  printf 'skip skill index generation: PowerShell not found\n'
-fi
+backup_path "$codex_home/skill-index.json"
+"$python_cmd" -B "$package_root/scripts/skill_catalog.py" index --skills-root "$codex_home/skills" --output "$codex_home/skill-index.json"
 
 if [ "${SREDNOFF_LEGACY_DISCOVERY:-0}" != "1" ]; then
-  if command -v python3 >/dev/null 2>&1; then python_cmd="python3"; else python_cmd="python"; fi
-  "$python_cmd" "$package_root/scripts/compact_skill_discovery.py" --package "$package_root" --previous-package "$package_root" --active-root "$codex_home/skills" --apply
+  "$python_cmd" -B "$package_root/scripts/compact_skill_discovery.py" --package "$package_root" --previous-package "$package_root" --active-root "$codex_home/skills" --apply
 fi
 
 cat <<EOF

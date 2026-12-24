@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"$HOME\\.codex\\scripts\\srednoff-os-hook.ps1\" -Mode SessionStart",
+            "command": "powershell -NoProfile -File \"ABSOLUTE_PATH_TO/srednoff-os-hook.ps1\" -Mode SessionStart",
             "timeout": 30,
             "statusMessage": "Codex Engineering Pack status check"
           }
@@ -18,7 +18,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"$HOME\\.codex\\scripts\\srednoff-os-hook.ps1\" -Mode UserPromptSubmit",
+            "command": "powershell -NoProfile -File \"ABSOLUTE_PATH_TO/srednoff-os-hook.ps1\" -Mode UserPromptSubmit",
             "timeout": 30,
             "statusMessage": "Codex Engineering Pack prompt preflight"
           }
@@ -31,7 +31,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"$HOME\\.codex\\scripts\\srednoff-os-hook.ps1\" -Mode PreToolUse",
+            "command": "powershell -NoProfile -File \"ABSOLUTE_PATH_TO/srednoff-os-hook.ps1\" -Mode PreToolUse",
             "timeout": 30,
             "statusMessage": "Codex Engineering Pack tool preflight"
           }

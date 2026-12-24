@@ -15,7 +15,7 @@ Use this skill for CI and DevOps tasks specific to running a Python project's ch
 4. Keep lint, typecheck, and test as separate named steps so a red run names the failing stage in the summary without opening logs.
 5. Let tests keep running after a lint failure where that is useful, using per-step control rather than chaining everything into one shell line.
 6. Upload artifacts worth keeping: the test report, coverage output, and any built distribution, each named so matrix entries do not overwrite each other.
-7. Pin actions to a released version, restrict the workflow token to read permissions by default, and grant more only on the job that needs it.
+7. Pin third-party actions to the verified full commit SHA corresponding to the chosen release (record its version in a comment); restrict the workflow token to read permissions by default, and grant more only on the job that needs it.
 8. Run the workflow on a branch, confirm timing and cache hit rate, and report the per-stage durations.
 
 ## Focus Checklist
@@ -23,7 +23,7 @@ Use this skill for CI and DevOps tasks specific to running a Python project's ch
 - The matrix reflects what the package claims to support; a version in the metadata but not in CI is an untested claim.
 - `fail-fast` is set deliberately: off when knowing every failing version matters, on when the first failure is enough.
 - Cache keys include the lock file hash, interpreter version, and runner OS; a restore-key fallback is a prefix, not the same key.
-- Concurrency is configured to cancel superseded runs on the same branch.
+- Cancel superseded read-only validation runs when useful. Serialize release, migration and deployment jobs by the affected environment; do not cancel in-flight state-changing work unless interruption and recovery have been proven safe.
 - A single canonical job handles lint and typecheck once rather than repeating them across every matrix entry.
 - Long test suites are split or marked so the pull request path stays fast and the slow set runs on a schedule or on the main branch.
 - Artifacts have a retention period; unbounded uploads accumulate cost.

@@ -2,6 +2,52 @@
 
 ## Unreleased
 
+- Clarify optional local hook setup and approved script paths in public
+  examples; distinguish synthetic fixture evidence from installed host trust.
+
+- Route ordinary local webhook processing and redelivery tasks to relevant
+  API and queue guidance, with synthetic ordering and duplicate-delivery checks.
+- Reject missing explicit selector project/skill roots and orphaned nonempty
+  passive libraries before a fresh global install. Add focused regression cases.
+
+- Refuse conflicting existing global installation files before copying; retain
+  unrelated private skills and generate the Bash legacy discovery index with
+  Python even without PowerShell.
+
+- Improve ordinary engineering skill selection with focused bilingual task
+  matches, bounded project reads, local index precedence, and portable ranking.
+  Reject invalid selection limits and incompatible profile check/install options.
+- Add selector and kernel input fingerprints, exact fixture-label checks,
+  actual selected-profile regressions, and native wrapper exit-code propagation.
+  Clarify the preview/install distinction and add runnable-example verification guidance.
+
+- Make project initialization additive on Bash and PowerShell: retain existing
+  owner instructions and native skills, reject incompatible paths before
+  copying, and leave complete repeated installations unchanged.
+
+- Reuse one catalog snapshot per ordinary profile and read each manifest once
+  during indexing. Make project scanning and resource ordering deterministic.
+- Strengthen existing applied AI, RAG, Pydantic response projection, database
+  migration and telemetry skills with concrete local acceptance scenarios.
+- Isolate inventory evals from personal config, reject empty and malformed fast
+  validator inputs, report unavailable compiler checks explicitly, and test
+  distribution metadata consistency. Add a first-task walkthrough and clearer
+  troubleshooting/evidence boundaries.
+
+- Refuse a compact-to-legacy discovery restore if it would silently reactivate
+  a stale manifest, changed resource or incomplete library after an update.
+
+- Keep Bash global installation and project templates aligned with the documented
+  distribution: copy docs and verify a fresh isolated install-to-init flow.
+- Check every Bash script in CI; propagate native validator failures immediately.
+  Report project readiness consistently and check that distribution templates exist.
+- Clarify stable installation versus main, preserve hooks and use diagnostics before
+  repair. Omit raw task briefs from cached skill profiles; keep a fingerprint and
+  exclude local profile/deployment artifacts from the distribution repository.
+- Strengthen existing engineering skills for packed Node.js consumer tests, durable
+  queue recovery, Python executor cancellation, CI interruption, and independent
+  high-risk review. Skill names, descriptions and catalog count remain unchanged.
+
 - Refresh passive copies of compact project anchors as well as their active
   copies, preserving local modifications independently in either location.
 

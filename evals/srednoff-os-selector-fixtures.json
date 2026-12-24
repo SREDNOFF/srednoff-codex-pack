@@ -267,7 +267,6 @@
     "brief": "three.js webgl webgpu 3d product configurator lighting camera performance",
     "budget": "balanced",
     "expectedAny": [
-      "three",
       "three-d-web-xr-graphics",
       "threejs-scene-architecture"
     ]
@@ -307,9 +306,11 @@
     "brief": "ios android expo mobile app store release crash analytics ci cd e2e tests",
     "budget": "balanced",
     "expectedAny": [
-      "mobile",
+      "mobile-apps",
       "react-native-expo-app-builder",
-      "app-store"
+      "app-store-release-agent",
+      "app-store-testflight-release",
+      "mobile-crash-analytics-gate"
     ]
   },
   {

@@ -20,7 +20,6 @@
   <a href="https://github.com/SREDNOFF/srednoff-codex-pack/releases"><img alt="Releases" src="https://img.shields.io/github/v/release/SREDNOFF/srednoff-codex-pack?style=for-the-badge"></a>
   <img alt="Skills" src="https://img.shields.io/badge/skills-416-16a34a?style=for-the-badge">
   <img alt="Kernel" src="https://img.shields.io/badge/kernel-4500-7c3aed?style=for-the-badge">
-  <img alt="Doctor" src="https://img.shields.io/badge/doctor-0%20failures-059669?style=for-the-badge">
 </p>
 
 <p align="center">
@@ -53,10 +52,10 @@ Srednoff OS gives AI coding agents in Codex a repeatable engineering workflow. I
 
 The **Principal Engineering Pack** covers codebase investigation, preventing regressions, concurrency, API and SDK contracts, and evidence-based release review. The [engineering handbook](docs/principal-engineering.md) explains the workflow and executable gates; [RELEASE.md](RELEASE.md) separates verified results from limitations.
 
-| Normal agent failure mode | Srednoff OS answer | Practical result |
+| Normal agent failure mode | Srednoff OS answer | Intended outcome |
 |---|---|---|
-| Cold project context | Startup status and project bootstrap | Fewer half-configured sessions |
-| Context overload | 4500-record script-only kernel with compact selector output | Better ROI per token |
+| Cold project context | Startup status and project bootstrap | Clearer readiness diagnostics |
+| Context overload | 4500-record script-only kernel with compact selector output | Bounded task context |
 | Weak source hygiene | License, provenance, vetted, and copy-policy gates | Safer component, asset, prompt, skill, MCP, and CLI intake |
 | Hidden safety gaps | Prompt/tool hooks plus deterministic fixtures | Earlier block/ask decisions |
 | Unclear release quality | Doctor, evals, validators, and CI | Evidence-backed changes |
@@ -70,7 +69,7 @@ Srednoff OS is built for developers who want coding agents to behave like a disc
 | Principle | Implementation |
 |---|---|
 | Quality without context waste | 4500 capabilities stay script-only; selector returns a compact shortlist |
-| Safety before automation | Hooks block high-confidence secrets and destructive commands, and ask before externally visible actions |
+| Safety before automation | Optional, configured and trusted hooks can block or ask according to their checks; they do not replace sandbox or tool approval |
 | Source hygiene | UI kits, 3D assets, prompt repos, skills, MCPs, and CLIs pass provenance and license gates |
 | Public shareability | Personal overlays stay out of the public core |
 | Release evidence | CI, doctor, evals, validators, and quality docs back public claims |
@@ -79,40 +78,33 @@ Author: Ivan Srednoff (Иван Среднёв), [Srednoff.agency](https://sredn
 
 ## Quick Start
 
-Clone and install:
+Choose the [stable v2.3.0 distribution](https://github.com/SREDNOFF/srednoff-codex-pack/releases/tag/v2.3.0); `main` may contain newer changes. If you already have a managed installation, use the [conflict-preserving updater](RELEASE.md#upgrade) instead of the fresh installer. See [INSTALL.md](INSTALL.md) for prerequisites, Linux commands and optional hooks.
+
+Windows (PowerShell):
 
 ```powershell
 git clone https://github.com/SREDNOFF/srednoff-codex-pack.git
 cd srednoff-codex-pack
 git checkout v2.3.0
-powershell -ExecutionPolicy Bypass -File ".\scripts\install-codex-md-os.ps1"
+$CodexHome = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME '.codex' }
+$Project = 'C:\path\to\project'
+& '.\scripts\install-codex-md-os.ps1'
+& (Join-Path $CodexHome 'templates\codex-md-os\scripts\init-codex-project.ps1') $Project
 ```
 
-Initialize a project:
+Replace the project path and review scripts before running them. The install and initialization steps write managed files; follow the checked-out tag’s documentation because newer guarantees may not exist in older releases. Use a clean test project first. Verify without requesting repair:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File "$HOME\.codex\templates\codex-md-os\scripts\init-codex-project.ps1" "C:\path\to\project"
+& (Join-Path $CodexHome 'scripts\srednoff-os-status.ps1') -ProjectPath $Project
 ```
 
-Verify:
+Read the actual status. A fresh profile can report `package=OK`, `project=OK`, `hooks=NOT_CONFIGURED`, and `hook_trust=NOT_VERIFIED`. Installers preserve existing hook configuration: [optional hook setup](INSTALL.md#4-optional-hooks) is separate and requires review and trust in Codex. The EKT Stop group is opt-in. Do not treat package checks as runtime hook trust.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File "$HOME\.codex\scripts\srednoff-os-status.ps1" -ProjectPath "C:\path\to\project"
-```
+Linux/Bash: [install and initialize with Bash](INSTALL.md#2-install-and-initialize-a-project); PowerShell 7 is needed for Status, Doctor, and the PowerShell-based tools. Open a fresh Codex session after installation.
 
-On a fresh profile, expect package readiness separately from hook setup:
+### Your first task
 
-```text
-Srednoff.Agency Codex Engineering Pack (Srednoff OS) v2.3.0 loaded: WARN | package=OK | project=OK | hooks=NOT_CONFIGURED | hook_trust=NOT_VERIFIED
-```
-
-Linux or Bash: run `bash scripts/install-codex-md-os.sh` from the checkout.
-For an existing installation, [use the conflict-preserving updater](RELEASE.md#upgrade).
-Installers preserve hooks. Review and merge only the security groups you
-intend to enable from [hooks.example.json](hooks.example.json), using the actual
-absolute installed script path. Review and trust each handler in Codex.
-`CONFIGURED` means the expected entries were found, not that they have
-runtime trust. The EKT Stop group is opt-in.
+Open a fresh Codex session in the initialized test project. Start with a small, ordinary task and review what changed before publishing anything. [Follow the first-task walkthrough](docs/workflows.md#first-task-walkthrough).
 
 ### GOD MODE
 
@@ -123,13 +115,13 @@ GOD MODE: Investigate a Go goroutine leak on cancellation. Prove the root cause,
 add a regression test and check whether the public SDK error contract changes.
 ```
 
-To inspect and provision the same routed profile from the package checkout:
+To inspect the same routed profile from the package checkout, use the test project path from Quick Start:
 
 ```powershell
-python scripts/skill_catalog.py profile --project . --brief "GOD MODE: Go goroutine leak on cancellation; SDK error compatibility" --route --install
+python scripts/skill_catalog.py profile --project "$Project" --brief "GOD MODE: Go goroutine leak on cancellation; SDK error compatibility" --route
 ```
 
-Read the profile's budget, selected packs, omissions, validation gates and installation counts. Gates describe work still to do unless backed by execution evidence. Refresh native skill discovery in a new Codex session if needed.
+The command writes a profile report under the specified project, not native entrypoints. Read the report's budget, selected packs, omissions and validation gates. An omitted routed pack means that the requested workflow is incomplete even if the command exits successfully. Add `--install` only after deciding to install into the intended test project. Gates describe work still to do unless backed by execution evidence.
 
 ## Russian Version
 
@@ -142,18 +134,11 @@ Srednoff OS - это инженерная надстройка для Codex, к�
 | Проверяет загрузку системы в начале работы | Снижает риск работы в неподготовленной сессии |
 | Инициализирует старые и новые проекты | Правила, навыки и проверки остаются одинаковыми |
 | Выбирает режим и домен задачи | Малые задачи не получают лишний контекст, сложные получают усиленную проверку |
-| Подбирает навыки через ROI-селектор | Больше пользы за каждый токен |
+| Подбирает навыки через ROI-селектор | Ограничивает объём выбранных инструкций |
 | Проверяет источники, лицензии и происхождение | Меньше риска слепого копирования компонентов, ассетов, промптов и CLI |
 | Запускает doctor, evals, validators и CI | Результат подтверждается командами, а не словами |
 
-Быстрый старт на Windows:
-
-```powershell
-git clone https://github.com/SREDNOFF/srednoff-codex-pack.git
-cd srednoff-codex-pack
-powershell -ExecutionPolicy Bypass -File ".\scripts\install-codex-md-os.ps1"
-powershell -ExecutionPolicy Bypass -File "$HOME\.codex\scripts\srednoff-os-status.ps1" -ProjectPath "C:\path\to\project"
-```
+Быстрый старт: [установка стабильного релиза и проверка](#quick-start) · [подробная инструкция](INSTALL.md) · [отдельный русский README](README.ru.md).
 
 Для UI/UX, 3D, SEO/PPC, мобильных приложений, архитектуры, безопасности и production-задач система сначала маршрутизирует задачу и выбирает минимальный полезный набор навыков. Режим `TURBO` включается только literal-командой `TURBO` и означает максимальную полезную глубину проверки без отключения safety-правил.
 
@@ -328,11 +313,14 @@ bundle was blindly imported.
 | Design continuity | Optional saved short brief; default remains read-only |
 
 ```powershell
-python scripts/skill_catalog.py profile --project . --brief "Your task" --max-skills 12 --max-entrypoint-chars 16000 --install
+python scripts/skill_catalog.py profile --project "$Project" --brief "Your task" --max-skills 12 --max-entrypoint-chars 16000 --install
 python scripts/compact_skill_discovery.py --package CURRENT --previous-package PREVIOUS --active-root ACTIVE
 ```
 
-The second command is dry-run. Review it before `--apply`; `--restore` provides
+Run these examples from the package checkout with `$Project` set to the intended
+target project, not the package itself. The first command installs selected skills;
+omit `--install` to write and review the profile report first. The second command
+is dry-run. Review it before `--apply`; `--restore` provides
 conflict-safe rollback. Refresh host discovery/start a fresh session after
 migration: existing chat context is not erased. The startup skills counter is
 catalog availability, not active metadata. [Русский README](README.ru.md).
@@ -345,11 +333,13 @@ workflows. It narrows 192 trigger descriptions and specializes 105 existing
 workflows for code, design, advertising, 3D, websites, and UI/UX.
 
 ```powershell
-python scripts/skill_catalog.py profile --project . --brief "Your task" --max-skills 12 --install
+python scripts/skill_catalog.py profile --project "$Project" --brief "Your task" --max-skills 12 --install
 ```
 
-The limit bounds this task's selection, not every previously installed
-entrypoint. See `installation` in profile JSON for project-native counts.
+The limit is a ceiling, not a target: the heuristic selector may recommend fewer
+skills than requested. Review relevance before installation, and refine the brief
+if the suggestions do not fit. The limit bounds this task's selection, not every
+previously installed entrypoint. See `installation` in profile JSON for project-native counts.
 Earlier files are retained; user resources are not deleted.
 
 Read the [Russian introduction](README.ru.md). Model effectiveness and monetary

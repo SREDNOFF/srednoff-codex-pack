@@ -43,3 +43,4 @@ if ($JsonOutput) {
 }
 
 python @Args
+exit $LASTEXITCODE

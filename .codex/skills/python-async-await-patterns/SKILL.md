@@ -26,7 +26,7 @@ Use this skill for Programming tasks focused on asyncio correctness: task lifeti
 
 - Own every task: prefer `TaskGroup` or an explicit supervisor over a bare `create_task` whose result nobody awaits.
 - Treat `CancelledError` as a control signal, never as a generic exception to swallow; re-raise after cleanup.
-- Push blocking work - file IO, synchronous HTTP clients, CPU loops, drivers without async support - into a thread or process executor.
+- Move blocking IO into a suitable thread executor and CPU-bound work into a suitable process executor when justified by the runtime. Cancelling or timing out the awaiting coroutine does not imply a running executor worker has stopped. Assign ownership and a bounded cleanup path; use cooperative stop signals or documented worker lifecycle where supported. Test cancellation while work is in flight, then check actual worker completion and any late effect before claiming shutdown or retry safety.
 - Bound concurrency with a semaphore or a queue instead of fanning out unbounded tasks per request.
 - Check the usual deadlocks: awaiting while holding a lock, nested event-loop entry, a sync wrapper calling back into the running loop, and unbounded queues with no consumer.
 - Make shutdown explicit: drain queues, cancel children, await completion with a timeout, and close clients.

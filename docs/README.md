@@ -1,6 +1,6 @@
 # Srednoff OS Documentation
 
-This directory is the public documentation layer for Srednoff OS v2.2.0.
+This directory documents the current development branch of the Srednoff.Agency Codex Engineering Pack (stable release: v2.3.0).
 
 ## Navigation
 
@@ -9,13 +9,15 @@ This directory is the public documentation layer for Srednoff OS v2.2.0.
 | [Architecture](architecture.md) | System map, file ownership, startup flow, selector flow, and release evidence path |
 | [November research](november-2026-research.md) | Complete catalog evidence, source comparison, new workflows, reversible compact discovery and safe updates |
 | [Security](security.md) | Hook posture, secret handling, destructive-action gates, provenance, and privacy boundaries |
-| [Workflows](workflows.md) | Daily project workflow, system maintenance, release checkpoint workflow, and TURBO boundaries |
+| [Workflows](workflows.md) | Daily workflow, first-task walkthrough, maintenance and boundaries |
 | [Profiles](profiles.md) | Public profile layer, local overlays, and old-session sync behavior |
 | [RU And NeuralDeep](ru-and-neuraldeep.md) | RU policies, bundles, agents, CLI wrappers, NeuralDeep registry, and importer rules |
 | [Risk Model](risk-model.md) | Risk classes, allowed actions, blocked actions, residual risks, and review triggers |
 | [Validation](validation.md) | Local and CI release gates, doctor checks, and evidence table |
 | [Benchmark v2 plan](benchmark-v2-plan.md) | Measurement integrity, arm definitions, selector ROI, and public-claim gates |
 | [Principal Engineering](principal-engineering.md) | GOD MODE, regression gates, Git evidence, memory, and handoff V2 |
+| [Skill pilots](skill-pilots.md) | Scoped pilot evidence and limitations |
+| [Second skill audit](skill-audit-round-two.md) | Follow-up skill routing and validation evidence |
 | [Release and upgrade](../RELEASE.md) | Verified release checks, installation, and known limits |
 | [Engineering Knowledge Transfer](engineering-knowledge.md) | Private lessons, exercises, review and the local approval gate |
 | [Growth, Web, and Mini Apps pack](growth-web-miniapps-skill-pack.md) | 54 selector-first skills for paid media, SEO, websites, Telegram, and Mini Apps |
