@@ -13,7 +13,9 @@ def classify(payload):
     value = payload["value"]
     if value is None:
         return {"kind": "null"}
-    kinds = {bool: "boolean", int: "integer", str: "text"}
+    if (type(value) is int or (type(value) is float and value.is_integer())) and abs(value) <= 2**53 - 1:
+        return {"kind": "integer", "value": int(value)}
+    kinds = {bool: "boolean", str: "text"}
     kind = kinds.get(type(value))
     return {"kind": kind, "value": value} if kind else {"kind": "error", "code": "unsupported-value"}
 

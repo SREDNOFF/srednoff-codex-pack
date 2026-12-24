@@ -20,6 +20,10 @@ query as well: a generic plan with `status=$1` may not imply the predicate.
 Do not extrapolate literal plans or planner costs to latency. Record lock
 timeout, abort threshold and rollback of only the new index before proposing DDL.
 
+## Keyset pagination
+
+Use a stable unique tie-breaker in the ordering and store every ordering value in the cursor; a cursor containing only a repeated timestamp can skip rows. Rehearse a static dataset where a page boundary splits equal timestamps. Require the complete ordered sequence exactly once, including a final empty page. Define cursor compatibility with filters and sort direction; test concurrent writes separately according to the reader's consistency contract. See the [source note](references/keyset-sources.md). Do not infer constant-time performance from the pattern alone; test representative plans and workload measurements. Run `python references/test_keyset_pagination.py` for an original pure-Python ordering example, not a database performance or isolation test.
+
 ## Guardrails
 
 - Do not add indexes without considering write cost and migration impact.

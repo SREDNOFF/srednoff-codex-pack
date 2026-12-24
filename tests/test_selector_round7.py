@@ -68,9 +68,9 @@ class SelectorRound7Tests(unittest.TestCase):
         self.assertGreater(group3, 0)
         original_score = selector.score_record
 
-        def reference_score(record, brief, project, files, budget, intent, risk_present=None):
+        def reference_score(record, brief, project, files, budget, intent, risk_present=None, **matches):
             # Reproduce the old per-record context calculation without depending on wall clock.
-            return original_score(record, brief, project, files, budget, intent, risk_present=None)
+            return original_score(record, brief, project, files, budget, intent, risk_present=None, **matches)
 
         cases = (("Python regression test", "", []),
                  ("Write a database migration test", "", []),

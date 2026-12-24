@@ -4,7 +4,7 @@ Validation is the release evidence layer for Srednoff OS.
 
 ## Local Gate
 
-Use the tested Python 3.12 environment. The test-only dependency is PyYAML 6.0.3 (see QUALITY.md and the CI workflow). Run both `python -m unittest discover -s tests -v` and `python -m unittest discover -s benchmarks -p "test_*.py" -v` separately. Report passed, failed and skipped counts for each suite. An optional engineering-example run (`python scripts/validate_engineering_examples.py`) reports BLOCKED for missing toolchains; overall PARTIAL can exit zero. Do not equate this with comprehensive language coverage. Local results are distinct from CI at the matching commit.
+Use the tested Python 3.12 environment. The test-only dependency is PyYAML 6.0.3 (see QUALITY.md and the CI workflow). Run both `python -m unittest discover -s tests -v` and `python -m unittest discover -s benchmarks -p "test_*.py" -v` separately. Report passed, failed and skipped counts for each suite. An optional engineering-example run (`python scripts/validate_engineering_examples.py`) reports BLOCKED for missing toolchains; overall PARTIAL can exit zero. The Python TaskGroup check (`python`, one test, Python 3.11+) and `python-queue-shutdown` check (two tests, Python 3.13+) are separate; a supported check requires the exact test count and no skipped or expected-failure results. Do not equate this with comprehensive language coverage. Local results are distinct from CI at the matching commit.
 
 ```powershell
 & ".\scripts\test-srednoff-os-selector.ps1"

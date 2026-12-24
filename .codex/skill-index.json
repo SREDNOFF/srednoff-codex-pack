@@ -778,8 +778,8 @@
     "description": "Use before finishing programming work in any language or framework to pick the right validation gates.",
     "path": ".codex/skills/cross-language-test-gate",
     "has_openai_yaml": true,
-    "skill_md_bytes": 2488,
-    "content_sha256": "e86975b352ace48c23dc92c6e8f6866fedbdf3e54fcab5b8cf8e10cefa5b20b9",
+    "skill_md_bytes": 2692,
+    "content_sha256": "4ffc6ef8024f2fcc55cf3a1c03170bbbd2fa5b1dfe99082b7aac07afaf6945f3",
     "instruction_tier": "workflow"
   },
   {
@@ -877,8 +877,8 @@
     "description": "Review a database migration for data loss, lock duration, backward compatibility, backfill behavior, and rollback feasibility.",
     "path": ".codex/skills/database-schema-migration-auditor",
     "has_openai_yaml": true,
-    "skill_md_bytes": 1989,
-    "content_sha256": "34ba6829108a79990faa4b7e9c7ca69a00fc9e655f6320fde97ebc963cd5ad33",
+    "skill_md_bytes": 2135,
+    "content_sha256": "f618f849eceb6978d603faad04759656c2676bafb010314cb9b9024f8e54543d",
     "instruction_tier": "workflow"
   },
   {
@@ -1993,8 +1993,8 @@
     "description": "Use this skill for monorepo package boundaries, workspace dependencies, shared libraries, build graph, ownership rules.",
     "path": ".codex/skills/monorepo-boundary-architecture",
     "has_openai_yaml": true,
-    "skill_md_bytes": 2512,
-    "content_sha256": "e1f74514414246a13ccdb095f1a487cc55bb09b69f46880e2d0bdeb1c1f29d0d",
+    "skill_md_bytes": 2646,
+    "content_sha256": "1f631d5e721c21453a08bf9da468699a03873627aeab4fee8ae444a54fc47bd7",
     "instruction_tier": "workflow"
   },
   {
@@ -2659,8 +2659,8 @@
     "description": "Agent profile for plan safe refactors, characterization tests, extraction steps, and behavior-preserving simplification. Use when Codex needs a specialist agent perspective for planning, implementation, review, debugging, validation, or handoff in this domain.",
     "path": ".codex/skills/refactoring-coach-agent",
     "has_openai_yaml": true,
-    "skill_md_bytes": 2684,
-    "content_sha256": "ddf6756f9d3ac0f956db833392228e17e42c035a3a3da438270b7d8b9dbc8aab",
+    "skill_md_bytes": 2983,
+    "content_sha256": "67bed798f7e4d91540c6bf8807598376cc1295d04db31816b55e379754930037",
     "instruction_tier": "workflow"
   },
   {
@@ -3154,8 +3154,8 @@
     "description": "Use this skill for SQL query plans, indexes, N+1s, pagination, transactions, performance bottlenecks.",
     "path": ".codex/skills/sql-query-plan-optimizer",
     "has_openai_yaml": true,
-    "skill_md_bytes": 1578,
-    "content_sha256": "8ea1373c9de95a4e75f4de3329ea730697a95cd713f4f7311babbd4c9648c544",
+    "skill_md_bytes": 2365,
+    "content_sha256": "390aa90821dfd79d945e900df86370fa69f6781aac4b6e00ec42570a854ca340",
     "instruction_tier": "workflow"
   },
   {

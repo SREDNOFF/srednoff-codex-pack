@@ -617,7 +617,7 @@
     {
       "name": "cross-language-test-gate",
       "description_chars": 102,
-      "body_words": 299,
+      "body_words": 324,
       "findings": [],
       "validation": "structural-only"
     },
@@ -694,7 +694,7 @@
     {
       "name": "database-schema-migration-auditor",
       "description_chars": 126,
-      "body_words": 235,
+      "body_words": 257,
       "findings": [],
       "validation": "structural-only"
     },
@@ -1562,7 +1562,7 @@
     {
       "name": "monorepo-boundary-architecture",
       "description_chars": 119,
-      "body_words": 308,
+      "body_words": 323,
       "findings": [],
       "validation": "structural-only"
     },
@@ -2080,7 +2080,7 @@
     {
       "name": "refactoring-coach-agent",
       "description_chars": 260,
-      "body_words": 339,
+      "body_words": 377,
       "findings": [],
       "validation": "structural-only"
     },
@@ -2458,7 +2458,7 @@
     {
       "name": "sql-query-plan-optimizer",
       "description_chars": 101,
-      "body_words": 183,
+      "body_words": 288,
       "findings": [],
       "validation": "structural-only"
     },

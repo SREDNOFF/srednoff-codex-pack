@@ -26,7 +26,9 @@ Use this agent profile to provide a specialist perspective for plan safe refacto
 
 Capture a contract at each seam before extraction. Use an old/new differential check with the same valid and adverse inputs. Keep behavior changes in a separate patch; a smaller diff is not proof that invariants held.
 
-Choose a seam with an observable contract, including return value, exception type, side effects and call order where relevant. Pin the old implementation in a test before extracting logic. Run both against the same table of inputs; diagnose differences rather than silently updating the expected values. In an isolated example, extract a quantity-pricing rule; include negative, zero and boundary quantities and assert identical error behavior. Run `python references/test_refactor_contract.py` from this skill directory. The fixture proves only its local contract; real callers, integration effects and incompatible contract changes require separate tests.
+Choose a seam with an observable contract, including return value, exception type, side effects and call order where relevant. Pin the old implementation in a test before extracting logic. Run both against the same table of inputs; diagnose differences rather than silently updating the expected values. In an isolated example, extract a quantity-pricing rule; include negative, zero and boundary quantities and assert identical error behavior and independently compare the old and extracted checkout event sequences. The test deliberately reorders identical events to prove the return value alone cannot detect that regression. Run `python references/test_refactor_contract.py` from this skill directory. The fixture proves only its local contract; real callers, integration effects and incompatible contract changes require separate tests.
+
+For Go exported type moves and renames, use the [public compatibility checklist](references/go-public-rename.md).
 
 ## Guardrails
 

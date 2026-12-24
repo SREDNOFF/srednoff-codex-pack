@@ -53,6 +53,11 @@ and an independently inferred valid value. Compare the emitted .d.ts
 through a real older-consumer build; a source-only build of the producer
 does not exercise downstream inference or optional-field semantics.
 
+For project references and emitted declaration compatibility, use the local
+[composite build rehearsal](composite-declaration-rehearsal.md), including
+its two-project compiler fixture. Source checks and package consumer checks
+are separate gates.
+
 Bundled fixture: `tsc --strict --noEmit --target ES2022 references/api_type_contract.ts`
 on TypeScript 5.4+ validates the negative type cases. Independently run
 `node --experimental-strip-types references/api_type_contract.ts` on a

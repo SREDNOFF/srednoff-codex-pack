@@ -5,6 +5,13 @@
   {"id":"zero", "input":{"value":0}, "expected":{"kind":"integer","value":0}},
   {"id":"empty", "input":{"value":""}, "expected":{"kind":"text","value":""}},
   {"id":"integer", "input":{"value":7}, "expected":{"kind":"integer","value":7}},
+  {"id":"integral-decimal", "input":{"value":1.0}, "expected":{"kind":"integer","value":1}},
+  {"id":"integral-exponent", "input":{"value":1e0}, "expected":{"kind":"integer","value":1}},
+  {"id":"negative-zero", "input":{"value":-0.0}, "expected":{"kind":"integer","value":0}},
+  {"id":"largest-safe-integer", "input":{"value":9007199254740991}, "expected":{"kind":"integer","value":9007199254740991}},
+  {"id":"smallest-safe-integer", "input":{"value":-9007199254740991}, "expected":{"kind":"integer","value":-9007199254740991}},
+  {"id":"positive-overflow", "input":{"value":9007199254740992}, "expected":{"kind":"error","code":"unsupported-value"}},
+  {"id":"negative-overflow", "input":{"value":-9007199254740992}, "expected":{"kind":"error","code":"unsupported-value"}},
   {"id":"fraction", "input":{"value":1.5}, "expected":{"kind":"error","code":"unsupported-value"}},
   {"id":"array", "input":{"value":[]}, "expected":{"kind":"error","code":"unsupported-value"}}
 ]

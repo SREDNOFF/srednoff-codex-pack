@@ -9,7 +9,7 @@ function classify(payload) {
   const value = payload.value;
   if (value === null) return { kind: 'null' };
   if (typeof value === 'boolean') return { kind: 'boolean', value };
-  if (Number.isInteger(value)) return { kind: 'integer', value };
+  if (Number.isSafeInteger(value)) return { kind: 'integer', value: value === 0 ? 0 : value };
   if (typeof value === 'string') return { kind: 'text', value };
   return { kind: 'error', code: 'unsupported-value' };
 }
