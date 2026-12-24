@@ -10,7 +10,6 @@ import os
 import re
 from collections import Counter
 from collections.abc import Iterable
-from functools import lru_cache
 from pathlib import Path
 
 
@@ -915,7 +914,6 @@ def prepare_skill_index(skill_index: list[dict]) -> list[dict]:
     return prepared
 
 
-@lru_cache(maxsize=8192)
 def term_score(term: str, haystack: str) -> int:
     term = normalize(term)
     if not term:
@@ -964,6 +962,10 @@ def context_has_risk_signal(brief_haystack: str, project_haystack: str) -> bool:
                for term in RISK_TERMS)
 
 
+def matches_file_signal(signal: str, file_blob: str, project_haystack: str) -> bool:
+    return signal.lower() in file_blob or signal.lower() in project_haystack
+
+
 def score_record(
     record: dict,
     brief_haystack: str,
@@ -972,15 +974,21 @@ def score_record(
     budget: str,
     intent_domains: set[str],
     risk_present: bool | None = None,
+    *,
+    term_matches: dict[str, tuple[int, int]] | None = None,
+    file_matches: dict[str, bool] | None = None,
 ) -> float:
     score = 0.0
     for term in record["selection_terms"]:
         # A natural-language count is not evidence that the Three.js library is used.
         if not (record["domain_id"] == "three-d-web-xr-graphics" and term.lower() == "three"):
-            score += term_score(term, brief_haystack) * 2.4
-        score += term_score(term, project_haystack) * 0.65
+            brief_score = term_matches[term][0] if term_matches is not None else term_score(term, brief_haystack)
+            score += brief_score * 2.4
+        project_score = term_matches[term][1] if term_matches is not None else term_score(term, project_haystack)
+        score += project_score * 0.65
     for signal in record["file_signals"]:
-        if signal.lower() in file_blob or signal.lower() in project_haystack:
+        if (file_matches[signal.lower()] if file_matches is not None
+                else matches_file_signal(signal, file_blob, project_haystack)):
             score += 3.0
 
     group = record["group"]
@@ -1037,9 +1045,20 @@ def select_records(
     intent_domains = infer_intent_domains(brief_haystack)
     file_blob = "\n".join(file_names).lower()
     risk_present = context_has_risk_signal(brief_haystack, project_haystack)
+    # The catalog repeats terms and file signals across thousands of records.
+    # Cache only their pure match results for this input snapshot. Keep the
+    # per-record accumulation (including repetitions and tie order) unchanged.
+    term_matches = {
+        term: (term_score(term, brief_haystack), term_score(term, project_haystack))
+        for term in dict.fromkeys(term for record in catalog for term in record["selection_terms"])
+    }
+    file_matches = {
+        signal: matches_file_signal(signal, file_blob, project_haystack)
+        for signal in dict.fromkeys(signal.lower() for record in catalog for signal in record["file_signals"])
+    }
     scored = [
         (score_record(record, brief_haystack, project_haystack, file_blob, budget, intent_domains,
-                      risk_present=risk_present), record)
+                      risk_present=risk_present, term_matches=term_matches, file_matches=file_matches), record)
         for record in catalog
     ]
     # Stable ties intentionally follow the checked-in catalog's priority order.
@@ -1319,6 +1338,41 @@ def apply_direct_skill_aliases(enriched: list[dict], skill_index: list[dict], br
             ("redundant condition", "redundant branch", "duplicate condition", "simplify condition", "лишние услов", "лишних услов", "дублирующ"),
         )),
     )
+    holdout_code_workflows = (
+        ("python-packaging-pyproject-poetry-uv", (
+            ("python", "питон"), ("source distribution", "sdist", "исходный дистрибутив", "исходного дистрибутив", "архив исходников"),
+            ("wheel", "package data", "пакетные данн"), ("build", "rebuild", "verify", "prove", "сборк", "собер", "провер"),
+        )),
+        ("pytest-fixtures-and-parametrization", (
+            ("python fixture", "pytest fixture", "фикстур python", "фикстур pytest"),
+            ("setup", "инициализац", "подготовк"), ("cleanup", "teardown", "освобожд", "очистк"),
+            ("fail", "error", "сбой", "ошибк"),
+        )),
+        ("localization-i18n-engineering", (
+            ("local time", "local date", "локальное врем", "локальн дат"),
+            ("dst", "daylight saving", "ambiguous", "nonexistent", "зимнее врем", "летнее врем", "неоднозначн", "несуществующ"),
+            ("check", "test", "verify", "date entry", "form", "провер", "форм"),
+        )),
+        ("storybook-interaction-tests", (
+            ("storybook", "checkbox story", "story with checkbox", "истори checkbox", "истори чекбокс"),
+            ("checkbox", "check state", "checked state", "чекбокс"),
+            ("controlled", "checked state", "управляем", "состояни"), ("test", "click", "провер", "тест", "клик"),
+        )),
+        ("monorepo-boundary-architecture", (
+            ("monorepo", "монорепозитор"),
+            ("dependency graph", "impacted package", "affected package", "package export", "граф зависим", "затронутые пакет", "экспортн"),
+            ("build", "test", "check", "verify", "сборк", "собер", "тест", "провер"),
+        )),
+        ("cross-language-test-gate", (
+            ("python", "питон"), ("typescript", "тайпскрипт"),
+            ("json values", "json value", "json значени", "значени json"),
+            ("test vector", "shared vector", "тестовые вектор", "тестов вектор"), ("compare", "test", "сравн", "тест"),
+        )),
+        ("mutation-testing-strategy", (
+            ("mutation testing", "мутационное тестирован", "мутационного тестирован"),
+            ("threshold", "numeric boundary", "boundary", "порог", "граничн"), ("run", "test", "запуст", "провер", "тест"),
+        )),
+    )
     # Explicit documentation-only instructions should not trigger these new
     # implementation-oriented rules. Existing aliases and routed packs are unchanged.
     documentation_only = all(any(contains_term(brief_haystack, term) for term in group) for group in (
@@ -1328,6 +1382,17 @@ def apply_direct_skill_aliases(enriched: list[dict], skill_index: list[dict], br
     ))
     candidates.extend((name, not documentation_only and all(any(contains_term(brief_haystack, term) for term in group)
                                  for group in groups)) for name, groups in ordinary_code_workflows)
+    prose_only = any(contains_term(brief_haystack, term) for term in ("only edit prose", "edit prose only", "только отредактируй текст", "только правка текста"))
+    docs_context = any(contains_term(brief_haystack, term) for term in ("readme", "documentation", "docs", "документац"))
+    holdout_docs_only = documentation_only or prose_only or (docs_context and contains_term(brief_haystack, "without code changes"))
+    copyedit_only = docs_context and any(contains_term(brief_haystack, term) for term in ("typo", "spelling", "опечат")) and not any(
+        contains_term(brief_haystack, term) for term in ("and build", "and test", "and add", "and implement", "и собер", "и добав", "и реализ", "и провер"))
+    candidates.extend((name, not (holdout_docs_only or copyedit_only) and all(any(contains_term(brief_haystack, term) for term in group)
+                                 for group in groups)) for name, groups in holdout_code_workflows)
+    ordinary_documentation = holdout_docs_only and (
+        prose_only or re.search(r"\bdocument\b", brief_haystack) or contains_term(brief_haystack, "документир")) and any(
+        contains_term(brief_haystack, term) for term in ("source distribution", "sdist", "pytest fixture", "storybook", "monorepo", "dst", "timezone", "монорепозитор", "часов пояс", "зимнее врем"))
+    candidates.append(("technical-writer-agent", bool(ordinary_documentation)))
     ordinary_workflows = (
         ("technical-writer-agent", (
             ("readme",), ("runnable example", "usage example", "пример использования", "примеры использования", "исполняемый пример", "исполняемого примера"),

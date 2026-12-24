@@ -12,10 +12,10 @@ SKILLS = ROOT / '.codex/skills'
 
 
 class ProgrammingExamplesTests(unittest.TestCase):
-    def run_example(self, command):
+    def run_example(self, command, timeout=60):
         with tempfile.TemporaryDirectory() as directory:
             result = subprocess.run(command, cwd=directory, stdin=subprocess.DEVNULL,
-                                    capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=60)
+                                    capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=timeout)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         return result.stdout + result.stderr
 
@@ -29,7 +29,16 @@ class ProgrammingExamplesTests(unittest.TestCase):
         self.python_example('backend-engineer-agent', 'test_partial_batch.py', 3)
 
     def test_refactor_contract(self):
-        self.python_example('refactoring-coach-agent', 'test_refactor_contract.py', 3)
+        self.python_example('refactoring-coach-agent', 'test_refactor_contract.py', 4)
+
+    def test_go_public_alias_consumer(self):
+        output = self.run_example([sys.executable, '-B',
+            str(SKILLS / 'refactoring-coach-agent/references/test_go_alias_consumer.py')], timeout=240)
+        if 'skipped=1' in output:
+            self.skipTest('Go compiler unavailable for alias consumer fixture')
+        self.assertIn('Ran 1 test', output)
+        self.assertIn('OK', output)
+        self.assertNotIn('skipped=', output)
 
     def test_architecture_rollout_decision(self):
         self.python_example('principal-architect-agent', 'test_rollout_decision.py', 2)
@@ -43,6 +52,9 @@ class ProgrammingExamplesTests(unittest.TestCase):
 
     def test_backfill_revision(self):
         self.python_example('database-schema-migration-auditor', 'test_backfill_revision.py', 1)
+
+    def test_keyset_pagination(self):
+        self.python_example('sql-query-plan-optimizer', 'test_keyset_pagination.py', 2)
 
     def test_transaction_retry_model(self):
         self.python_example('database-engineer-agent', 'test_transaction_retry_contract.py', 2)
@@ -121,6 +133,17 @@ class ProgrammingExamplesTests(unittest.TestCase):
         node = self.node((22, 6))
         self.run_example([node, '--experimental-strip-types',
             str(SKILLS / 'typescript-strictness-migration/references/optional_index_contract.ts')])
+
+    def test_typescript_composite_declarations(self):
+        if not shutil.which('tsc'):
+            self.skipTest('TypeScript compiler unavailable')
+        output = self.run_example([sys.executable, '-B',
+            str(SKILLS / 'typescript-strictness-migration/references/test_composite_declarations.py')], timeout=150)
+        if 'skipped=1' in output:
+            self.skipTest('Composite declaration rehearsal prerequisites unavailable')
+        self.assertIn('Ran 1 test', output)
+        self.assertIn('OK', output)
+        self.assertNotIn('skipped=', output)
 
     def test_typescript_optional_index_compiler(self):
         compiler = shutil.which('tsc')

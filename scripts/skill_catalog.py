@@ -19,7 +19,7 @@ from urllib.parse import unquote
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / ".codex" / "skills" if (ROOT / ".codex" / "skills").exists() else ROOT / "skills"
 POLICY = ROOT / ".codex" / "srednoff-os" / "skill-contracts.json"
-NAME = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
+NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 GOD_COMMAND = re.compile(r"\AGOD[ \t]+MODE(?:[ \t]*:|[ \t]*(?:\r?\n|\Z))", re.I)
 DISCOVERY_ANCHORS = {"github-research", "product-builder", "production-review", "quality-cost-skill-kernel"}
 LEGACY_LAYOUTS = {
@@ -82,10 +82,13 @@ def parse_metadata(text: str) -> tuple[dict, str]:
         elif value.startswith("'") and value.endswith("'"):
             value = value[1:-1].replace("''", "'")
         values[key] = value
-    if not NAME.fullmatch(values.get("name", "")):
-        raise ValueError("invalid lowercase skill name")
+    name = values.get("name")
+    if not isinstance(name, str) or len(name) > 64 or not NAME.fullmatch(name):
+        raise ValueError("invalid lowercase skill name: use 1–64 letters, digits or single interior hyphens")
     if not isinstance(values.get("description"), str) or not values["description"].strip():
         raise ValueError("missing description")
+    if len(values["description"]) > 1024:
+        raise ValueError("description exceeds 1024 characters")
     return values, "\n".join(lines[end + 1:]).strip()
 
 
@@ -270,6 +273,9 @@ def select_profile(skills: Path, project: Path, brief: str, budget: str, maximum
         "release-notes-changelog-automation", "webgl-resource-lifecycle",
         "gltf-validation-release-gate", "typescript-strictness-migration",
         "database-engineer-agent", "code-simplification", "technical-writer-agent",
+        "python-packaging-pyproject-poetry-uv", "localization-i18n-engineering",
+        "storybook-interaction-tests", "monorepo-boundary-architecture",
+        "cross-language-test-gate", "mutation-testing-strategy",
     }
     compact = bool(focused) or ("posthog" in intent and "staff-debugger-agent" in direct_names)
     fallback = not compact or packs or budget not in {"lean", "balanced"}

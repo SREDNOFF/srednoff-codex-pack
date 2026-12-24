@@ -1426,15 +1426,15 @@
     },
     {
       "name": "cross-language-test-gate",
-      "content_sha256": "e86975b352ace48c23dc92c6e8f6866fedbdf3e54fcab5b8cf8e10cefa5b20b9",
+      "content_sha256": "4ffc6ef8024f2fcc55cf3a1c03170bbbd2fa5b1dfe99082b7aac07afaf6945f3",
       "resources": {
         "agents/openai.yaml": "140841a61acf710b63d319f4acd173d253c1599bce17f9a6fe509b4774ea6523",
-        "references/json_value_vectors.json": "cb3368b52207b9107c54ffa2aacbde35863cc1c7e738be4e88320b76c3c2452b",
-        "references/json_value_vectors.test.mjs": "368f5e175254d08d9b89b1a8df21d9995b6fa434d92bc8ab0c63e12dd9586fdc",
-        "references/json_value_vectors_test.py": "2aa185aba78b12230b7f54a3842c3c79359e4b7312f2ae0c7f6a35b5623282e3",
-        "SKILL.md": "e86975b352ace48c23dc92c6e8f6866fedbdf3e54fcab5b8cf8e10cefa5b20b9"
+        "references/json_value_vectors.json": "b9d1956f3ab73a651bf2813bcae0a83e90e78656c6d38c588f1dc2686e323ed2",
+        "references/json_value_vectors.test.mjs": "39635c8989c42000bd570c4ca0f8ad29a6fb2525b0b56ae696f309df629fe96e",
+        "references/json_value_vectors_test.py": "c77959813773908f754a13e08111e055693b84b5671b9310c2843a1c81682458",
+        "SKILL.md": "4ffc6ef8024f2fcc55cf3a1c03170bbbd2fa5b1dfe99082b7aac07afaf6945f3"
       },
-      "body_chars": 2331,
+      "body_chars": 2532,
       "description_chars": 102,
       "topic_sources": [
         "openai-authoring",
@@ -1612,13 +1612,13 @@
     },
     {
       "name": "database-schema-migration-auditor",
-      "content_sha256": "34ba6829108a79990faa4b7e9c7ca69a00fc9e655f6320fde97ebc963cd5ad33",
+      "content_sha256": "f618f849eceb6978d603faad04759656c2676bafb010314cb9b9024f8e54543d",
       "resources": {
         "agents/openai.yaml": "4f14681c78077b762df8ccc26b4bb86e14ecc485bd7e63596d70ff8bd888f0af",
-        "references/test_backfill_revision.py": "45443bc9441f56e5ff3fa5d0a31fc9a0ffc111473023de692023d09531bf9f71",
-        "SKILL.md": "34ba6829108a79990faa4b7e9c7ca69a00fc9e655f6320fde97ebc963cd5ad33"
+        "references/test_backfill_revision.py": "015f4a8c9ae005423b59f5a906fcd2accad93396e1bf7a3758c05062621a0fa1",
+        "SKILL.md": "f618f849eceb6978d603faad04759656c2676bafb010314cb9b9024f8e54543d"
       },
-      "body_chars": 1797,
+      "body_chars": 1943,
       "description_chars": 126,
       "topic_sources": [
         "postgres",
@@ -3672,17 +3672,18 @@
     },
     {
       "name": "monorepo-boundary-architecture",
-      "content_sha256": "e1f74514414246a13ccdb095f1a487cc55bb09b69f46880e2d0bdeb1c1f29d0d",
+      "content_sha256": "1f631d5e721c21453a08bf9da468699a03873627aeab4fee8ae444a54fc47bd7",
       "resources": {
         "agents/openai.yaml": "c0af37378fa9be6be25e821e4cb86e98607f0b0b7f985cdf75493f58fba7d4f3",
         "references/exports-fixture/package.json": "9006b5c5f384c96b1b83dcc803dd2bc225507d97867b6ed62415c6ce8231433c",
         "references/exports-fixture/private.mjs": "750b2cb0eac9a4b8903a83a9d3d64c36585095d907b5bf041b2a154db23184fb",
         "references/exports-fixture/public.mjs": "62893d1ea76ab0b0d71dce9ec8ce9dfbe531697a27f8d9c79cdf2f262d3fff0a",
         "references/exports-fixture/test_exports.mjs": "5146791fd625ff217fcee010a16d6803186d43910b9f88fc1c1540501b7fa4d5",
+        "references/resolved-build-graph.md": "c8416ec86275086cda2a3f335ac9ac2008f2627a34778d030c6e60c30e93c4fc",
         "references/test_workspace_boundaries.py": "c33669bc6384a9ab460ca673a5cb3d38e0c0cf72e5cc1d13d0b073439281b6ce",
-        "SKILL.md": "e1f74514414246a13ccdb095f1a487cc55bb09b69f46880e2d0bdeb1c1f29d0d"
+        "SKILL.md": "1f631d5e721c21453a08bf9da468699a03873627aeab4fee8ae444a54fc47bd7"
       },
-      "body_chars": 2330,
+      "body_chars": 2464,
       "description_chars": 119,
       "topic_sources": [
         "openai-authoring",
@@ -4723,7 +4724,7 @@
         "references/core-3000-capabilities-summary.md": "1279561b723b7df3dc2c66fbc01319e2f6113117dd640ed87a8bdb0e34dfa38e",
         "references/core-3000-capabilities.json": "06a909a6a405ddd4a26e965059669c0bde0f7e5b368c642d5d55c89ed00ef0f7",
         "scripts/build_core_catalog.py": "ea9c4804b0c82432c66615aa451764ae6129b64880b99e0bd577501c044ae251",
-        "scripts/select_core_capabilities.py": "a540bb0000a04175d7e91a3663618db6ed6c874c761d471e239224eff3c58ea4",
+        "scripts/select_core_capabilities.py": "1db60695f40d2c47bf5013f6bb2f390625a0654b80e5233abb0d98819a8e802f",
         "scripts/validate_core_catalog.py": "04bc89d75d7c2e754da76b30646ef60113465043f03811864cfbdf16d4fddf48",
         "SKILL.md": "f230782ff1ade5abaf2712207009a90f14c7d34e46ebf9cb33d620ff817ffd02"
       },
@@ -4909,13 +4910,15 @@
     },
     {
       "name": "refactoring-coach-agent",
-      "content_sha256": "ddf6756f9d3ac0f956db833392228e17e42c035a3a3da438270b7d8b9dbc8aab",
+      "content_sha256": "67bed798f7e4d91540c6bf8807598376cc1295d04db31816b55e379754930037",
       "resources": {
         "agents/openai.yaml": "3d935d38f5240ab15a3bb37323008bc7c9b434b0c065136689ad784421966e7b",
-        "references/test_refactor_contract.py": "d513e0af0a033e9e65fe502b37b0c9eb8cec500bcee5bdeaf244e138aff332db",
-        "SKILL.md": "ddf6756f9d3ac0f956db833392228e17e42c035a3a3da438270b7d8b9dbc8aab"
+        "references/go-public-rename.md": "e7aa9a6a25cb704e1eec2c44310a04cdb14800990728827d33e24dbea25b0a86",
+        "references/test_go_alias_consumer.py": "c1f01a5e32c75ce7a41b3738e9b726d876c66b68ee39c79bfd99ae534190709e",
+        "references/test_refactor_contract.py": "766335f5b6344a02ff910bae763c59daff1468b8b14f8d4608840cf6661b8975",
+        "SKILL.md": "67bed798f7e4d91540c6bf8807598376cc1295d04db31816b55e379754930037"
       },
-      "body_chars": 2368,
+      "body_chars": 2667,
       "description_chars": 260,
       "topic_sources": [
         "openai-authoring",
@@ -5939,12 +5942,14 @@
     },
     {
       "name": "sql-query-plan-optimizer",
-      "content_sha256": "8ea1373c9de95a4e75f4de3329ea730697a95cd713f4f7311babbd4c9648c544",
+      "content_sha256": "390aa90821dfd79d945e900df86370fa69f6781aac4b6e00ec42570a854ca340",
       "resources": {
         "agents/openai.yaml": "d1b8fc8493a9e6993292a8c9adcbdcb2b6869f1775c718ebba10c6464c175c88",
-        "SKILL.md": "8ea1373c9de95a4e75f4de3329ea730697a95cd713f4f7311babbd4c9648c544"
+        "references/keyset-sources.md": "00ba8e2f180c49c813a8af5b2814bcbb90bdb6dc47f27504d176d5b4051383a5",
+        "references/test_keyset_pagination.py": "0faea68923e73a287835f1f8b61de9d430c0ee16a5c5271ee03082ff9dc2edd4",
+        "SKILL.md": "390aa90821dfd79d945e900df86370fa69f6781aac4b6e00ec42570a854ca340"
       },
-      "body_chars": 1420,
+      "body_chars": 2207,
       "description_chars": 101,
       "topic_sources": [
         "postgres",
@@ -6582,9 +6587,11 @@
       "resources": {
         "agents/openai.yaml": "0f5a3e4bc3429da7641acd4c0faf9399e77095fe915da6d11d2800416bc692a6",
         "references/api_type_contract.ts": "81f8eefe125e538c3ca537d4f37fefe7f3d87ad5e12729d04e16c94b57fb69b7",
+        "references/composite-declaration-rehearsal.md": "107b5de54e523e04314a5edd552b3a8ae9384ab4253385b30f6d5a10325e4665",
         "references/optional_index_contract.ts": "1886b7960debdcd927d07e181f28d88b58649c82d649cd7db4d62df1a4896d76",
+        "references/test_composite_declarations.py": "b9505bfb1b73a36e900653c80ecfb42163d3e0483206d21737e7fccd6a5533c7",
         "references/THIRD_PARTY_NOTICES.md": "8ceaab71b527eb5db43810b74afc618ee36556197d2d51c45fd00aac483988c1",
-        "references/type-contract-boundaries.md": "c398574162d89080f2e09e1472e6dc3553532a1f6e57eb97946cb2484298bb33",
+        "references/type-contract-boundaries.md": "60156c27d0fea8681f84df38ebaabf9561a08e71a9434758ce1105910f2d730a",
         "SKILL.md": "2e44f2efb7e0cdd51c2b113dd7a5415135c03fda6170d0003d0d68baaf984f78"
       },
       "body_chars": 1531,

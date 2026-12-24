@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -12,17 +13,67 @@ PS = shutil.which("pwsh") or shutil.which("powershell")
 
 
 class ExampleCoverageTest(unittest.TestCase):
-    def test_missing_compiler_checks_are_explicit(self):
+    @staticmethod
+    def example_runner():
         spec = importlib.util.spec_from_file_location("examples", ROOT / "scripts/validate_engineering_examples.py")
         examples = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(examples)
+        return examples
+
+    def test_missing_compiler_checks_are_explicit(self):
+        examples = self.example_runner()
         with patch.object(examples.shutil, "which", return_value=None):
             cases = examples.run_examples(ROOT, 30)
-        self.assertEqual(set(cases), {"python", "node", "typescript-runtime", "typescript-compiler",
+        self.assertEqual(set(cases), {"python", "python-queue-shutdown", "node", "typescript-runtime", "typescript-compiler",
                                      "go", "go-fuzz-seeds", "rust-compile", "rust", "cpp-compile", "cpp", "kotlin"})
         self.assertEqual(cases["python"]["status"], "PASS")
-        for name in set(cases) - {"python"}:
+        self.assertEqual(cases["python"]["observed_passes"], 1)
+        if sys.version_info >= (3, 13):
+            self.assertEqual(cases["python-queue-shutdown"]["status"], "PASS")
+            self.assertEqual(cases["python-queue-shutdown"]["observed_passes"], 2)
+        else:
+            self.assertEqual(cases["python-queue-shutdown"]["status"], "BLOCKED")
+            self.assertIn("3.13+", cases["python-queue-shutdown"]["reason"])
+        for name in set(cases) - {"python", "python-queue-shutdown"}:
             self.assertEqual(cases[name]["status"], "BLOCKED", name)
+
+    def test_python_runtime_paths_mocked_without_other_compilers(self):
+        for minor in (12, 13):
+            with self.subTest(minor=minor):
+                examples = self.example_runner()
+                def complete(command, **_kwargs):
+                    count = 1 if command[-1] == "TaskGroupOwnershipTest" else 2
+                    return subprocess.CompletedProcess(command, 0, "", f"Ran {count} test{'s' if count > 1 else ''} in 0.001s\n\nOK\n")
+                with patch.object(examples.sys, "version_info", (3, minor, 0)), \
+                     patch.object(examples.shutil, "which", return_value=None), \
+                     patch.object(examples.subprocess, "run", side_effect=complete) as run:
+                    cases = examples.run_examples(ROOT, 30)
+                self.assertEqual(cases["python"]["observed_passes"], 1)
+                self.assertEqual(run.call_args_list[0].args[0][-1], "TaskGroupOwnershipTest")
+                if minor == 13:
+                    self.assertEqual(run.call_args_list[1].args[0][-1], "QueueShutdownTests")
+                    self.assertEqual(run.call_count, 2)
+                    self.assertEqual(cases["python-queue-shutdown"]["observed_passes"], 2)
+                else:
+                    self.assertEqual(run.call_count, 1)
+                    self.assertEqual(cases["python-queue-shutdown"]["status"], "BLOCKED")
+
+    def test_python_zero_exit_is_not_enough_for_exact_unittest_evidence(self):
+        for summary, status in (("Ran 2 tests in 0.001s\n\nOK (skipped=2)\n", "BLOCKED"),
+                                ("Ran 20 tests in 0.001s\n\nOK\n", "FAIL"),
+                                ("OK\n", "FAIL"),
+                                ("Ran 2 tests in 0.001s\n\nOK (expected failures=1)\n", "BLOCKED")):
+            with self.subTest(summary=summary):
+                examples = self.example_runner()
+                def complete(command, **_kwargs):
+                    output = "Ran 1 test in 0.001s\n\nOK\n" if command[-1] == "TaskGroupOwnershipTest" else summary
+                    return subprocess.CompletedProcess(command, 0, "", output)
+                with patch.object(examples.sys, "version_info", (3, 13, 0)), \
+                     patch.object(examples.shutil, "which", return_value=None), \
+                     patch.object(examples.subprocess, "run", side_effect=complete):
+                    cases = examples.run_examples(ROOT, 30)
+                self.assertEqual(cases["python-queue-shutdown"]["status"], status)
+                self.assertNotIn("observed_passes", cases["python-queue-shutdown"])
 
 
 @unittest.skipUnless(PS, "PowerShell unavailable")

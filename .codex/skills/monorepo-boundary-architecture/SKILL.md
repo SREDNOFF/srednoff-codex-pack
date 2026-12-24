@@ -20,6 +20,8 @@ Rehearse a three-package example: app depends on UI, UI depends on shared, and d
 
 For an actual local Node.js package-exports check, run `node references/exports-fixture/test_exports.mjs` (Node.js 18+, no installation). It imports a self-referenced package's public export and asserts its unexported package subpath is rejected by Node. This verifies package-specifier resolution in that runtime, not enforcement against relative imports, TypeScript aliases, or arbitrary bundler behavior. Validate those boundaries in the real workspace separately.
 
+When the repository uses Nx or Turborepo, use the [resolved graph and cache evidence checklist](references/resolved-build-graph.md).
+
 ## Guardrails
 
 - Do not introduce cross-package dependencies that violate existing architecture.

@@ -29,7 +29,7 @@ def run_examples(package, seconds, go=None, typescript_js=None):
     def blocked(name, reason):
         findings[name] = {"status": "BLOCKED", "reason": reason}
 
-    def check(name, command, scratch, env=None):
+    def check(name, command, scratch, env=None, *, expected_tests=None):
         try:
             result = subprocess.run(command, cwd=scratch, env=env, timeout=seconds,
                                     stdin=subprocess.DEVNULL, capture_output=True, text=True,
@@ -38,7 +38,22 @@ def run_examples(package, seconds, go=None, typescript_js=None):
                               "exit_code": result.returncode}
             if result.returncode:
                 findings[name]["diagnostic"] = (result.stderr or result.stdout).strip()[-1200:]
-            return result.returncode == 0
+            elif expected_tests is not None:
+                # unittest can exit zero after skipping every selected test.
+                # Require the exact selected class count and an unqualified OK.
+                output = result.stdout + "\n" + result.stderr
+                counts = re.findall(r"^Ran (\d+) tests? in [0-9.]+s\s*$", output, re.MULTILINE)
+                summaries = re.findall(r"^OK(?: \(([^)]+)\))?\s*$", output, re.MULTILINE)
+                findings[name]["expected_tests"] = expected_tests
+                if len(counts) != 1 or int(counts[0]) != expected_tests or len(summaries) != 1:
+                    findings[name].update(status="FAIL", reason="unexpected unittest test count or summary")
+                else:
+                    findings[name]["reported_tests"] = int(counts[0])
+                    if summaries[0]:
+                        findings[name].update(status="BLOCKED", reason=f"unittest reported {summaries[0]}")
+                    else:
+                        findings[name]["observed_passes"] = expected_tests
+            return findings[name]["status"] == "PASS"
         except (OSError, subprocess.TimeoutExpired) as exc:
             findings[name] = {"status": "FAIL", "reason": type(exc).__name__}
             return False
@@ -53,10 +68,15 @@ def run_examples(package, seconds, go=None, typescript_js=None):
     tsc = shutil.which("tsc")
     with TemporaryDirectory(prefix="srednoff-examples-") as scratch:
         if sys.version_info >= (3, 11):
-            check("python", [sys.executable, fixture("python-async-await-patterns", "test_asyncio_ownership.py")],
-                  scratch)
+            check("python", [sys.executable, "-B", fixture("python-async-await-patterns", "test_asyncio_ownership.py"),
+                             "TaskGroupOwnershipTest"], scratch, expected_tests=1)
         else:
             blocked("python", "Python 3.11+ required for TaskGroup")
+        if sys.version_info >= (3, 13):
+            check("python-queue-shutdown", [sys.executable, "-B", fixture("python-async-await-patterns", "test_asyncio_ownership.py"),
+                                            "QueueShutdownTests"], scratch, expected_tests=2)
+        else:
+            blocked("python-queue-shutdown", "Python 3.13+ required for Queue.shutdown")
         ts_sample = fixture("typescript-strictness-migration", "api_type_contract.ts")
         version = ()
         if node:
