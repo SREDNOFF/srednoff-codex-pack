@@ -86,11 +86,15 @@ class MaintenanceTests(unittest.TestCase):
         reads = []
         read_text = Path.read_text
         def record(file, *args, **kwargs):
-            if file == path:
+            # Windows temporary paths can have short-name/junction aliases.
+            if file.name == path.name and file.samefile(path):
                 reads.append(file)
             return read_text(file, *args, **kwargs)
+        # Exercise equivalent spellings even on hosts without Windows aliases.
+        aliased_root = path.parent / ".."
+        self.assertTrue((aliased_root / path.parent.name / path.name).samefile(path))
         with patch.object(Path, "read_text", record):
-            row = maintenance.inventory(self.root, self.sources(), "2026-11-16")["records"][0]
+            row = maintenance.inventory(aliased_root, self.sources(), "2026-11-16")["records"][0]
         self.assertEqual(row["content_sha256"], manifest_hash)
         self.assertEqual(row["resources"]["SKILL.md"], manifest_hash)
         self.assertEqual(row["resources"]["contract.txt"], resource_hash)
