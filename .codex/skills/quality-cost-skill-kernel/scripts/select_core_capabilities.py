@@ -225,7 +225,6 @@ DOMAIN_INTENT_TERMS = {
     "three-d-web-xr-graphics": (
         "3d",
         "3d web",
-        "three",
         "three.js",
         "r3f",
         "react three fiber",
@@ -840,6 +839,8 @@ def read_index_rows(skill_index_path: Path) -> list[dict]:
     items = load_json(skill_index_path)
     if not isinstance(items, list):
         raise ValueError(f"invalid skill index: {skill_index_path}")
+    if not items:
+        raise ValueError(f"empty skill index: {skill_index_path}")
     base = skill_index_path.parent.parent if skill_index_path.parent.name == ".codex" else skill_index_path.parent
     for item in items:
         if not isinstance(item, dict) or not isinstance(item.get("path"), str) or not item["path"].strip():
@@ -968,7 +969,9 @@ def score_record(
 ) -> float:
     score = 0.0
     for term in record["selection_terms"]:
-        score += term_score(term, brief_haystack) * 2.4
+        # A natural-language count is not evidence that the Three.js library is used.
+        if not (record["domain_id"] == "three-d-web-xr-graphics" and term.lower() == "three"):
+            score += term_score(term, brief_haystack) * 2.4
         score += term_score(term, project_haystack) * 0.65
     for signal in record["file_signals"]:
         if signal.lower() in file_blob or signal.lower() in project_haystack:
@@ -1277,8 +1280,43 @@ def apply_direct_skill_aliases(enriched: list[dict], skill_index: list[dict], br
          "предпросмотр", "предварительн", "невалидн", "дубл", "валидац", "журнал аудита"),
     ))
     candidates.append(("data-import-export-pipeline", structured_data_workflow))
+    ordinary_workflows = (
+        ("release-notes-changelog-automation", (
+            ("release note", "заметки к релизу", "заметки о релизе", "заметок к релизу"),
+            ("write", "prepare", "generate", "update", "draft", "подготов", "состав", "напиш", "обнов"),
+        )),
+        ("api-interface-design", (
+            ("rest api", "rest-api", "rest endpoint", "http api", "rest эндпоинт"),
+            ("cursor", "курсорн"), ("pagination", "paging", "пагинац"),
+            ("implement", "add", "design", "добав", "реализ", "спроектируй"),
+        )),
+        ("api-contract-test-generator", (
+            ("openapi",), ("schema", "response types", "схем", "тип ответ", "типы ответ"),
+            ("validate", "check", "test", "verification", "проверь", "провер", "валидац"),
+        )),
+        ("webgl-resource-lifecycle", (
+            ("three.js", "threejs", "webgl"), ("texture", "gpu resource", "geometry", "текстур", "геометр", "gpu"),
+            ("leak", "dispose", "unmount", "switching models", "switch models", "утеч", "освобожд", "размонтирован", "смене моделей"),
+        )),
+        ("gltf-validation-release-gate", (
+            ("gltf", "glb"), ("asset", "texture", "file size", "missing", "текстур", "размер файла", "ресурс"),
+            ("validate", "validation", "check", "провер", "валидац"),
+        )),
+    )
+    candidates.extend((name, all(any(contains_term(brief_haystack, term) for term in group)
+                                 for group in groups)) for name, groups in ordinary_workflows)
     # A platform name alone is not a request for conversion analysis.
     matches = {name for name, matched in candidates if matched}
+    # A README spelling correction is not a request to validate or change a 3D asset.
+    if "docs-information-architect-agent" in matches and any(
+            contains_term(brief_haystack, term) for term in ("typo", "spelling", "опечат")):
+        if not any(contains_term(brief_haystack, term) for term in (
+                "validate gltf", "validate the gltf", "check gltf", "проверь gltf", "проверить gltf",
+                "validate glb", "check glb", "проверь glb")):
+            matches.discard("gltf-validation-release-gate")
+        if not any(contains_term(brief_haystack, term) for term in (
+                "fix texture leak", "fix gpu resource leak", "dispose texture", "освободи текстур", "устрани утеч")):
+            matches.discard("webgl-resource-lifecycle")
     if not structured_data_workflow and any(contains_term(brief_haystack, term) for term in ("csv module", "модуль csv")):
         matches.discard("data-import-export-pipeline")
     if "docs-information-architect-agent" in matches and re.search(

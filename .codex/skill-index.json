@@ -850,8 +850,8 @@
     "description": "Use this skill for tables, grids, filters, sorting, density, keyboard navigation, responsive behavior.",
     "path": ".codex/skills/data-table-grid-ux",
     "has_openai_yaml": true,
-    "skill_md_bytes": 998,
-    "content_sha256": "b277d0c44aa4c162d4bf5b1690334ee5933a2829de54843f9ec6cc6b5921a923",
+    "skill_md_bytes": 1477,
+    "content_sha256": "e6666aea3ef3af9ca36211f25694484c4684d0652cbf989af615411e8eacd6e9",
     "instruction_tier": "workflow"
   },
   {

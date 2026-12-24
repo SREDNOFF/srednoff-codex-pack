@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Focus ordinary release-note, REST cursor pagination, local OpenAPI
+  validation, Three.js resource-lifecycle and glTF asset validation briefs.
+  Keep numeric “three” and documentation-only requests out of 3D routing;
+  reject an explicitly empty skill index without writing a report.
+- Validate the current skill catalog before direct compaction and planned
+  update/backup and compact/restore output destinations before writes. Add stable entity-ID
+  selection acceptance guidance for data tables.
+
 - Use its own generated skill index when an explicit compact root is
   selected; reject invalid or missing local metadata instead of falling back.
 - Exclude only the profile report itself from project signals, keeping
