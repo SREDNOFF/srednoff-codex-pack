@@ -10,6 +10,30 @@
 6. Validate with targeted tests and relevant gates.
 7. Report changed files, commands, risks, and next steps.
 
+## First-task walkthrough
+
+Use a disposable project initialized with the [installation guide](../INSTALL.md). Leave optional hooks off for this first exercise. From the package checkout, with `$Project` set to that project's path in PowerShell, preview the selected workflow:
+
+```powershell
+python scripts/skill_catalog.py profile --project "$Project" --brief "Fix a Python text-normalization regression with a failing unit test" --budget lean --max-skills 4
+```
+
+This writes `.agent/skill-profile.json` under the project; `--install` additionally writes selected managed entries under `.agents/skills`. Read the profile and review the selection before deciding whether to install it. Start a fresh Codex session in the project when native skill discovery needs refreshing. Do not copy private task artifacts into a public commit.
+
+Give Codex the following task in the disposable project:
+
+```text
+Create a tiny Python exercise with labels.py and test_labels.py. The initial
+normalize_label(value: str) returns value.strip().lower(). The intended rule
+is to remove only leading and trailing whitespace, preserving case and
+internal whitespace. Write focused unittest cases for those invariants and
+an empty string. Show the failing regression before changing the implementation,
+make the smallest fix, then rerun the tests. Report the exact commands, test
+results, changed files, and any unverified behavior. Do not commit or publish.
+```
+
+Expected evidence: a failing assertion for a mixed-case label before the fix, passing targeted tests afterwards, and a diff containing only the exercise changes. These expectations are not proof that your run succeeded: verify the actual command output. If testing cannot run, report the reason instead of claiming a pass. Review the final diff with `git diff` (for tracked files) and `git status --short` (for new files). Nothing here permits a push, release, or external access.
+
 ## Srednoff OS Maintenance Workflow
 
 ```powershell

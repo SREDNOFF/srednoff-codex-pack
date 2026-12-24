@@ -3,6 +3,7 @@ param(
     [string]$Validator = "",
     [ValidateSet("fast", "full")]
     [string]$Mode = "fast",
+    [ValidateRange(1, 10000)]
     [int]$MaxFailures = 20
 )
 
@@ -22,8 +23,8 @@ if (-not (Test-Path -LiteralPath $SkillsRoot)) {
     throw "Skills root not found: $SkillsRoot"
 }
 
-$SkillDirs = Get-ChildItem -LiteralPath $SkillsRoot -Directory |
-    Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName "SKILL.md") }
+$SkillDirs = @(Get-ChildItem -LiteralPath $SkillsRoot -Directory |
+    Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName "SKILL.md") })
 $StateRoot = Join-Path (Split-Path -Parent $SkillsRoot) "srednoff-os"
 $DiscoveryState = Join-Path $StateRoot "discovery-profile.json"
 if ((Test-Path -LiteralPath $DiscoveryState) -and
@@ -33,6 +34,8 @@ if ((Test-Path -LiteralPath $DiscoveryState) -and
         Where-Object { $ActiveNames -notcontains $_.Name -and
             (Test-Path -LiteralPath (Join-Path $_.FullName "SKILL.md")) })
 }
+
+if (@($SkillDirs).Count -eq 0) { throw "No skills found in $SkillsRoot" }
 
 $Ok = 0
 $Failures = @()
@@ -45,9 +48,10 @@ foreach ($Skill in $SkillDirs) {
         $Lines = $Text -split "`r?`n"
         $NameOk = $false
         $DescriptionOk = $false
-        for ($Index = 0; $Index -lt $Lines.Count; $Index++) {
+        $HeaderEnd = -1
+        for ($Index = 1; $Index -lt $Lines.Count; $Index++) {
             $Line = $Lines[$Index]
-            if ($Line -match '^\s*---\s*$' -and $Index -gt 0) { break }
+            if ($Line -eq "---") { $HeaderEnd = $Index; break }
             if ($Line -match '^\s*name:\s*[a-z0-9][a-z0-9-]{1,62}\s*$') {
                 $NameOk = $true
             }
@@ -66,7 +70,8 @@ foreach ($Skill in $SkillDirs) {
             }
         }
         $Errors = @()
-        if (-not $Text.StartsWith("---")) { $Errors += "missing frontmatter start" }
+        if ($Lines[0] -ne "---") { $Errors += "missing frontmatter start" }
+        if ($HeaderEnd -lt 0) { $Errors += "missing frontmatter end" }
         if (-not $NameOk) { $Errors += "missing or invalid name" }
         if (-not $DescriptionOk) { $Errors += "missing or too-short description" }
         if ($Errors.Count -eq 0) {

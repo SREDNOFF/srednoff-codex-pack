@@ -393,12 +393,12 @@
     },
     {
       "name": "ai-evals-regression-suite",
-      "content_sha256": "ad1ba9e5a343d90f9efd8ffc2b3c7afb9803bce20dbf650ae304caccc13b80d5",
+      "content_sha256": "dfba942a87364036092ce105dd32a1d94052f46c53de170e6011fa13ff4a3d06",
       "resources": {
         "agents/openai.yaml": "248b465af41e9750eabc6c60589806665d66ac97cf9bf10dc911999296bf2126",
-        "SKILL.md": "ad1ba9e5a343d90f9efd8ffc2b3c7afb9803bce20dbf650ae304caccc13b80d5"
+        "SKILL.md": "dfba942a87364036092ce105dd32a1d94052f46c53de170e6011fa13ff4a3d06"
       },
-      "body_chars": 884,
+      "body_chars": 1628,
       "description_chars": 101,
       "topic_sources": [
         "openai-authoring",
@@ -1605,12 +1605,12 @@
     },
     {
       "name": "database-schema-migration-auditor",
-      "content_sha256": "369238a7539d407bc1a4c0a5fe16bbcf19a7a4008a1052f12682176a8fd93461",
+      "content_sha256": "719e0b36f5ba1c5aec06f1fece6756b4d7d3a3eb0ab9ce9197749474072f5552",
       "resources": {
         "agents/openai.yaml": "4f14681c78077b762df8ccc26b4bb86e14ecc485bd7e63596d70ff8bd888f0af",
-        "SKILL.md": "369238a7539d407bc1a4c0a5fe16bbcf19a7a4008a1052f12682176a8fd93461"
+        "SKILL.md": "719e0b36f5ba1c5aec06f1fece6756b4d7d3a3eb0ab9ce9197749474072f5552"
       },
-      "body_chars": 605,
+      "body_chars": 1217,
       "description_chars": 126,
       "topic_sources": [
         "postgres",
@@ -3913,12 +3913,12 @@
     },
     {
       "name": "observability-instrumentation",
-      "content_sha256": "84f4f174a7a3453f913e0c0a08976a28763a420bb19f6eb05c79f9aa270350ff",
+      "content_sha256": "5fde1423f4dac311e4e6761c9521b32fdc7d8c996c3970e884e3a964311e499b",
       "resources": {
         "agents/openai.yaml": "8108a85e78b11e89555995c21e2b08da132fecc6ae402302e975c7cc38176e56",
-        "SKILL.md": "84f4f174a7a3453f913e0c0a08976a28763a420bb19f6eb05c79f9aa270350ff"
+        "SKILL.md": "5fde1423f4dac311e4e6761c9521b32fdc7d8c996c3970e884e3a964311e499b"
       },
-      "body_chars": 412,
+      "body_chars": 1029,
       "description_chars": 108,
       "topic_sources": [
         "otel"
@@ -4601,11 +4601,11 @@
     },
     {
       "name": "python-dataclasses-pydantic-validation",
-      "content_sha256": "0bb8da0e42b6822c76693cf4b6743b8002d7446ca9ff16b4dad825eccd61f8e8",
+      "content_sha256": "aa5840d70a2054f1f29d5d2bab5cc04cc2dd43a86dc74b50099edece93da55fd",
       "resources": {
-        "SKILL.md": "0bb8da0e42b6822c76693cf4b6743b8002d7446ca9ff16b4dad825eccd61f8e8"
+        "SKILL.md": "aa5840d70a2054f1f29d5d2bab5cc04cc2dd43a86dc74b50099edece93da55fd"
       },
-      "body_chars": 2908,
+      "body_chars": 3363,
       "description_chars": 211,
       "topic_sources": [
         "python",
@@ -4698,7 +4698,7 @@
         "references/core-3000-capabilities-summary.md": "1279561b723b7df3dc2c66fbc01319e2f6113117dd640ed87a8bdb0e34dfa38e",
         "references/core-3000-capabilities.json": "06a909a6a405ddd4a26e965059669c0bde0f7e5b368c642d5d55c89ed00ef0f7",
         "scripts/build_core_catalog.py": "ea9c4804b0c82432c66615aa451764ae6129b64880b99e0bd577501c044ae251",
-        "scripts/select_core_capabilities.py": "75e355d81a354e8da110e698fdd37f563815637dbd1b557fea569bb5862c289a",
+        "scripts/select_core_capabilities.py": "2110f79513f0f2c185c334c4d1f03ea0e52911c9afe31df1034c85a516116a48",
         "scripts/validate_core_catalog.py": "04bc89d75d7c2e754da76b30646ef60113465043f03811864cfbdf16d4fddf48",
         "SKILL.md": "f230782ff1ade5abaf2712207009a90f14c7d34e46ebf9cb33d620ff817ffd02"
       },
@@ -5060,12 +5060,12 @@
     },
     {
       "name": "search-indexing-rag",
-      "content_sha256": "5af9813755e4aa6ce20e1238e2015c440d30e136cdd9cc8c16843b975609510d",
+      "content_sha256": "cb283a7df1c70a953d6d462635edfacde373899530b812c041ecb4edf868dda3",
       "resources": {
         "agents/openai.yaml": "d7e148951827abe454a8e649630d065d70e56a58b0b7e9b83e3c26b341756a0a",
-        "SKILL.md": "5af9813755e4aa6ce20e1238e2015c440d30e136cdd9cc8c16843b975609510d"
+        "SKILL.md": "cb283a7df1c70a953d6d462635edfacde373899530b812c041ecb4edf868dda3"
       },
-      "body_chars": 860,
+      "body_chars": 1577,
       "description_chars": 112,
       "topic_sources": [],
       "source_scope": "needs-domain-review",

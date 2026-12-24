@@ -35,7 +35,7 @@ function Test-DistributionTemplate {
         $Manifest = Get-Content -LiteralPath $ManifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
         if ($Manifest.schema_version -ne 1 -or $Manifest.kind -ne "srednoff-os-distribution") { return $false }
     } catch { return $false }
-    foreach ($RelativePath in @("AGENTS.md", "scripts/init-codex-project.ps1", "scripts/init-codex-project.sh", "scripts/skill_catalog.py", ".codex/skills/quality-cost-skill-kernel/references/core-3000-capabilities.json")) {
+    foreach ($RelativePath in @("AGENTS.md", "scripts/init-codex-project.ps1", "scripts/init-codex-project.sh", "scripts/skill_catalog.py", "scripts/init_project_files.py", ".codex/skills/quality-cost-skill-kernel/references/core-3000-capabilities.json")) {
         if (-not (Test-Path -LiteralPath (Join-Path $Root $RelativePath) -PathType Leaf)) { return $false }
     }
     return $true

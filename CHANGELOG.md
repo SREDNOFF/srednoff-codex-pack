@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- Make project initialization additive on Bash and PowerShell: retain existing
+  owner instructions and native skills, reject incompatible paths before
+  copying, and leave complete repeated installations unchanged.
+
+- Reuse one catalog snapshot per ordinary profile and read each manifest once
+  during indexing. Make project scanning and resource ordering deterministic.
+- Strengthen existing applied AI, RAG, Pydantic response projection, database
+  migration and telemetry skills with concrete local acceptance scenarios.
+- Isolate inventory evals from personal config, reject empty and malformed fast
+  validator inputs, report unavailable compiler checks explicitly, and test
+  distribution metadata consistency. Add a first-task walkthrough and clearer
+  troubleshooting/evidence boundaries.
+
 - Refuse a compact-to-legacy discovery restore if it would silently reactivate
   a stale manifest, changed resource or incomplete library after an update.
 

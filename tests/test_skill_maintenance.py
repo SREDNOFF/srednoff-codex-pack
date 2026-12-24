@@ -74,6 +74,17 @@ class MaintenanceTests(unittest.TestCase):
         self.assertNotEqual(before, after)
         self.assertEqual(after["records"][0]["behavioral_evidence"], "not-run")
 
+    def test_inventory_resource_order_is_portable(self):
+        path = self.skill(self.root)
+        folder = path.parent
+        (folder / "Z.txt").write_text("z")
+        (folder / "agents").mkdir()
+        (folder / "agents/openai.yaml").write_text("display_name: Test")
+        record = maintenance.inventory(self.root, self.sources(), "2026-11-16")["records"][0]
+        keys = list(record["resources"])
+        self.assertEqual(keys, sorted(keys, key=lambda x: (x.casefold(), x)))
+        self.assertEqual(keys, ["agents/openai.yaml", "SKILL.md", "Z.txt"])
+
     def test_inventory_rejects_unknown_source(self):
         self.skill(self.root)
         source = self.sources()

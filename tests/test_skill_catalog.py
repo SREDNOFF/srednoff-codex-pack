@@ -168,6 +168,41 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(row["path"], "library/sample-skill")
         self.assertEqual(len(row["content_sha256"]), 64)
 
+    def test_index_reads_each_manifest_once(self):
+        from unittest.mock import patch
+        folder = self.skill()
+        original = Path.read_text
+        reads = []
+        def record(path, *args, **kwargs):
+            if path.name == "SKILL.md":
+                reads.append(path)
+            return original(path, *args, **kwargs)
+        with patch.object(Path, "read_text", record):
+            catalog.index(self.skills, self.root)
+        self.assertEqual(reads, [folder / "SKILL.md"])
+
+    def test_profile_catalog_snapshot_is_reused_and_portable(self):
+        import hashlib
+        from unittest.mock import patch
+        project = self.root / "profile-snapshot"
+        project.mkdir()
+        expected = hashlib.sha256(json.dumps(
+            catalog.index(catalog.SKILLS, catalog.SKILLS), sort_keys=True).encode()).hexdigest()
+        with patch.object(catalog, "index", wraps=catalog.index) as index_call:
+            profile = catalog.select_profile(catalog.SKILLS, project, "pytest fixtures", "balanced", 3)
+        self.assertEqual(index_call.call_count, 1)
+        self.assertEqual(profile["catalog_sha256"], expected)
+
+    def test_walk_project_order_is_stable_at_sampling_boundary(self):
+        from unittest.mock import patch
+        selector = catalog.selector_module(catalog.SKILLS)
+        for order in (["z.py", "a.py", "m.py"], ["m.py", "a.py", "z.py"]):
+            with self.subTest(order=order), patch.object(selector.os, "walk", return_value=iter([(str(self.root), [], order)])):
+                names, extensions, snippets = selector.walk_project(self.root, max_files=2, read_snippets=False)
+                self.assertEqual(names, ["a.py", "m.py"])
+                self.assertEqual(extensions[".py"], 2)
+                self.assertEqual(snippets, "")
+
     def test_block_description(self):
         folder = self.skill(description=">\n  Use for structured\n  migration checks.")
         self.assertEqual(catalog.metadata(folder / "SKILL.md")[0]["description"],

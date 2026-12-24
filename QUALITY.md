@@ -1,6 +1,6 @@
 # Srednoff OS Quality Status
 
-This file documents what is currently verified and what is intentionally not promised.
+This file records historical release-validation snapshots and scope limitations. For current branch/PR status, inspect GitHub Actions for the exact commit; previous passes do not certify new changes.
 
 For the [skill pilots](docs/skill-pilots.md), install the test-only dependency
 with `python -m pip install PyYAML==6.0.3` in your development environment.

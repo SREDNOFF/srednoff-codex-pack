@@ -169,7 +169,7 @@
     {
       "name": "ai-evals-regression-suite",
       "description_chars": 101,
-      "body_words": 122,
+      "body_words": 212,
       "findings": [],
       "validation": "structural-only"
     },
@@ -694,7 +694,7 @@
     {
       "name": "database-schema-migration-auditor",
       "description_chars": 126,
-      "body_words": 79,
+      "body_words": 164,
       "findings": [],
       "validation": "structural-only"
     },
@@ -1667,7 +1667,7 @@
     {
       "name": "observability-instrumentation",
       "description_chars": 108,
-      "body_words": 53,
+      "body_words": 133,
       "findings": [],
       "validation": "structural-only"
     },
@@ -1961,7 +1961,7 @@
     {
       "name": "python-dataclasses-pydantic-validation",
       "description_chars": 211,
-      "body_words": 438,
+      "body_words": 493,
       "findings": [],
       "validation": "structural-only"
     },
@@ -2157,7 +2157,7 @@
     {
       "name": "search-indexing-rag",
       "description_chars": 112,
-      "body_words": 117,
+      "body_words": 223,
       "findings": [],
       "validation": "structural-only"
     },

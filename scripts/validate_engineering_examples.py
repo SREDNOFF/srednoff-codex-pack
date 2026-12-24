@@ -99,6 +99,7 @@ def run_examples(package, seconds, go=None, typescript_js=None):
             else:
                 blocked("rust", "Rust compilation failed")
         else:
+            blocked("rust-compile", "rustc not found")
             blocked("rust", "rustc not found")
         if clang:
             binary = str(Path(scratch) / ("projection" + suffix))
@@ -108,6 +109,7 @@ def run_examples(package, seconds, go=None, typescript_js=None):
             else:
                 blocked("cpp", "C++ compilation failed")
         else:
+            blocked("cpp-compile", "compatible clang++ and linker not found")
             blocked("cpp", "compatible clang++ and linker not found")
         blocked("kotlin", "requires a configured JVM test project with kotlin-test and kotlinx-coroutines-test")
     return findings

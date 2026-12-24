@@ -12,7 +12,7 @@ cd srednoff-codex-pack
 git checkout v2.3.0
 ```
 
-The `main` branch may contain changes newer than this release. Review the scripts before running them. The installer writes managed files and creates backups where applicable. If you already have a managed installation, use the [conflict-preserving upgrade](RELEASE.md#upgrade), not the fresh installer. If you already have a managed project, use the project-upgrade procedure separately.
+Follow the documentation from the checked-out tag for stable installation; `main` contains unreleased installer, diagnostics, and CI improvements not present in the stable archive. Review the scripts before running them. The installer writes managed files and creates backups where applicable. If you already have a managed installation, use the [conflict-preserving upgrade](RELEASE.md#upgrade), not the fresh installer. If you already have a managed project, use the project-upgrade procedure separately.
 
 ## 2. Install and initialize a project
 
@@ -34,7 +34,7 @@ bash scripts/install-codex-md-os.sh
 bash "$codex_home/templates/codex-md-os/scripts/init-codex-project.sh" "$project"
 ```
 
-Replace the example project path before initializing. Review existing project instructions and use a clean test project first; initialization can replace differing managed paths after backup. If an execution-policy or managed-device restriction prevents a script from running, do not disable it; follow your administrator's approved procedure. Restart Codex or open a fresh session to refresh native skill discovery.
+Replace the example project path before initializing. Review existing project instructions and use a clean test project first. Development-branch initialization preserves existing instructions; incompatible template paths fail before copying; reruns with compatible template files and a matching discovery index make no changes; incomplete or inconsistent state is reported instead of silently repaired. Existing native `.agents/skills` are left untouched. Use the reviewed updater or explicit profile command for changes; older release tags have their own initialization semantics. If an execution-policy or managed-device restriction prevents a script from running, do not disable it; follow your administrator's approved procedure. Restart Codex or open a fresh session to refresh native skill discovery.
 
 ## 3. Verify without repair
 
@@ -59,3 +59,16 @@ These diagnostics omit the optional repair flag. Read the actual findings: a fre
 The installer does not enable or trust hooks. Review [hooks.example.json](hooks.example.json) and the [security documentation](docs/security.md). If you choose to enable hooks, back up your existing hook/configuration files and merge only the intended groups into your existing configuration using the actual absolute installed script paths. Never replace an existing `hooks.json` with the example. Follow Codex's own review and trust process for each handler. The Engineering Knowledge Transfer Stop group is separately opt-in. The pack does not grant tool permissions or modify Codex's approval policy.
 
 Do not commit private Codex configuration, hook state, `.env`, connector keys, credentials, or local task-profile artifacts.
+
+## Troubleshooting
+
+| Symptom | What it means | Next step |
+|---|---|---|
+| `package=WARN` | A package check did not pass | Rerun Status with `-Json` and inspect `failed_checks`; use Doctor without repair. |
+| `project=SYNC_NEEDED` | A project readiness check did not pass | Verify the project path and its existing instructions. For an existing managed project, use the [project upgrade procedure](RELEASE.md#upgrade); do not blindly reinitialize. |
+| `hooks=NOT_CONFIGURED` / `INCOMPLETE_CONFIG` | Optional package hook entries are absent or incomplete | Start without hooks, or review [optional setup](#4-optional-hooks). Do not overwrite existing configuration. |
+| `hook_trust=NOT_VERIFIED` | Status does not check Codex runtime trust | Review the handler in Codex itself; never infer trust from configuration. |
+| PowerShell is unavailable | PowerShell-based tools cannot run | Use an approved installation of PowerShell for Status, Doctor and routed profiles, or report these tools unavailable. Bash install alone is not full verification. |
+| Profile reports omitted routed packs | The selected workflow is incomplete even if exit code is zero | Inspect `omitted_routed_packs`; do not silently substitute a different workflow. |
+
+Status is informational (its process exit code is not an all-checks-passed gate). Doctor exits nonzero when it reports FAIL, but WARN can still exit zero. Read the actual findings. See [validation evidence](docs/validation.md).

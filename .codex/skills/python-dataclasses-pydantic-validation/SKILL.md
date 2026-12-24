@@ -31,6 +31,10 @@ Use this skill for Programming tasks focused on modeling data at the boundary: v
 - Shape errors for the consumer: stable machine-readable codes, field paths, and messages that never echo the rejected value back when it may be a secret.
 - Validate settings and environment configuration through the same models, so a bad deploy fails at startup rather than at first request.
 
+## Response contract proof
+
+Assert exact public response keys and serialized values using the installed Pydantic version and actual response serializer. Include a model subtype with an internal-only synthetic field in a nested response; verify only the public projection is emitted. Treat polymorphic serialization as an explicit contract change, not a convenience. See [Pydantic serialization](https://docs.pydantic.dev/latest/concepts/serialization/).
+
 ## Guardrails
 
 - Do not put raw invalid input, credentials, or personal data into validation error messages, logs, or API responses.

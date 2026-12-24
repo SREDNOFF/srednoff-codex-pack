@@ -33,8 +33,13 @@ def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def portable_path_key(path: Path, root: Path) -> tuple[str, str]:
+    relative = path.relative_to(root).as_posix()
+    return relative.casefold(), relative
+
+
 def resources(folder: Path) -> list[Path]:
-    return [p for p in sorted(folder.rglob("*")) if p.is_file()
+    return [p for p in sorted(folder.rglob("*"), key=lambda p: portable_path_key(p, folder)) if p.is_file()
             and p.suffix not in {".pyc", ".log"} and "__pycache__" not in p.parts
             and not any(".bak." in part for part in p.parts)
             and p.name != "SKILL.srednoff-passive.md"]
@@ -46,7 +51,10 @@ def save_json(path: Path, value: object) -> None:
 
 
 def metadata(path: Path) -> tuple[dict, str]:
-    text = path.read_text(encoding="utf-8-sig")
+    return parse_metadata(path.read_text(encoding="utf-8-sig"))
+
+
+def parse_metadata(text: str) -> tuple[dict, str]:
     lines = text.splitlines()
     if not lines or lines[0] != "---":
         raise ValueError("missing frontmatter")
@@ -98,7 +106,7 @@ def passive_library(skills: Path) -> Path | None:
 
 def manifests(skills: Path) -> list[Path]:
     def candidates(root):
-        return [p for p in sorted(root.rglob("SKILL.md")) if ".system" not in p.parts
+        return [p for p in sorted(root.rglob("SKILL.md"), key=lambda p: portable_path_key(p, root)) if ".system" not in p.parts
                 and not any(".bak." in part for part in p.parts)]
     active = candidates(skills)
     passive = passive_library(skills)
@@ -120,19 +128,20 @@ def index(skills: Path, base: Path | None = None) -> list[dict]:
     for path in manifests(skills):
         if ".system" in path.parts or any(".bak." in part for part in path.parts):
             continue
-        values, _ = metadata(path)
+        text = path.read_text(encoding="utf-8-sig")
+        values, body = parse_metadata(text)
         if values["name"] in names:
             raise ValueError(f"duplicate skill name: {values['name']}")
         names.add(values["name"])
         folder = path.parent.resolve()
         stored = os.path.relpath(folder, base.resolve()).replace("\\", "/") if base else str(folder)
-        canonical = path.read_text(encoding="utf-8-sig").encode("utf-8")
+        canonical = text.encode("utf-8")
         result.append({
             **values, "path": stored,
             "has_openai_yaml": (folder / "agents" / "openai.yaml").exists(),
             "skill_md_bytes": len(canonical),
             "content_sha256": hashlib.sha256(canonical).hexdigest(),
-            "instruction_tier": "legacy-checklist" if "Use this skill to handle " in metadata(path)[1] else "workflow",
+            "instruction_tier": "legacy-checklist" if "Use this skill to handle " in body else "workflow",
         })
     if not result:
         raise ValueError("empty skill catalog")
@@ -215,7 +224,10 @@ def select_profile(skills: Path, project: Path, brief: str, budget: str, maximum
         raise ValueError("max-entrypoint-chars must be positive")
     module = selector_module(skills)
     catalog = module.load_json(skills / "quality-cost-skill-kernel" / "references" / "core-3000-capabilities.json")
-    skills_index = module.prepare_skill_index(index(skills))
+    rows = index(skills)
+    skills_index = module.prepare_skill_index(rows)
+    relative_rows = [dict(row, path=os.path.relpath(row["path"], skills.resolve()).replace("\\", "/"))
+                     for row in rows]
     names, _, snippets = module.walk_project(project, max_files=80, read_snippets=True)
     intent = module.normalize(brief)
     project_text = module.normalize("\n".join(names) + "\n" + snippets)
@@ -281,7 +293,7 @@ def select_profile(skills: Path, project: Path, brief: str, budget: str, maximum
         "budget_scope": "Selected SKILL.md bodies only; excludes discovery metadata, references and tool output. Not token accounting.",
         "source_paths": {name: folders[name].relative_to(skills.resolve()).as_posix()
                          if folders[name].is_relative_to(skills.resolve()) else str(folders[name]) for name in chosen},
-        "catalog_sha256": hashlib.sha256(json.dumps(index(skills, skills), sort_keys=True).encode()).hexdigest(),
+        "catalog_sha256": hashlib.sha256(json.dumps(relative_rows, sort_keys=True).encode()).hexdigest(),
         "project_signals_sha256": hashlib.sha256(project_text.encode()).hexdigest(),
         "selection_is_cache": True, "model_switching": "not-performed",
     }

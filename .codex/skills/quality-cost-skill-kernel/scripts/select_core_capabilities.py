@@ -750,9 +750,9 @@ def walk_project(project: Path, max_files: int = 260, read_snippets: bool = True
         return names, extensions, ""
 
     for root, dirs, files in os.walk(project):
-        dirs[:] = [name for name in dirs if name not in IGNORE_DIRS and not name.startswith(".cache")]
+        dirs[:] = sorted(name for name in dirs if name not in IGNORE_DIRS and not name.startswith(".cache"))
         rel_root = Path(root).relative_to(project)
-        for file_name in files:
+        for file_name in sorted(files):
             rel = str((rel_root / file_name) if str(rel_root) != "." else Path(file_name)).replace("\\", "/")
             names.append(rel)
             suffix = Path(file_name).suffix.lower()

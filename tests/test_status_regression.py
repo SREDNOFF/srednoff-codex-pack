@@ -42,7 +42,7 @@ class StatusRegressionTests(unittest.TestCase):
     def make_template(self, root):
         self.write(root / ".srednoff-package.json", '{"schema_version":1,"kind":"srednoff-os-distribution"}')
         self.write(root / "AGENTS.md", "Srednoff OS")
-        for name in ("init-codex-project.ps1", "init-codex-project.sh", "skill_catalog.py"):
+        for name in ("init-codex-project.ps1", "init-codex-project.sh", "skill_catalog.py", "init_project_files.py"):
             self.write(root / "scripts" / name, "# synthetic fixture")
         self.write(root / ".codex/skills" / KERNEL, self.kernel)
 

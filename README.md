@@ -69,7 +69,7 @@ Srednoff OS is built for developers who want coding agents to behave like a disc
 | Principle | Implementation |
 |---|---|
 | Quality without context waste | 4500 capabilities stay script-only; selector returns a compact shortlist |
-| Safety before automation | Hooks block high-confidence secrets and destructive commands, and ask before externally visible actions |
+| Safety before automation | Optional, configured and trusted hooks can block or ask according to their checks; they do not replace sandbox or tool approval |
 | Source hygiene | UI kits, 3D assets, prompt repos, skills, MCPs, and CLIs pass provenance and license gates |
 | Public shareability | Personal overlays stay out of the public core |
 | Release evidence | CI, doctor, evals, validators, and quality docs back public claims |
@@ -92,7 +92,7 @@ $Project = 'C:\path\to\project'
 & (Join-Path $CodexHome 'templates\codex-md-os\scripts\init-codex-project.ps1') $Project
 ```
 
-Replace the project path and review scripts before running them. The install and initialization steps write managed files. Use a clean test project first. Verify without requesting repair:
+Replace the project path and review scripts before running them. The install and initialization steps write managed files; follow the checked-out tag’s documentation because newer guarantees may not exist in older releases. Use a clean test project first. Verify without requesting repair:
 
 ```powershell
 & (Join-Path $CodexHome 'scripts\srednoff-os-status.ps1') -ProjectPath $Project
@@ -101,6 +101,10 @@ Replace the project path and review scripts before running them. The install and
 Read the actual status. A fresh profile can report `package=OK`, `project=OK`, `hooks=NOT_CONFIGURED`, and `hook_trust=NOT_VERIFIED`. Installers preserve existing hook configuration: [optional hook setup](INSTALL.md#4-optional-hooks) is separate and requires review and trust in Codex. The EKT Stop group is opt-in. Do not treat package checks as runtime hook trust.
 
 Linux/Bash: [install and initialize with Bash](INSTALL.md#2-install-and-initialize-a-project); PowerShell 7 is needed for Status, Doctor, and the PowerShell-based tools. Open a fresh Codex session after installation.
+
+### Your first task
+
+Open a fresh Codex session in the initialized test project. Start with a small, ordinary task and review what changed before publishing anything. [Follow the first-task walkthrough](docs/workflows.md#first-task-walkthrough).
 
 ### GOD MODE
 
@@ -111,13 +115,13 @@ GOD MODE: Investigate a Go goroutine leak on cancellation. Prove the root cause,
 add a regression test and check whether the public SDK error contract changes.
 ```
 
-To inspect and provision the same routed profile from the package checkout:
+To inspect the same routed profile from the package checkout, use the test project path from Quick Start:
 
 ```powershell
-python scripts/skill_catalog.py profile --project . --brief "GOD MODE: Go goroutine leak on cancellation; SDK error compatibility" --route --install
+python scripts/skill_catalog.py profile --project "$Project" --brief "GOD MODE: Go goroutine leak on cancellation; SDK error compatibility" --route
 ```
 
-Read the profile's budget, selected packs, omissions, validation gates and installation counts. Gates describe work still to do unless backed by execution evidence. Refresh native skill discovery in a new Codex session if needed.
+The command writes a profile report under the specified project, not native entrypoints. Read the report's budget, selected packs, omissions and validation gates. An omitted routed pack means that the requested workflow is incomplete even if the command exits successfully. Add `--install` only after deciding to install into the intended test project. Gates describe work still to do unless backed by execution evidence.
 
 ## Russian Version
 
@@ -130,7 +134,7 @@ Srednoff OS - это инженерная надстройка для Codex, к�
 | Проверяет загрузку системы в начале работы | Снижает риск работы в неподготовленной сессии |
 | Инициализирует старые и новые проекты | Правила, навыки и проверки остаются одинаковыми |
 | Выбирает режим и домен задачи | Малые задачи не получают лишний контекст, сложные получают усиленную проверку |
-| Подбирает навыки через ROI-селектор | Больше пользы за каждый токен |
+| Подбирает навыки через ROI-селектор | Ограничивает объём выбранных инструкций |
 | Проверяет источники, лицензии и происхождение | Меньше риска слепого копирования компонентов, ассетов, промптов и CLI |
 | Запускает doctor, evals, validators и CI | Результат подтверждается командами, а не словами |
 
