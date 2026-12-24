@@ -159,26 +159,4 @@ Checkpoint 0 preflight was recorded on 2026-07-09 in `.agent/SREDNOFF_OS_CHECKPO
 
 ## Release Gate
 
-Before publishing a new release, run:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File ".\scripts\test-srednoff-os-selector.ps1"
-powershell -ExecutionPolicy Bypass -File ".\scripts\test-srednoff-os-v211.ps1"
-powershell -ExecutionPolicy Bypass -File ".\scripts\test-srednoff-os-v212.ps1"
-powershell -ExecutionPolicy Bypass -File ".\scripts\test-srednoff-os-security-fixtures.ps1"
-powershell -ExecutionPolicy Bypass -File ".\scripts\test-srednoff-os-profiles.ps1"
-powershell -ExecutionPolicy Bypass -File ".\scripts\test-srednoff-os-quality-modes.ps1"
-powershell -ExecutionPolicy Bypass -File ".\scripts\test-srednoff-os-policies.ps1"
-powershell -ExecutionPolicy Bypass -File ".\scripts\test-srednoff-os-bundles.ps1"
-powershell -ExecutionPolicy Bypass -File ".\scripts\test-srednoff-os-agents.ps1"
-powershell -ExecutionPolicy Bypass -File ".\scripts\test-srednoff-os-ru-cli.ps1"
-powershell -ExecutionPolicy Bypass -File ".\scripts\test-srednoff-os-neuraldeep-registry.ps1"
-powershell -ExecutionPolicy Bypass -File ".\scripts\test-srednoff-os-neuraldeep-importer.ps1"
-powershell -ExecutionPolicy Bypass -File ".\scripts\quick-validate-all-skills.ps1" -Mode fast
-powershell -ExecutionPolicy Bypass -File ".\scripts\validate-quality-cost-kernel.ps1"
-powershell -ExecutionPolicy Bypass -File ".\scripts\validate-source-registry.ps1"
-powershell -ExecutionPolicy Bypass -File ".\scripts\validate-donor-research.ps1"
-powershell -ExecutionPolicy Bypass -File ".\scripts\validate-docs.ps1"
-& ".\scripts\srednoff-os-doctor.ps1" -ProjectPath . -RunEvals
-python -m unittest discover -s benchmarks -p "test_*.py" -v
-```
+For new releases, use the maintained [local validation gate](docs/validation.md#local-gate), including both Python test suites, and review [CI evidence](docs/validation.md#ci-gate) at the exact candidate commit. The historical commands and results above document earlier checks, not current instructions or permission to publish.

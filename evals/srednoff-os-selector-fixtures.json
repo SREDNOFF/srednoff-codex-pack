@@ -306,7 +306,6 @@
     "brief": "ios android expo mobile app store release crash analytics ci cd e2e tests",
     "budget": "balanced",
     "expectedAny": [
-      "mobile-apps",
       "react-native-expo-app-builder",
       "app-store-release-agent",
       "app-store-testflight-release",

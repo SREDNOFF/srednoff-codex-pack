@@ -80,7 +80,8 @@ def inventory(skills: Path, source_set: dict, checked_on: str) -> dict:
         if not mapped.issubset(known):
             raise ValueError("unknown source ID in family mapping")
         rows.append({"name": item["name"], "content_sha256": item["content_sha256"],
-                     "resources": {p.relative_to(folder).as_posix(): canonical_hash(p) for p in resources(folder)},
+                     "resources": {p.relative_to(folder).as_posix(): (item["content_sha256"] if p == folder / "SKILL.md"
+                                                                  else canonical_hash(p)) for p in resources(folder)},
                      "body_chars": len(body), "description_chars": len(item["description"]),
                      "topic_sources": sorted(mapped),
                      "source_scope": "family-reference-only" if mapped else "needs-domain-review",
