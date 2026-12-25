@@ -5943,14 +5943,14 @@
     },
     {
       "name": "sql-query-plan-optimizer",
-      "content_sha256": "390aa90821dfd79d945e900df86370fa69f6781aac4b6e00ec42570a854ca340",
+      "content_sha256": "443480cdf3b252e1fb4e788f0e743186eb94c2fb9ce47556a6dc482b87637820",
       "resources": {
         "agents/openai.yaml": "d1b8fc8493a9e6993292a8c9adcbdcb2b6869f1775c718ebba10c6464c175c88",
-        "references/keyset-sources.md": "00ba8e2f180c49c813a8af5b2814bcbb90bdb6dc47f27504d176d5b4051383a5",
-        "references/test_keyset_pagination.py": "0faea68923e73a287835f1f8b61de9d430c0ee16a5c5271ee03082ff9dc2edd4",
-        "SKILL.md": "390aa90821dfd79d945e900df86370fa69f6781aac4b6e00ec42570a854ca340"
+        "references/keyset-sources.md": "6d437aff1d5e202a2c859d6d4f2b881ee45557cec2fb4b6651ed354a6b55e766",
+        "references/test_keyset_pagination.py": "483bcd41fec30b9f8e13a654f38c00565d9a2eb5a6e704347d9b8359bac7f2e6",
+        "SKILL.md": "443480cdf3b252e1fb4e788f0e743186eb94c2fb9ce47556a6dc482b87637820"
       },
-      "body_chars": 2207,
+      "body_chars": 2619,
       "description_chars": 101,
       "topic_sources": [
         "postgres",

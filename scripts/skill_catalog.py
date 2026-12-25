@@ -198,6 +198,8 @@ def audit(skills: Path) -> dict:
             "body_words": len(body.split()), "findings": findings,
             "validation": "structural-only",
         })
+    if not rows and not errors:
+        errors.append({"issue": "empty skill catalog"})
     counts = Counter(row["name"] for row in rows)
     for name, count in counts.items():
         if count > 1:
@@ -434,6 +436,8 @@ def main() -> int:
     args = parser.parse_args()
     if args.check and args.install:
         parser.error("--check and --install cannot be combined")
+    if args.check and args.action != "profile" and args.output is None:
+        parser.error("--check requires --output for index or audit")
     try:
         if args.action == "index":
             result = index(args.skills_root, args.relative_base)
@@ -473,11 +477,14 @@ def main() -> int:
         elif args.summary and args.action == "audit":
             print(json.dumps({key: result[key] for key in ("skills", "finding_counts", "errors")}))
         else:
-            print(json.dumps(result, ensure_ascii=False, indent=2))
+            print(json.dumps(result, ensure_ascii=True, indent=2))
         if args.action == "audit" and result["errors"]:
-            print(f"skill audit: {len(result['errors'])} structural errors")
+            if args.output:
+                print(f"skill audit: {len(result['errors'])} structural errors")
             return 1
-        print(f"skill catalog {args.action}: OK")
+        # When stdout carries a JSON document it must remain parseable.
+        if args.output:
+            print(f"skill catalog {args.action}: OK")
         return 0
     except (ValueError, OSError) as exc:
         print(f"skill catalog {args.action}: FAIL: {exc}")

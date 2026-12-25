@@ -115,13 +115,54 @@ def run_examples(package, seconds, go=None, typescript_js=None):
             check("typescript-runtime", [node, "--experimental-strip-types", ts_sample], scratch)
         else:
             blocked("typescript-runtime", "Node.js 22.6+ required for TypeScript type stripping")
-        compiler = ([node, typescript_js] if node and typescript_js else [tsc] if tsc else None)
-        if compiler:
-            check("typescript-compiler", [*compiler, "--strict", "--noEmit", "--target", "ES2022",
-                                          "--noUncheckedIndexedAccess", "--exactOptionalPropertyTypes", ts_sample],
-                  scratch)
+        explicit_typescript = typescript_js is not None
+        if explicit_typescript:
+            # Never silently replace the requested local compiler with PATH tsc.
+            compiler = [node, typescript_js] if node and version else None
         else:
-            blocked("typescript-compiler", "TypeScript 5.4+ compiler not found")
+            compiler = [tsc] if tsc else None
+        typescript_version = ()
+        if compiler:
+            try:
+                raw = subprocess.check_output([*compiler, "--version"], cwd=scratch,
+                                              timeout=min(10, seconds), text=True, encoding="utf-8", errors="replace",
+                                              stdin=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                match = re.fullmatch(r"Version (\d+)\.(\d+)\.\d+(?:-[0-9A-Za-z][0-9A-Za-z.-]*)?(?:\+[0-9A-Za-z.-]+)?", raw.strip())
+                typescript_version = tuple(map(int, match.groups())) if match else ()
+            except (OSError, subprocess.SubprocessError):
+                pass
+        if typescript_version >= (5, 4):
+            flags = ["--strict", "--noEmit", "--pretty", "false", "--target", "ES2022",
+                     "--noUncheckedIndexedAccess", "--exactOptionalPropertyTypes"]
+            negative = Path(scratch) / "typecheck-negative.ts"
+            negative.write_text('const invalid: number = "not a number";\n', encoding="utf-8")
+            # A wrapper reporting a version and returning zero for every file
+            # still cannot prove type checking. Require a real diagnostic on a
+            # disposable invalid control before accepting the positive fixture.
+            try:
+                result = subprocess.run([*compiler, *flags, str(negative)], cwd=scratch, timeout=seconds,
+                                        stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                                        encoding="utf-8", errors="replace")
+                output = result.stdout + "\n" + result.stderr
+                if result.returncode in (1, 2) and re.search(r"^.*typecheck-negative\.ts\(\d+,\d+\): error TS2322:", output, re.MULTILINE):
+                    check("typescript-compiler", [*compiler, *flags, ts_sample], scratch)
+                    findings["typescript-compiler"]["negative_control"] = "PASS"
+                else:
+                    findings["typescript-compiler"] = {"status": "FAIL", "negative_control": "FAIL",
+                                                       "reason": "invalid type control did not report TS2322",
+                                                       "exit_code": result.returncode, "diagnostic": output.strip()[-1200:]}
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                findings["typescript-compiler"] = {"status": "FAIL", "negative_control": "FAIL", "reason": type(exc).__name__}
+        else:
+            reason = "TypeScript 5.4+ compiler not verified" if compiler else "TypeScript compiler not found"
+            if explicit_typescript:
+                if compiler is None:
+                    reason = "explicit TypeScript compiler path requires verified Node.js"
+                else:
+                    reason += " at explicit tool path"
+                findings["typescript-compiler"] = {"status": "FAIL", "reason": reason}
+            else:
+                blocked("typescript-compiler", reason)
         go_version = ()
         env = dict(os.environ, GOTOOLCHAIN="local", GOPROXY="off", GOSUMDB="off", GOENV="off")
         if go:

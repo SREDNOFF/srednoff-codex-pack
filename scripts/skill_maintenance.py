@@ -161,6 +161,8 @@ def main() -> int:
     parser.add_argument("--output", type=Path)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
+    if args.check and args.output is None:
+        parser.error("--check requires --output")
     try:
         if args.action == "inventory":
             result = inventory(args.skills_root, json.loads(args.sources.read_text(encoding="utf-8-sig")), args.checked_on)
@@ -181,10 +183,12 @@ def main() -> int:
         elif args.output:
             save_json(args.output, result)
         else:
-            print(json.dumps(result, ensure_ascii=False, indent=2))
+            print(json.dumps(result, ensure_ascii=True, indent=2))
         if result.get("structural_errors") or result.get("errors"):
             return 1
-        print(f"skill maintenance {args.action}: OK")
+        # When stdout carries a JSON document it must remain parseable.
+        if args.output:
+            print(f"skill maintenance {args.action}: OK")
         return 0
     except (ValueError, OSError, KeyError, TypeError, AttributeError) as exc:
         print(f"skill maintenance: FAIL: {exc}")

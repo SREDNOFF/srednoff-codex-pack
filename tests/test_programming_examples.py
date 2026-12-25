@@ -70,7 +70,7 @@ class ProgrammingExamplesTests(unittest.TestCase):
         self.python_example('database-schema-migration-auditor', 'test_backfill_revision.py', 2)
 
     def test_keyset_pagination(self):
-        self.python_example('sql-query-plan-optimizer', 'test_keyset_pagination.py', 2)
+        self.python_example('sql-query-plan-optimizer', 'test_keyset_pagination.py', 3)
 
     def test_transaction_retry_model(self):
         self.python_example('database-engineer-agent', 'test_transaction_retry_contract.py', 2)
@@ -128,9 +128,18 @@ class ProgrammingExamplesTests(unittest.TestCase):
         self.python_example('localization-i18n-engineering', 'local_time_fixture.py', 2)
 
     def assert_tap(self, output, count):
-        lines = {line.strip() for line in output.splitlines()}
-        for summary in (f'# tests {count}', f'# pass {count}', '# fail 0', '# skipped 0', '# cancelled 0'):
-            self.assertIn(summary, lines, output)
+        for field, expected in (("tests", count), ("pass", count), ("fail", 0),
+                                ("skipped", 0), ("cancelled", 0), ("todo", 0)):
+            observed = re.findall(rf"^# {field} (\d+)\s*$", output, re.MULTILINE)
+            self.assertEqual(observed, [str(expected)], output)
+
+    def test_tap_requires_unique_complete_passing_summary(self):
+        summary = "# tests 2\n# pass 2\n# fail 0\n# skipped 0\n# cancelled 0\n# todo 0\n"
+        self.assert_tap(summary, 2)
+        for output in (summary + "# pass 2\n", summary + "# fail 1\n", summary.replace("# todo 0", "# todo 1"),
+                       summary.replace("# todo 0\n", ""), summary.replace("# tests 2", "# tests 20")):
+            with self.subTest(output=output), self.assertRaises(AssertionError):
+                self.assert_tap(output, 2)
 
     def node(self, minimum):
         node = shutil.which('node')
