@@ -4724,7 +4724,7 @@
         "references/core-3000-capabilities-summary.md": "1279561b723b7df3dc2c66fbc01319e2f6113117dd640ed87a8bdb0e34dfa38e",
         "references/core-3000-capabilities.json": "06a909a6a405ddd4a26e965059669c0bde0f7e5b368c642d5d55c89ed00ef0f7",
         "scripts/build_core_catalog.py": "ea9c4804b0c82432c66615aa451764ae6129b64880b99e0bd577501c044ae251",
-        "scripts/select_core_capabilities.py": "d6f5c1e48611247b9c1048250de5da49698b0bd5da237831f3e929903b5265c2",
+        "scripts/select_core_capabilities.py": "7b15793557f41387762c648ca20c8245cde7b70ff55e6b534052cc9dd1f11e9a",
         "scripts/validate_core_catalog.py": "04bc89d75d7c2e754da76b30646ef60113465043f03811864cfbdf16d4fddf48",
         "SKILL.md": "f230782ff1ade5abaf2712207009a90f14c7d34e46ebf9cb33d620ff817ffd02"
       },

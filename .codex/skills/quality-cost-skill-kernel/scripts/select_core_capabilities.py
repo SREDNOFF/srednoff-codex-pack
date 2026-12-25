@@ -1295,6 +1295,137 @@ RUSSIAN_ENGINEERING_RULES = (
 )
 
 
+# Independently match technology, operation and/or symptom concepts. A trailing
+# asterisk denotes an intentional word-prefix match (plural/inflected forms).
+# Plain terms, unlike legacy substring aliases, match complete tokens.
+def concept_groups_match(brief: str, groups: tuple[tuple[str, ...], ...]) -> bool:
+    words = re.findall(r"[^\W_]+", brief.casefold())
+    def match(term: str) -> bool:
+        parts = re.findall(r"[^\W_]+\*?", term.casefold())
+        if not parts:
+            return False
+        return any(all(word.startswith(part[:-1]) if part.endswith("*") else word == part
+                       for word, part in zip(words[i:i + len(parts)], parts))
+                   for i in range(len(words) - len(parts) + 1))
+    return all(any(match(term) for term in group) for group in groups)
+
+
+def test_writing_intent(brief: str) -> bool:
+    # The test or coverage must be the object of the writing action, not an
+    # unrelated mention (e.g. creating a report using existing test output).
+    return bool(re.search(
+        r"\b(?:write|add|create|start with)\s+"
+        r"(?:(?:a|an|the|new|another|additional|focused|missing|minimal|targeted|failing|unit|regression)\s+){0,4}"
+        r"(?:tests?|regression coverage)\b(?!\s+(?:report|output|results?|plans?|summary)\b)"
+        r"|\b(?:напиш\w*|добав\w*|созда\w*|покрой)\s+"
+        r"(?:(?:нов\w*|регрессион\w*|юнит[ -]?|модульн\w*|падающ\w*)\s*){0,3}"
+        r"(?:тест\w*|покрыт\w*)\b",
+        brief,
+    ))
+
+
+def ordinary_documentation_intent(brief: str) -> bool:
+    # Narrow explicit documentation tasks, not just a README mention.
+    if not re.search(r"\b(?:readme|documentation|docs|документац\w*)\b", brief):
+        return False
+    if not re.search(
+            r"^\s*(?:document|explain|describe|документир\w*|опиши|объясни)\b"
+            r"|^\s*(?:write|create|draft|prepare|update|add|напиш\w*|созда\w*|обнов\w*)\s+"
+            r"(?:(?:a|an|the|product|technical|developer|user|new|техническ\w*|пользовательск\w*)\s+){0,4}"
+            r"(?:readme|documentation|docs|документац\w*)\b", brief):
+        return False
+    # Separate implementation commands preserve mixed requests.
+    return not re.search(
+        r"(?:\band\b|\bthen\b|[.;]|\bи\b|\bзатем\b)\s+"
+        r"(?:fix|implement|build|add|create|write|test|refactor|migrate|enable|исправ\w*|реализ\w*|добав\w*|напиш\w*|провер\w*)\b",
+        brief,
+    )
+
+
+# Distinct evidence groups constrain specificity; do not broaden ungrounded
+# kernel fallback or infer implementation intent from an isolated framework.
+ORDINARY_SPECIALIST_CONCEPTS = (
+    ("data-import-export-pipeline", (
+        ("csv", "xlsx", "spreadsheet*", "json", "таблиц*"),
+        ("import*", "export*", "convert*", "parse*", "ingest*", "normalize*", "импорт*", "экспорт*", "преобраз*", "загруз*", "конверт*"),
+        ("row*", "record*", "column*", "spreadsheet*", "csv", "xlsx", "input schema", "строк*", "запис*", "столбц*"),
+    )),
+    ("react-composition-contracts", (
+        ("react",),
+        ("prop*", "variant*", "component api", "controlled state", "контролируем* состояни*", "пропс*", "вариант*"),
+        ("compos*", "refactor*", "boolean*", "shared state", "simplif*", "рефактор*", "булев*", "композици*", "упрост*"),
+    )),
+    ("react-aria-advanced-interactions", (
+        ("react", "react aria"),
+        ("combobox*", "autocomplete*", "listbox*", "dropdown*", "select input", "комбобокс*", "автодополн*", "выпадающ* спис*"),
+        ("keyboard*", "focus*", "ime", "composition*", "screen reader", "aria", "клавиатур*", "фокус*", "композици*"),
+    )),
+    ("react-performance-investigation", (
+        ("react", "next.js", "nextjs"),
+        ("render*", "rerender*", "re render*", "profiler*", "bundle*", "waterfall*", "рендер*", "профилиров*", "бандл*"),
+        ("slow*", "unnecessary", "excessive", "avoid*", "reduc*", "measure*", "profil*", "latency", "медлен*", "лишн*", "избыточ*", "замер*", "сниз*"),
+    )),
+    ("react-server-client-boundary-audit", (
+        ("react", "next.js", "nextjs", "rsc"),
+        ("server component*", "client component*", "серверн* компонент*", "клиентск* компонент*"),
+        ("serializ*", "hydration", "use client", "boundary", "nonserializ*", "сериализац*", "гидратац*", "границ*"),
+    )),
+    ("webgl-resource-lifecycle", (
+        ("three.js", "threejs", "webgl", "r3f", "react three fiber"),
+        ("texture*", "geometr*", "material*", "renderer*", "gpu", "render target*", "asset*", "текстур*", "геометр*", "материал*", "ресурс*"),
+        ("leak*", "dispos*", "retain*", "cleanup", "teardown", "unmount*", "context loss", "утеч*", "освобожд*", "очист*", "размонтирован*"),
+    )),
+    ("threejs-scene-architecture", (
+        ("three.js", "threejs", "webgl"),
+        ("scene*", "camera*", "renderer*", "lighting", "сцен*", "камер*", "освещен*"),
+        ("architect*", "design*", "setup", "initialize*", "resize*", "structure*", "созда*", "спроектир*", "настро*", "размер*"),
+    )),
+    ("r3f-scene-pattern-library", (
+        ("r3f", "react three fiber", "drei"),
+        ("scene*", "camera*", "controls", "lighting", "loader*", "asset*", "сцен*", "камер*", "освещен*", "загрузчик*"),
+        ("implement*", "build*", "design*", "suspense", "demand", "state", "созда*", "реализ*", "настро*", "состояни*"),
+    )),
+    ("react-three-fiber-components", (
+        ("r3f", "react three fiber"),
+        ("component*", "hook*", "useframe", "компонент*", "хук*"),
+        ("suspense", "animate*", "state", "render*", "анимац*", "состояни*", "рендер*"),
+    )),
+    ("database-schema-migration-auditor", (
+        ("postgres", "postgresql", "database", "sql", "постгрес*", "база данных", "базе данных"),
+        ("schema", "table*", "column*", "migration*", "схем*", "таблиц*", "колонк*", "столбц*", "миграц*"),
+        ("backfill*", "rolling", "zero downtime", "expand contract", "dual write*", "backward compatible", "совместим*", "бэкфилл*", "без простоя"),
+    )),
+    ("postgres-lock-budget-migrations", (
+        ("postgres", "postgresql", "постгрес*"),
+        ("migration*", "ddl", "index*", "alter table", "миграц*", "индекс*"),
+        ("lock*", "concurrent*", "blocking", "timeout*", "блокиров*", "таймаут*"),
+    )),
+    ("alembic-migration-workflows", (
+        ("alembic",),
+        ("revision*", "head*", "autogenerate", "upgrade*", "downgrade*", "миграц*", "ревизи*"),
+    )),
+    ("typescript-strictness-migration", (
+        ("typescript", "tsc", "tsconfig", "тайпскрипт*"),
+        ("strict*", "noimplicitany", "strictnullchecks", "nullable", "nullability", "строг* типизац*"),
+        ("migrat*", "enable*", "fix*", "adopt*", "convert*", "мигрир*", "включ*", "исправ*"),
+    )),
+    ("code-simplification", (
+        ("refactor*", "simplif*", "рефактор*", "упрост*"),
+        ("duplicate*", "redundan*", "dead code", "nested condition*", "лишн* услов*", "дублиру*", "дублирован*", "вложенн* услов*"),
+        ("logic", "function*", "branch*", "condition*", "implementation", "код*", "функци*", "ветк*", "услов*"),
+    )),
+    ("refactoring-coach-agent", (
+        ("refactor*", "extract*", "рефактор*", "выдел*"),
+        ("characterization test*", "preserve behavior", "keep behavior", "without changing behavior", "same behavior", "характеризацион* тест*", "сохрани* поведени*", "без изменени* поведени*"),
+    )),
+    ("test-driven-development", (
+        ("test*", "coverage", "тест*", "покрыт*"),
+        ("unit", "regression*", "red green", "failing", "регрессион*", "юнит*", "падающ*"),
+        ("write", "add", "create", "cover*", "start", "напиш*", "добав*", "созда*", "покрой*"),
+    )),
+)
+
+
 def apply_direct_skill_aliases(enriched: list[dict], skill_index: list[dict], brief_haystack: str) -> None:
     if not enriched:
         return
@@ -1402,8 +1533,19 @@ def apply_direct_skill_aliases(enriched: list[dict], skill_index: list[dict], br
     holdout_docs_only = documentation_only or prose_only or (docs_context and contains_term(brief_haystack, "without code changes"))
     copyedit_only = docs_context and any(contains_term(brief_haystack, term) for term in ("typo", "spelling", "опечат")) and not any(
         contains_term(brief_haystack, term) for term in ("and build", "and test", "and add", "and implement", "и собер", "и добав", "и реализ", "и провер"))
-    candidates.extend((name, not (holdout_docs_only or copyedit_only) and all(any(contains_term(brief_haystack, term) for term in group)
-                                 for group in groups)) for name, groups in holdout_code_workflows)
+    docs_intent = ordinary_documentation_intent(brief_haystack)
+    writes_tests = test_writing_intent(brief_haystack)
+    candidates.extend((name, not (holdout_docs_only or copyedit_only or docs_intent)
+                       and (name != "test-driven-development" or writes_tests)
+                       and all(any(contains_term(brief_haystack, term) for term in group)
+                               for group in groups)) for name, groups in holdout_code_workflows)
+    specialist_matches = [(name, concept_groups_match(brief_haystack, groups)
+                           and (name != "test-driven-development" or writes_tests))
+                          for name, groups in ORDINARY_SPECIALIST_CONCEPTS]
+    candidates.extend((name, not (holdout_docs_only or copyedit_only or docs_intent) and matched)
+                      for name, matched in specialist_matches)
+    if docs_intent and any(matched for _, matched in specialist_matches):
+        candidates.append(("technical-writer-agent", True))
     ordinary_documentation = holdout_docs_only and (
         prose_only or re.search(r"\bdocument\b", brief_haystack) or contains_term(brief_haystack, "документир")) and any(
         contains_term(brief_haystack, term) for term in ("source distribution", "sdist", "pytest fixture", "storybook", "monorepo", "dst", "timezone", "монорепозитор", "часов пояс", "зимнее врем"))
