@@ -3,6 +3,10 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const vectors = JSON.parse(readFileSync(new URL('./json_value_vectors.json', import.meta.url), 'utf8'));
+const expectedIds = ['missing', 'null', 'false', 'zero', 'empty', 'integer', 'integral-decimal',
+  'integral-exponent', 'negative-zero', 'largest-safe-integer', 'smallest-safe-integer',
+  'positive-overflow', 'negative-overflow', 'fraction', 'array'];
+
 
 function classify(payload) {
   if (!Object.hasOwn(payload, 'value')) return { kind: 'missing' };
@@ -19,6 +23,7 @@ function truthinessMutant(payload) {
 }
 
 test('shared contract', () => {
+  assert.deepStrictEqual(vectors.map(row => row.id).sort(), [...expectedIds].sort(), 'shared vector inventory changed');
   for (const vector of vectors) {
     assert.deepStrictEqual(classify(vector.input), vector.expected, vector.id);
   }

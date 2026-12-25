@@ -7,6 +7,11 @@ import unittest
 VECTORS = json.loads(Path(__file__).with_name("json_value_vectors.json").read_text(encoding="utf-8"))
 
 
+EXPECTED_VECTOR_IDS = ("missing", "null", "false", "zero", "empty", "integer", "integral-decimal",
+                       "integral-exponent", "negative-zero", "largest-safe-integer", "smallest-safe-integer",
+                       "positive-overflow", "negative-overflow", "fraction", "array")
+
+
 def classify(payload):
     if "value" not in payload:
         return {"kind": "missing"}
@@ -30,6 +35,7 @@ def canonical(value):
 
 class JsonValueVectorTests(unittest.TestCase):
     def test_shared_contract(self):
+        self.assertCountEqual([row["id"] for row in VECTORS], EXPECTED_VECTOR_IDS, "shared vector inventory changed")
         for vector in VECTORS:
             with self.subTest(vector=vector["id"]):
                 self.assertEqual(canonical(classify(vector["input"])), canonical(vector["expected"]))

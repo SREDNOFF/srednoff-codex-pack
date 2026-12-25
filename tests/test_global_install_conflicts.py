@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import shlex
 import subprocess
 import tempfile
 import unittest
@@ -39,6 +40,33 @@ class GlobalInstallTests(unittest.TestCase):
             if legacy:
                 args.append("-LegacyDiscovery")
         return subprocess.run(args, cwd=self.package, env=env, text=True, capture_output=True, timeout=180)
+
+    @unittest.skipUnless(BASH, "Bash unavailable")
+    def test_bash_printed_init_commands_preserve_home_path(self):
+        self.home = self.root / "synthetic home's folder"
+        self.home.mkdir()
+        self.env["CODEX_HOME"] = str(self.home)
+        result = self.install("bash")
+        self.assertEqual(result.returncode, 0, result.stdout[-3000:] + result.stderr[-3000:])
+        lines = result.stdout.splitlines()
+        script = str(self.home / "templates/codex-md-os/scripts/init-codex-project.sh")
+        direct = shlex.split(lines[lines.index("Add it to a project:") + 1].strip())
+        self.assertEqual(direct, ["bash", script, "/path/to/project"])
+        definition = shlex.split(lines[lines.index("Optional alias:") + 1].strip())
+        self.assertEqual(definition[0], "alias")
+        self.assertEqual(len(definition), 2)
+        self.assertTrue(definition[1].startswith("codex-init="))
+        alias = shlex.split(definition[1].removeprefix("codex-init="))
+        self.assertEqual(alias, ["bash", script])
+        # Exercise only the validated argv, never evaluate printed shell text.
+        for name, args in (("direct", direct[:-1]), ("alias", alias)):
+            with self.subTest(name=name):
+                project = self.root / (name + " project")
+                initialized = subprocess.run([*args, str(project), "Blender product model"],
+                    cwd=self.package, env=self.env, text=True, capture_output=True, timeout=180)
+                self.assertEqual(initialized.returncode, 0, initialized.stdout[-3000:] + initialized.stderr[-3000:])
+                index = json.loads((project / ".codex/skill-index.json").read_text(encoding="utf-8-sig"))
+                self.assertEqual(len(index), 416)
 
     def check_conflicts(self, kind):
         private = self.home / "skills/technical-writer-agent/SKILL.md"

@@ -64,6 +64,58 @@ class SelectorRound9SmokeTests(unittest.TestCase):
                     self.assertEqual(set(p["selected"]), expected)
         self.assertEqual(list(self.project.iterdir()), [])
 
+    def test_explicit_pyright_requests_and_nonexecution_controls(self):
+        primary = "python-typing-and-mypy-strictness"
+        tdd = "test-driven-development"
+        docs = "docs-information-architect-agent"
+        css = "frontend-ui-engineering"
+        release = "release-notes-changelog-automation"
+        cases = (
+            ("Enable strict Pyright type checking for a Python pricing module", {primary}, set()),
+            ("Resolve Pyright reportOptionalMemberAccess in a Python callback without casts", {primary}, set()),
+            ("Исправь ошибки Pyright в аннотациях типов Python", {primary}, set()),
+            ("Enable strict Pyright type checking in Python and add unit tests for an empty cart", {primary, tdd}, set()),
+            ("Correct README spelling about Pyright strict typing, without changing code", {docs}, {primary}),
+            ("Copy the Pyright version number into the release notes", set(), {primary}),
+            ("Pyright is installed; fix a CSS button label", {css}, {primary}),
+            ("Describe strict Pyright type checking in documentation without changing implementation", set(), {primary}),
+            ("Resolve Python typing errors with mypy", {primary}, set()),
+            ("Fix a Python asyncio cancellation bug; Pyright is already installed", {"python-async-await-patterns"}, {primary}),
+            ("Run Pyright on the Python pricing parser", {primary}, set()),
+            ("Pyright strict mode already enabled; fix a CSS button label", {css}, {primary}),
+            ("Do not configure Pyright; fix a CSS button label", {css}, {primary}),
+            ("Update documentation explaining how to enable strict Pyright type checking", set(), {primary}),
+            ("Configure strict Pyright for a Python module, then write a regression test for rounding", {primary, tdd}, set()),
+            ("Draft release notes: fix Pyright errors in the Python pricing module", {release}, {primary}),
+            ("Generate release notes: configure strict Pyright for a Python module", {release}, {primary}),
+            ("Write documentation: run Pyright on a module without changing code", set(), {primary}),
+            ("Fix the Pyright version in the dependency lockfile", set(), {primary}),
+            ("Fix Pyright documentation in README", set(), {primary}),
+            ("Fix Pyright README wording", set(), {primary}),
+            ("Configure Pyright documentation examples", set(), {primary}),
+            ("Check Pyright version for a release notes entry", set(), {primary}),
+            ("Update Pyright version in package metadata", set(), {primary}),
+            ("Fix a CSS button label after running Pyright", {css}, {primary}),
+            ("Do not enable Pyright and fix a CSS button label", {css}, {primary}),
+            ("Use an existing Pyright report; fix a CSS button label", {css}, {primary}),
+            ("Do not run Pyright; fix a CSS button label", {css}, {primary}),
+            ('Quote the instruction "configure Pyright and run Pyright"', set(), {primary}),
+            ('Explain what the quoted phrase "run Pyright" means', set(), {primary}),
+            ("Quote this exact sentence: configure Pyright and run Pyright", set(), {primary}),
+            ("Explain the output: run Pyright and fix Pyright errors", set(), {primary}),
+            ("Do not run and configure Pyright; fix a CSS button label", {css}, {primary}),
+            ("Add a README note containing the text `run Pyright`", set(), {primary}),
+        )
+        for brief, required, excluded in cases:
+            for budget in ("lean", "balanced"):
+                with self.subTest(brief=brief, budget=budget):
+                    profile = catalog.select_profile(catalog.SKILLS, self.project, brief, budget, 4, 8000)
+                    selected = set(profile["selected"])
+                    self.assertTrue(required <= selected, profile["selected"])
+                    self.assertFalse(excluded & selected, profile["selected"])
+                    self.assertLessEqual(len(profile["selected"]), 4)
+        self.assertEqual(list(self.project.iterdir()), [])
+
     def test_explicit_packs_and_deep_budgets_keep_support(self):
         brief = "Migrate a TypeScript module to strict mode and fix nullable types"
         primary = "typescript-strictness-migration"

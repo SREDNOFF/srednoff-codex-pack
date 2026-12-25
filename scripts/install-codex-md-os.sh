@@ -115,13 +115,8 @@ if [ "${SREDNOFF_LEGACY_DISCOVERY:-0}" != "1" ]; then
   "$python_cmd" -B "$package_root/scripts/compact_skill_discovery.py" --package "$package_root" --previous-package "$package_root" --active-root "$codex_home/skills" --apply
 fi
 
-cat <<EOF
-
-Srednoff.Agency Codex Engineering Pack (Srednoff OS) v2.3.0 installed.
-
-Add it to a project:
-  $template_dir/scripts/init-codex-project.sh /path/to/project
-
-Optional alias:
-  alias codex-init='$template_dir/scripts/init-codex-project.sh'
-EOF
+# Bash %q produces a reusable shell word even when the home contains spaces or quotes.
+printf -v init_command 'bash %q' "$template_dir/scripts/init-codex-project.sh"
+printf '\nSrednoff.Agency Codex Engineering Pack (Srednoff OS) v2.3.0 installed.\n'
+printf '\nAdd it to a project:\n  %s /path/to/project\n' "$init_command"
+printf '\nOptional alias:\n  alias codex-init=%q\n' "$init_command"

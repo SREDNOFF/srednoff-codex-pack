@@ -246,7 +246,7 @@
     {
       "name": "api-interface-design",
       "description_chars": 117,
-      "body_words": 199,
+      "body_words": 291,
       "findings": [],
       "validation": "structural-only"
     },
@@ -316,7 +316,7 @@
     {
       "name": "backend-engineer-agent",
       "description_chars": 263,
-      "body_words": 367,
+      "body_words": 394,
       "findings": [],
       "validation": "structural-only"
     },
@@ -617,7 +617,7 @@
     {
       "name": "cross-language-test-gate",
       "description_chars": 102,
-      "body_words": 324,
+      "body_words": 332,
       "findings": [],
       "validation": "structural-only"
     },

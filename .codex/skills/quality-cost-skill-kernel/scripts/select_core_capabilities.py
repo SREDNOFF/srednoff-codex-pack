@@ -1535,6 +1535,19 @@ def apply_direct_skill_aliases(enriched: list[dict], skill_index: list[dict], br
         contains_term(brief_haystack, term) for term in ("and build", "and test", "and add", "and implement", "и собер", "и добав", "и реализ", "и провер"))
     docs_intent = ordinary_documentation_intent(brief_haystack)
     writes_tests = test_writing_intent(brief_haystack)
+    # Pyright is also supported by the Python typing skill. Only match an explicit
+    # checker command at the start of the brief, not quoted or later prose.
+    pyright_request = re.match(
+        r"\s*(?:please\s+|пожалуйста,?\s+)?"
+        r"(?:run|configure|enable|fix|resolve|address|запусти|настрой|включи|исправь|устрани)\s+"
+        r"(?:(?:the|strict|errors?|diagnostics?|type|typing|checking|with|using|reported|by|"
+        r"ошибк\w*|строг\w*|типизац\w*|через)\s+){0,6}"
+        r"pyright\b(?!(?:['’]s)?\s+(?:version|release|package|lockfile|docs|documentation|readme|"
+        r"manual|tutorial|guide|example|note|notes|верси\w*|документац\w*)\b)",
+        brief_haystack,
+    )
+    candidates.append(("python-typing-and-mypy-strictness", bool(pyright_request)
+                       and not (holdout_docs_only or copyedit_only or docs_intent)))
     candidates.extend((name, not (holdout_docs_only or copyedit_only or docs_intent)
                        and (name != "test-driven-development" or writes_tests)
                        and all(any(contains_term(brief_haystack, term) for term in group)

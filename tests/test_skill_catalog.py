@@ -200,6 +200,22 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual([row["path"] for row in rows], ["library/first", "library/second"])
         self.assertEqual(reads, [self.root])
 
+    def test_audit_word_count_threshold(self):
+        for count in (1200, 1201):
+            name = f"length-{count}"
+            folder = self.skill(name)
+            (folder / "SKILL.md").write_text(
+                f"---\nname: {name}\ndescription: Fixture.\n---\n" + "word " * count,
+                encoding="utf-8",
+            )
+        report = catalog.audit(self.skills)
+        self.assertEqual(report["errors"], [])
+        rows = {row["name"]: row for row in report["records"]}
+        self.assertEqual(rows["length-1200"]["body_words"], 1200)
+        self.assertEqual(rows["length-1201"]["body_words"], 1201)
+        self.assertNotIn("large-entrypoint", rows["length-1200"]["findings"])
+        self.assertIn("large-entrypoint", rows["length-1201"]["findings"])
+
     def test_portable_index(self):
         self.skill()
         row = catalog.index(self.skills, self.root)[0]
