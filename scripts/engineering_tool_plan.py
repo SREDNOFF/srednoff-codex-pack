@@ -24,6 +24,13 @@ RULES = {
 
 
 def plan(project, language, which=shutil.which):
+    if language == "go" and (project / "go.work").is_file():
+        return {"status": "PLAN_ONLY", "manifest": "go.work",
+                "tools": [{"kind": "workspace-discovery", "available": bool(which("go")),
+                           "argv": ["go", "work", "edit", "-json"], "status": "NOT_RUN"}],
+                "note": "Run from the workspace root; review the member paths, then run `go vet ./...` "
+                        "and `go test -race ./...` in each relevant module directory. The root's `./...` "
+                        "alone does not cover every workspace module."}
     manifest, specs = RULES[language]
     if manifest and not (project / manifest).is_file():
         return {"status": "NOT_APPLICABLE", "manifest": manifest, "tools": []}

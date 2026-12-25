@@ -123,7 +123,7 @@ def evaluate_actual_profiles(fixtures: list[dict], skills: Path, maximum: int = 
     passed = sum(row["passed"] for row in results)
     return {"total": len(results), "passed": passed, "failed": len(results) - passed,
             "results": results, "max_skills": maximum, "max_entrypoint_chars": max_entrypoint_chars,
-            "scope": "Direct ordinary preview profiles on empty temporary projects; excludes special routed modes and model task quality."}
+            "scope": "Direct ordinary preview profiles on empty temporary projects; membership/exclusion assertions, not exact-set accuracy; excludes special routed modes and model task quality."}
 
 
 def selected_labels(output: list[dict]) -> set[str]:

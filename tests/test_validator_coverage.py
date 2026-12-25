@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import os
 from pathlib import Path
 import shutil
@@ -68,6 +69,63 @@ class ExampleCoverageTest(unittest.TestCase):
                 self.assertEqual(cases["go"]["status"], "FAIL")
                 self.assertEqual(cases["go-fuzz-seeds"]["status"], "FAIL")
                 self.assertEqual(cases["go"]["diagnostic"], "test failed")
+
+    def test_go_zero_exit_requires_exact_named_execution_evidence(self):
+        lifecycle = ("TestCanceledSendPreservesCause",)
+        seeds = ("FuzzCountCRLF", *(f"FuzzCountCRLF/seed#{index}" for index in range(5)))
+
+        def event(action, test=None):
+            value = {"Action": action, "Package": "command-line-arguments"}
+            if test is not None:
+                value["Test"] = test
+            return value
+
+        def events(names, skipped=()):
+            # Parent begins before its children, then ends after all children.
+            output = [event("start"), event("run", names[0])]
+            for name in names[1:]:
+                output += [event("run", name), event("skip" if name in skipped else "pass", name)]
+            output += [event("skip" if names[0] in skipped else "pass", names[0]), event("pass")]
+            return output
+
+        def encode(output):
+            return "\n".join(json.dumps(value) for value in output) + "\n"
+
+        cases = (
+            (encode(events(lifecycle)), encode(events(seeds)), "PASS", "PASS"),
+            ("ok command-line-arguments 0.001s [no tests to run]\n", encode(events(seeds)), "FAIL", "PASS"),
+            (encode([event("start"), event("pass")]), encode(events(seeds)), "FAIL", "PASS"),
+            (encode(events(lifecycle, lifecycle)), encode(events(seeds, (seeds[-1],))), "BLOCKED", "BLOCKED"),
+            (encode(events(lifecycle)), encode(events(seeds[:-1])), "PASS", "FAIL"),
+            (encode(events(lifecycle)), encode(events(seeds) + [event("pass", seeds[-1])]), "PASS", "FAIL"),
+            (encode(events(lifecycle)[1:]), encode(events(seeds)[:-1]), "PASS", "FAIL"),
+            (encode(events(("TestOther",))), encode(events(seeds) + [event("fail", seeds[-1])]), "FAIL", "FAIL"),
+            (encode(events(lifecycle)) + "not-json\n", encode(events(seeds) + [None]), "FAIL", "FAIL"),
+            (encode([event("pass", lifecycle[0]), event("run", lifecycle[0]), event("pass")]),
+             encode(events(seeds) + [event("pass")]), "FAIL", "FAIL"),
+        )
+        for life_output, fuzz_output, life_status, fuzz_status in cases:
+            with self.subTest(lifecycle=life_status, fuzz=fuzz_status, life_output=life_output):
+                examples = self.example_runner()
+                original_run = examples.subprocess.run
+                go_commands = []
+
+                def complete(command, **kwargs):
+                    if command[:2] == ["/fake/go", "test"]:
+                        go_commands.append(command)
+                        output = life_output if command[-1].endswith("go_lifecycle_test.go") else fuzz_output
+                        return subprocess.CompletedProcess(command, 0, output, "")
+                    return original_run(command, **kwargs)
+
+                with patch.object(examples.shutil, "which", return_value=None), \
+                     patch.object(examples.subprocess, "check_output", return_value="go version go1.23.1 linux/amd64\n"), \
+                     patch.object(examples.subprocess, "run", side_effect=complete):
+                    findings = examples.run_examples(ROOT, 30, go="/fake/go")
+                for name, status, count in (("go", life_status, 1), ("go-fuzz-seeds", fuzz_status, 6)):
+                    self.assertEqual(findings[name]["status"], status, findings[name])
+                    self.assertEqual(findings[name].get("observed_passes"), count if status == "PASS" else None)
+                self.assertEqual(len(go_commands), 2)
+                self.assertTrue(all("-json" in command and "-count=1" in command for command in go_commands))
 
     def test_typescript_compiler_requires_version_and_honors_explicit_choice(self):
         for explicit, have_node, compiler_version, expected in (

@@ -8,7 +8,7 @@ from pathlib import Path
 import shutil
 
 from skill_catalog import DISCOVERY_ANCHORS, index
-from update_installed_library import ROOTS, equivalent
+from update_installed_library import ROOTS, equivalent, validate_planned_manifests
 
 INSTRUCTIONS = {Path("AGENTS.md"), Path("code_review.md")}
 GENERATED = (".codex/skill-index.json", ".agent/skill-profile.json",
@@ -100,6 +100,11 @@ def init_files(package: Path, project: Path, apply: bool = False, legacy_discove
             raise ValueError("existing project index is unreadable; inspect it before updating") from exc
         if actual != expected:
             raise ValueError("existing project index differs from discovered skills; inspect it before updating")
+
+    else:
+        # The wrappers build the catalog immediately after this copy. Validate
+        # the projected library first, including existing private workflows.
+        validate_planned_manifests(project / ".codex/skills", operations)
 
     if apply and not repeat:
         for source, target in operations:

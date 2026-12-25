@@ -14,6 +14,7 @@ This directory documents the current development branch of the Srednoff.Agency C
 | [RU And NeuralDeep](ru-and-neuraldeep.md) | RU policies, bundles, agents, CLI wrappers, NeuralDeep registry, and importer rules |
 | [Risk Model](risk-model.md) | Risk classes, allowed actions, blocked actions, residual risks, and review triggers |
 | [Validation](validation.md) | Local and CI release gates, doctor checks, and evidence table |
+| [Ordinary shadow evaluation](ordinary-shadow-evaluation.md) | Offline exact-set, coverage and exclusion diagnostics for recorded selections |
 | [Benchmark v2 plan](benchmark-v2-plan.md) | Measurement integrity, arm definitions, selector ROI, and public-claim gates |
 | [Principal Engineering](principal-engineering.md) | GOD MODE, regression gates, Git evidence, memory, and handoff V2 |
 | [Skill pilots](skill-pilots.md) | Scoped pilot evidence and limitations |

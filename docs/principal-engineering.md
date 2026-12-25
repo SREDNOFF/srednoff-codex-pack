@@ -103,7 +103,7 @@ does not fetch upstream files or attest legal compatibility.
 
 Run `python scripts/engineering_tool_plan.py --project . --language go`
 to inspect a scoped validation plan. The command detects local launchers
-and reports NOT_RUN; it never installs or invokes a tool. Rust, Python and
+and reports NOT_RUN; it never installs or invokes a tool. At a Go workspace root, the plan reports workspace-member discovery rather than treating the root's `./...` as all member modules. Confirm the member paths and run checks inside the relevant module directories. Rust, Python and
 OpenAPI plans are also available. Confirm the project's toolchain,
 dependency/cache behavior and expected runtime before running any plan.
 

@@ -28,6 +28,7 @@ $RequiredDocs = @(
     "ru-and-neuraldeep.md",
     "risk-model.md",
     "validation.md",
+    "ordinary-shadow-evaluation.md",
     "benchmark-v2-plan.md",
     "growth-web-miniapps-skill-pack.md",
     "skill-modernization-2026-10.md",
