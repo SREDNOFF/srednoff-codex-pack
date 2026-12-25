@@ -1613,13 +1613,13 @@
     },
     {
       "name": "database-schema-migration-auditor",
-      "content_sha256": "f618f849eceb6978d603faad04759656c2676bafb010314cb9b9024f8e54543d",
+      "content_sha256": "51117d1249dc1178c971d20a5863d39fa30f7d1843c1c9d59f205fbda7be2c38",
       "resources": {
         "agents/openai.yaml": "4f14681c78077b762df8ccc26b4bb86e14ecc485bd7e63596d70ff8bd888f0af",
-        "references/test_backfill_revision.py": "48547530f67b34fadcc9ab5eb07c1e0e5e9423379153d3d4e945c95a9b6069cc",
-        "SKILL.md": "f618f849eceb6978d603faad04759656c2676bafb010314cb9b9024f8e54543d"
+        "references/test_backfill_revision.py": "2e92ea786879f3a6c580d9228c59b15e812ff98976ba18a29b0bb8a83e1f0db1",
+        "SKILL.md": "51117d1249dc1178c971d20a5863d39fa30f7d1843c1c9d59f205fbda7be2c38"
       },
-      "body_chars": 1943,
+      "body_chars": 2102,
       "description_chars": 126,
       "topic_sources": [
         "postgres",
@@ -3673,18 +3673,20 @@
     },
     {
       "name": "monorepo-boundary-architecture",
-      "content_sha256": "1f631d5e721c21453a08bf9da468699a03873627aeab4fee8ae444a54fc47bd7",
+      "content_sha256": "d66245e2969e17237001a19ba106463feb17fa23ce5fe0cf5ae8168c6caf6282",
       "resources": {
         "agents/openai.yaml": "c0af37378fa9be6be25e821e4cb86e98607f0b0b7f985cdf75493f58fba7d4f3",
         "references/exports-fixture/package.json": "9006b5c5f384c96b1b83dcc803dd2bc225507d97867b6ed62415c6ce8231433c",
         "references/exports-fixture/private.mjs": "750b2cb0eac9a4b8903a83a9d3d64c36585095d907b5bf041b2a154db23184fb",
         "references/exports-fixture/public.mjs": "62893d1ea76ab0b0d71dce9ec8ce9dfbe531697a27f8d9c79cdf2f262d3fff0a",
-        "references/exports-fixture/test_exports.mjs": "5146791fd625ff217fcee010a16d6803186d43910b9f88fc1c1540501b7fa4d5",
+        "references/exports-fixture/test_exports.mjs": "812593188a43980e356bbeb84ed71aee5c8bc2253c7a616327c3ae18f3b59587",
         "references/resolved-build-graph.md": "c8416ec86275086cda2a3f335ac9ac2008f2627a34778d030c6e60c30e93c4fc",
+        "references/test_transitive_build_cache.py": "1df2fbf0ce568053d64251f42fa8ca89fb56c6a04e3e944d8f9949ffa6daa15a",
         "references/test_workspace_boundaries.py": "c33669bc6384a9ab460ca673a5cb3d38e0c0cf72e5cc1d13d0b073439281b6ce",
-        "SKILL.md": "1f631d5e721c21453a08bf9da468699a03873627aeab4fee8ae444a54fc47bd7"
+        "references/transitive-cache-evidence.md": "4701d74eca3c2ee7fa5670321ce08251a80e7cb6ef6a6a601f93a964c4025444",
+        "SKILL.md": "d66245e2969e17237001a19ba106463feb17fa23ce5fe0cf5ae8168c6caf6282"
       },
-      "body_chars": 2464,
+      "body_chars": 2598,
       "description_chars": 119,
       "topic_sources": [
         "openai-authoring",

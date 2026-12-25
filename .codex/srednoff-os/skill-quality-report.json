@@ -694,7 +694,7 @@
     {
       "name": "database-schema-migration-auditor",
       "description_chars": 126,
-      "body_words": 257,
+      "body_words": 281,
       "findings": [],
       "validation": "structural-only"
     },
@@ -1562,7 +1562,7 @@
     {
       "name": "monorepo-boundary-architecture",
       "description_chars": 119,
-      "body_words": 323,
+      "body_words": 338,
       "findings": [],
       "validation": "structural-only"
     },

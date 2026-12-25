@@ -59,7 +59,7 @@ JSON stdout uses ASCII escapes so Unicode data round-trips through legacy
 console code pages; file artifacts remain UTF-8. Operational failures may print
 a diagnostic instead of JSON. A structural audit with findings classified
 as errors still emits its JSON report and exits nonzero; an empty catalog is
-not a clean audit. Nonzero exit status must not be discarded by automation.
+not a clean audit. Discovery of an explicitly missing or non-directory root reports an error and exits nonzero while preserving results from valid roots. A valid empty directory remains a successful zero-candidate scan. Nonzero exit status must not be discarded by automation.
 
 For freshness checks, pass `--check --output <existing-artifact>` to catalog
 index/audit and maintenance commands; this does not rewrite the artifact.
@@ -74,7 +74,7 @@ Compare selected capability IDs and mapped skill names on the same inputs before
 
 ## Actual Profile Holdout
 
-`selector_eval.py` normally scores kernel selections and mapped skill labels. For a separate, stricter view of the **final bounded preview profile**, run the frozen synthetic ordinary-programming fixture set:
+`selector_eval.py` normally scores kernel selections and mapped skill labels. Fixture JSON rejects duplicate object keys and nonstandard JSON constants before evaluation; UTF-8 BOM remains supported. For a separate, stricter view of the **final bounded preview profile**, run the frozen synthetic ordinary-programming fixture set:
 
 ```sh
 python scripts/selector_eval.py --fixtures evals/ordinary-profile-holdout.json --actual-profile --project-scan off --max 4 --max-entrypoint-chars 8000

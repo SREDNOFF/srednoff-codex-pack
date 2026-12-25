@@ -138,6 +138,25 @@ def matches_any(expected: list[str], labels: set[str]) -> bool:
     return not expected or bool(set(expected) & labels)
 
 
+def read_fixtures(path: Path) -> list[dict]:
+    # Duplicate fields silently replace earlier assertions with the ordinary
+    # JSON decoder. Reject them before any fixture enters the denominator.
+    def unique_keys(pairs):
+        data = {}
+        for key, value in pairs:
+            if key in data:
+                preview = ascii(key[:80]) + ("..." if len(key) > 80 else "")
+                raise ValueError(f"duplicate JSON key: {preview}")
+            data[key] = value
+        return data
+
+    def reject_constant(value):
+        raise ValueError(f"invalid JSON constant: {value}")
+
+    return json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=unique_keys,
+                      parse_constant=reject_constant)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fixtures", type=Path, required=True)
@@ -160,7 +179,7 @@ def main() -> int:
         parser.error("--max-entrypoint-chars requires --actual-profile")
     max_entrypoint_chars = args.max_entrypoint_chars if args.max_entrypoint_chars is not None else 8000
     try:
-        fixtures = json.loads(args.fixtures.read_text(encoding="utf-8-sig"))
+        fixtures = read_fixtures(args.fixtures)
         if args.actual_profile:
             if args.project_scan != "off":
                 parser.error("--actual-profile requires --project-scan off (empty isolated projects)")

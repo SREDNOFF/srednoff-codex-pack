@@ -90,6 +90,54 @@ class ActualProfileEvalTests(unittest.TestCase):
                         if size == 100 and mode in ("auto", "off"):
                             self.assertEqual(evaluator.evaluate([fixture], evaluator.SKILLS, project, 4, mode == "auto"), report)
 
+    def test_cli_rejects_ambiguous_fixture_json_in_both_modes(self):
+        prefix = '[{"id":"s","brief":"Write a regression test that fails before fixing a rounding bug",'
+        primary = '"expectedAll":["test-driven-development"]'
+        malformed = (
+            (prefix+'"expectedAll":["storybook-interaction-tests"],'+primary+'}]', "duplicate JSON key"),
+            (prefix+primary+',"excludedSkills":["test-driven-development"],"excludedSkills":[]}]', "duplicate JSON key"),
+            (prefix+primary+',"reason":{"label":"first","label":"second"}}]', "duplicate JSON key"),
+            *((prefix+primary+',"reason":'+value+'}]', "invalid JSON constant")
+              for value in ("NaN", "Infinity", "-Infinity")),
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory) / "fixtures.json"
+            def run(extra):
+                return subprocess.run([sys.executable, "-B", str(Path(evaluator.__file__)),
+                    "--fixtures", str(fixture), "--project-scan", "off", "--max", "4", *extra],
+                    capture_output=True, timeout=30)
+            for raw, diagnostic in malformed:
+                fixture.write_text(raw, encoding="utf-8")
+                for extra in ([], ["--actual-profile"]):
+                    with self.subTest(diagnostic=diagnostic, extra=extra):
+                        result = run(extra)
+                        self.assertEqual(result.returncode, 2, result.stderr)
+                        self.assertEqual(result.stdout.strip(), b"")
+                        self.assertIn(diagnostic.encode(), result.stderr)
+            fixture.write_bytes(b"\xef\xbb\xbf" + (prefix+primary+',"excludedSkills":["storybook-interaction-tests"],"reason":"Контроль"}]').encode("utf-8"))
+            for extra in ([], ["--actual-profile"]):
+                result = run(extra)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(json.loads(result.stdout)["passed"], 1)
+            fixture.write_bytes(b"\xef\xbb\xbf" + (prefix+'"expectedAll":["storybook-interaction-tests"],"excludedSkills":["test-driven-development"]}]').encode("utf-8"))
+            for extra in ([], ["--actual-profile"]):
+                result = run(extra)
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertEqual(json.loads(result.stdout)["failed"], 1)
+
+    def test_duplicate_fixture_key_diagnostic_is_bounded_and_ascii(self):
+        key = "я" + "A" * 1000
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory) / "fixtures.json"
+            quoted = json.dumps(key, ensure_ascii=False)
+            fixture.write_text("[{" + quoted + ":1," + quoted + ":2}]", encoding="utf-8")
+            with self.assertRaises(ValueError) as caught:
+                evaluator.read_fixtures(fixture)
+            message = str(caught.exception)
+            self.assertTrue(message.isascii())
+            self.assertLess(len(message), 200)
+            self.assertNotIn(key, message)
+
     def test_cli_mode_specific_limits_and_legacy_default(self):
         fixture_path = Path(__file__).resolve().parents[1] / "evals" / "ordinary-profile-holdout.json"
         base = ["selector_eval.py", "--fixtures", str(fixture_path)]
