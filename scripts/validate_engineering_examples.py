@@ -62,6 +62,7 @@ def run_examples(package, seconds, go=None, typescript_js=None):
     property_skill = "property-based-testing"
     specialist = "language-specialist-agent"
     node = shutil.which("node")
+    explicit_go = go is not None
     go = go or shutil.which("go")
     rustc = shutil.which("rustc")
     clang = shutil.which("clang++")
@@ -103,14 +104,30 @@ def run_examples(package, seconds, go=None, typescript_js=None):
                   scratch)
         else:
             blocked("typescript-compiler", "TypeScript 5.4+ compiler not found")
+        go_version = ()
+        env = dict(os.environ, GOTOOLCHAIN="local", GOPROXY="off", GOSUMDB="off", GOENV="off")
         if go:
-            env = dict(os.environ, GOTOOLCHAIN="local", GOPROXY="off", GOSUMDB="off", GOENV="off")
+            # Some platforms expose an unrelated executable named go. Verify
+            # the tool identity/version before treating its test exit as evidence.
+            try:
+                raw = subprocess.check_output([go, "version"], cwd=scratch, env=env,
+                                              timeout=min(10, seconds), text=True, encoding="utf-8", errors="replace",
+                                              stdin=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                match = re.fullmatch(r"go version go(\d+)\.(\d+)(?:\.\d+)?(?:rc\d+|beta\d+)?(?: X:[^\s]+)? \S+/\S+", raw.strip())
+                go_version = tuple(map(int, match.groups())) if match else ()
+            except (OSError, subprocess.SubprocessError):
+                pass
+        if go_version >= (1, 18):
             check("go", [go, "test", "-count=1", fixture(debugger, "go_lifecycle_test.go")], scratch, env)
             check("go-fuzz-seeds", [go, "test", "-count=1", fixture(property_skill, "line_endings_fuzz_test.go")],
                   scratch, env)
         else:
-            blocked("go", "Go compiler not found")
-            blocked("go-fuzz-seeds", "Go compiler not found")
+            reason = "Go 1.18+ compiler not verified" if go else "Go compiler not found"
+            for name in ("go", "go-fuzz-seeds"):
+                if explicit_go:
+                    findings[name] = {"status": "FAIL", "reason": reason + " at explicit tool path"}
+                else:
+                    blocked(name, reason)
         suffix = ".exe" if os.name == "nt" else ""
         if rustc:
             binary = str(Path(scratch) / ("ownership" + suffix))

@@ -1339,6 +1339,21 @@ def apply_direct_skill_aliases(enriched: list[dict], skill_index: list[dict], br
         )),
     )
     holdout_code_workflows = (
+        ("test-driven-development", (
+            ("regression", "регрессионн"), ("test", "coverage", "тест", "покрыт"),
+            ("write", "add", "create", "cover", "напиш", "добав", "созда", "покрой"),
+        )),
+        ("data-import-export-pipeline", (
+            ("csv", "xlsx"), ("json",), ("transform", "convert", "map rows", "преобраз", "конверт"),
+        )),
+        ("webgl-resource-lifecycle", (
+            ("three.js", "threejs", "webgl"), ("material", "render target", "image bitmap", "материал"),
+            ("leak", "dispose", "release resources", "unmount", "утеч", "освобожд", "размонтирован"),
+        )),
+        ("react-aria-advanced-interactions", (
+            ("react",), ("combobox", "text input", "комбобокс", "поле ввода"),
+            ("ime", "composition event", "compositionstart", "compositionend", "события композиции"),
+        )),
         ("python-packaging-pyproject-poetry-uv", (
             ("python", "питон"), ("source distribution", "sdist", "исходный дистрибутив", "исходного дистрибутив", "архив исходников"),
             ("wheel", "package data", "пакетные данн"), ("build", "rebuild", "verify", "prove", "сборк", "собер", "провер"),

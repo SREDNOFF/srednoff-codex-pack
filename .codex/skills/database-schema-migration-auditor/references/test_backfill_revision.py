@@ -17,6 +17,25 @@ def backfill(connection, record_id, observed_value, observed_revision):
 
 
 class BackfillRevisionTests(unittest.TestCase):
+    def test_old_column_only_write_invalidates_stale_backfill(self):
+        """A compatible older writer may advance the revision while new_value stays NULL."""
+        with closing(sqlite3.connect(":memory:")) as connection:
+            with connection:
+                connection.execute("CREATE TABLE items (id INTEGER PRIMARY KEY, old_value INTEGER, "
+                                   "new_value INTEGER, revision INTEGER NOT NULL)")
+                connection.execute("INSERT INTO items VALUES (1, 7, NULL, 1)")
+            query = "SELECT old_value,new_value,revision FROM items WHERE id=1"
+            observed = connection.execute("SELECT old_value,revision FROM items WHERE id=1").fetchone()
+            with connection:
+                connection.execute("UPDATE items SET old_value=9,revision=2 WHERE id=1")
+            # NULL alone is insufficient: this stale read must not fill the new column with 7.
+            self.assertEqual(backfill(connection, 1, *observed), 0)
+            self.assertEqual(connection.execute(query).fetchone(), (9, None, 2))
+            refreshed = connection.execute("SELECT old_value,revision FROM items WHERE id=1").fetchone()
+            self.assertEqual(backfill(connection, 1, *refreshed), 1)
+            self.assertEqual(connection.execute(query).fetchone(), (9, 9, 2))
+            self.assertEqual(backfill(connection, 1, *refreshed), 0)
+
     def test_stale_backfill_and_restart_preserve_newer_application_write(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "backfill.sqlite3"

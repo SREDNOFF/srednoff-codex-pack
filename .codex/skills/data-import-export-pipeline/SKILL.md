@@ -22,7 +22,7 @@ Distinguish identifiers from quantities and preserve identifier text through imp
 
 For streamed text imports, exercise the same Unicode fixture in whole-buffer and one-byte chunks; split a multibyte character and a quoted record across chunks. Preserve decoder/parser state through chunk boundaries and flush at EOF. Under a strict encoding contract, truncated final bytes must fail rather than report a complete import. See [Python incremental decoding](https://docs.python.org/3/library/codecs.html#incrementaldecoder-objects) and the [Encoding Standard](https://encoding.spec.whatwg.org/#interface-textdecoder).
 
-From this skill's directory, run `python -B references/streamed_text_fixture.py` for three synthetic checks (no application pipeline or external I/O).
+From this skill's directory, run `python -B references/streamed_text_fixture.py` for three synthetic checks, including CSV export/re-import with exact record and field-text assertions for whole-buffer and one-byte decoding. The fixture buffers decoded text before parsing; it does not prove bounded-memory streaming, application persistence or a production import pipeline.
 
 ## Guardrails
 

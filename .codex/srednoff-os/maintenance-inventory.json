@@ -1543,13 +1543,13 @@
     },
     {
       "name": "data-import-export-pipeline",
-      "content_sha256": "52fd8f05bef751d68cd42e23c3c048806f5bdf898fc6372e6d0e2d9018174004",
+      "content_sha256": "abee9d55b57b0671c6ef32fe8c7527aaed0586b0d59b0e5ca2659f6ef55d16e6",
       "resources": {
         "agents/openai.yaml": "4d373b4f6d94cfb327706e50b5e4072ec530c781a4a7d5ba360893bde3297b7b",
-        "references/streamed_text_fixture.py": "17af425c3023cad6cb71159146754c7cdb994d3b2acdad55627ba537401401b2",
-        "SKILL.md": "52fd8f05bef751d68cd42e23c3c048806f5bdf898fc6372e6d0e2d9018174004"
+        "references/streamed_text_fixture.py": "de637fabb6d1ca015a01196b320bebcd237cb425e6150fc9b9f969e4722fafd4",
+        "SKILL.md": "abee9d55b57b0671c6ef32fe8c7527aaed0586b0d59b0e5ca2659f6ef55d16e6"
       },
-      "body_chars": 2597,
+      "body_chars": 2820,
       "description_chars": 98,
       "topic_sources": [
         "expo"
@@ -1615,7 +1615,7 @@
       "content_sha256": "f618f849eceb6978d603faad04759656c2676bafb010314cb9b9024f8e54543d",
       "resources": {
         "agents/openai.yaml": "4f14681c78077b762df8ccc26b4bb86e14ecc485bd7e63596d70ff8bd888f0af",
-        "references/test_backfill_revision.py": "015f4a8c9ae005423b59f5a906fcd2accad93396e1bf7a3758c05062621a0fa1",
+        "references/test_backfill_revision.py": "48547530f67b34fadcc9ab5eb07c1e0e5e9423379153d3d4e945c95a9b6069cc",
         "SKILL.md": "f618f849eceb6978d603faad04759656c2676bafb010314cb9b9024f8e54543d"
       },
       "body_chars": 1943,
@@ -4724,7 +4724,7 @@
         "references/core-3000-capabilities-summary.md": "1279561b723b7df3dc2c66fbc01319e2f6113117dd640ed87a8bdb0e34dfa38e",
         "references/core-3000-capabilities.json": "06a909a6a405ddd4a26e965059669c0bde0f7e5b368c642d5d55c89ed00ef0f7",
         "scripts/build_core_catalog.py": "ea9c4804b0c82432c66615aa451764ae6129b64880b99e0bd577501c044ae251",
-        "scripts/select_core_capabilities.py": "1db60695f40d2c47bf5013f6bb2f390625a0654b80e5233abb0d98819a8e802f",
+        "scripts/select_core_capabilities.py": "d6f5c1e48611247b9c1048250de5da49698b0bd5da237831f3e929903b5265c2",
         "scripts/validate_core_catalog.py": "04bc89d75d7c2e754da76b30646ef60113465043f03811864cfbdf16d4fddf48",
         "SKILL.md": "f230782ff1ade5abaf2712207009a90f14c7d34e46ebf9cb33d620ff817ffd02"
       },

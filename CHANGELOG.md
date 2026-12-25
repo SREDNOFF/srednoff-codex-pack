@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Preserve legacy-encoded local text overrides during reviewed updates while
+  continuing unrelated changes; verify UTF-8 BOM/newline handling stays intact.
+- Identify the actual Go toolchain before running optional Go examples; report
+  a missing or unrelated auto-discovered executable as blocked, not test failure.
+- Exercise actual CSV export/re-import and stale-revision migration behavior in
+  synthetic examples, with exact field-value and stale-write assertions.
+- Improve focused ordinary regression, tabular transformation, React interaction
+  and Three.js lifecycle profiles with positive and documentation-only controls.
+- Add an isolated actual-profile evaluator and frozen 18-case diagnostic set;
+  report the remaining specialist-selection gap separately from model quality.
+
 - Treat JUnit comparisons without observed successful tests as blocked. Add
   real red/green, mock/contract and optional local browser verification examples.
 - Strengthen ordinary architecture, backend, workspace, migration, async,
