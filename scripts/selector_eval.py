@@ -63,8 +63,9 @@ def evaluate(fixtures: list[dict], skills: Path, project: Path, maximum: int = 1
     library = module.prepare_skill_index(index(skills))
     kernel = module.load_json(skills / "quality-cost-skill-kernel/references/core-3000-capabilities.json")
     validate_fixture_references(fixtures, library, kernel)
-    files, _, snippets = module.walk_project(project, max_files=700 if mode == "full" else 80,
-                                             read_snippets=True) if mode != "off" else ([], {}, "")
+    max_files, read_snippets = module.project_scan_settings(mode)
+    files, _, snippets = module.walk_project(project, max_files=max_files,
+                                             read_snippets=read_snippets) if max_files > 0 else ([], {}, "")
     project_text = module.normalize("\n".join(files) + "\n" + snippets)
     mapping_cache = {}
     original_mapping = module.map_existing_skills

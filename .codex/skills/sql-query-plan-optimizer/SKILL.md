@@ -25,7 +25,7 @@ timeout, abort threshold and rollback of only the new index before proposing DDL
 Use a stable unique tie-breaker in the ordering and store every ordering value
 in the cursor; a cursor containing only a repeated timestamp can skip rows.
 Rehearse a static dataset where a page boundary splits equal timestamps. Require
-the complete ordered sequence exactly once, including a final empty page.
+the complete ordered sequence exactly once, including a final empty page. Include IDs that do not correlate with timestamps and physical storage/index tie order opposite to the required ordering; do not rely on an incidental row order.
 Define cursor compatibility with filters and sort direction. For mixed ordering
 such as `ORDER BY ts DESC, id ASC`, the after-cursor predicate is
 `ts < ? OR (ts = ? AND id > ?)` for non-null ordering columns (SQLite notation:

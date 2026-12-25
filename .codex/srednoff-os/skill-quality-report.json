@@ -2458,7 +2458,7 @@
     {
       "name": "sql-query-plan-optimizer",
       "description_chars": 101,
-      "body_words": 360,
+      "body_words": 386,
       "findings": [],
       "validation": "structural-only"
     },
@@ -2836,7 +2836,7 @@
     {
       "name": "webgl-resource-lifecycle",
       "description_chars": 83,
-      "body_words": 71,
+      "body_words": 173,
       "findings": [],
       "validation": "structural-only"
     },

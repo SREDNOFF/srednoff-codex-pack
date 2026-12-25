@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 import re
 
-from skill_catalog import ROOT, SKILLS, audit, index, is_discovery_candidate, metadata, parse_metadata, resources, save_json
+from skill_catalog import ROOT, SKILLS, audit, index, is_discovery_candidate, metadata, parse_metadata, print_cli_diagnostic, resource_entries, save_json
 
 DATA = ROOT / ".codex/srednoff-os" if (ROOT / ".codex/srednoff-os").exists() else ROOT / "srednoff-os"
 TEXT_SUFFIXES = {".md", ".json", ".yaml", ".yml", ".py", ".sh", ".ps1", ".txt"}
@@ -72,7 +72,8 @@ def inventory(skills: Path, source_set: dict, checked_on: str) -> dict:
         folder = Path(item["path"])
         if any(path.is_symlink() for path in folder.rglob("*")):
             raise ValueError(f"symlinked skill resource: {item['name']}")
-        _, body = metadata(folder / "SKILL.md")
+        manifest = folder / "SKILL.md"
+        _, body = metadata(manifest)
         mapped = set()
         for rule in source_set["families"]:
             if re.search(rule["pattern"], item["name"]):
@@ -80,8 +81,8 @@ def inventory(skills: Path, source_set: dict, checked_on: str) -> dict:
         if not mapped.issubset(known):
             raise ValueError("unknown source ID in family mapping")
         rows.append({"name": item["name"], "content_sha256": item["content_sha256"],
-                     "resources": {p.relative_to(folder).as_posix(): (item["content_sha256"] if p == folder / "SKILL.md"
-                                                                  else canonical_hash(p)) for p in resources(folder)},
+                     "resources": {relative.as_posix(): (item["content_sha256"] if p == manifest else canonical_hash(p))
+                                   for p, relative in resource_entries(folder)},
                      "body_chars": len(body), "description_chars": len(item["description"]),
                      "topic_sources": sorted(mapped),
                      "source_scope": "family-reference-only" if mapped else "needs-domain-review",
@@ -196,7 +197,7 @@ def main() -> int:
             print(f"skill maintenance {args.action}: OK")
         return 0
     except (ValueError, OSError, KeyError, TypeError, AttributeError) as exc:
-        print(f"skill maintenance: FAIL: {exc}")
+        print_cli_diagnostic(f"skill maintenance: FAIL: {exc}")
         return 1
 
 

@@ -22,6 +22,7 @@ The scratch C++17 fixture is a safe ownership example, not a deliberately
 invalid access. With Clang and sanitizer runtimes already installed, build
 and run a local copy with `clang++ -std=c++17 -g -O1 -fno-omit-frame-pointer
 -fsanitize=address,undefined owned_projection.cpp -o owned_projection`.
+The fixture uses unconditional runtime checks even with `NDEBUG`; successful execution prints `owned projection checks passed` after both checks. This is completion evidence for this local fixture, not a sanitizer or memory-safety proof.
 Use the supported target flags and the actual project's build for evidence
 about production code. Never apply sanitizer instrumentation directly to
 production or replace the target's normal build/test configuration.

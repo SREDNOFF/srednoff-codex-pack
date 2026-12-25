@@ -99,7 +99,7 @@ def run_examples(package, seconds, go=None, typescript_js=None):
     def blocked(name, reason):
         findings[name] = {"status": "BLOCKED", "reason": reason}
 
-    def check(name, command, scratch, env=None, *, expected_tests=None, expected_tap_tests=None, expected_go_tests=None, expected_rust_test=None):
+    def check(name, command, scratch, env=None, *, expected_tests=None, expected_tap_tests=None, expected_go_tests=None, expected_rust_test=None, expected_cpp_marker=None):
         try:
             result = subprocess.run(command, cwd=scratch, env=env, timeout=seconds,
                                     stdin=subprocess.DEVNULL, capture_output=True, text=True,
@@ -147,6 +147,11 @@ def run_examples(package, seconds, go=None, typescript_js=None):
             elif expected_rust_test is not None:
                 findings[name]["expected_tests"] = 1
                 findings[name].update(rust_test_evidence(result.stdout, expected_rust_test))
+            elif expected_cpp_marker is not None:
+                if result.stdout.strip() != expected_cpp_marker:
+                    findings[name].update(status="FAIL", reason="missing or inconsistent C++ fixture completion evidence")
+                else:
+                    findings[name]["fixture_completion"] = "PASS"
             return findings[name]["status"] == "PASS"
         except (OSError, subprocess.TimeoutExpired) as exc:
             findings[name] = {"status": "FAIL", "reason": type(exc).__name__}
@@ -279,7 +284,7 @@ def run_examples(package, seconds, go=None, typescript_js=None):
             binary = str(Path(scratch) / ("projection" + suffix))
             if check("cpp-compile", [clang, "-std=c++17", fixture(specialist, "owned_projection.cpp"),
                                      "-o", binary], scratch):
-                check("cpp", [binary], scratch)
+                check("cpp", [binary], scratch, expected_cpp_marker="owned projection checks passed")
             else:
                 blocked("cpp", "C++ compilation failed")
         else:

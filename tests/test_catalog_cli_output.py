@@ -113,6 +113,21 @@ class CatalogCLIOutputTests(unittest.TestCase):
         self.assertIn("stale", self.maintenance("inventory", "--output", output, "--check", code=1)[0])
         self.assertEqual(output.read_text(encoding="utf-8"), "{}\n")
 
+    def test_failure_diagnostics_survive_non_unicode_console(self):
+        output = self.root / "каталог"
+        output.mkdir()
+        for encoding in ("utf-8", "cp1252", "ascii"):
+            for run, action, prefix in ((self.catalog, "index", "skill catalog index: FAIL:"),
+                                        (self.maintenance, "inventory", "skill maintenance: FAIL:")):
+                with self.subTest(action=action, encoding=encoding):
+                    stdout, stderr = run(action, "--output", output, encoding=encoding, code=1)
+                    self.assertIn(prefix, stdout)
+                    visible_name = output.name.encode(encoding, errors="backslashreplace").decode(encoding)
+                    self.assertIn(visible_name, stdout)
+                    self.assertNotIn("Traceback", stderr)
+                    self.assertTrue(output.is_dir())
+                    self.assertEqual(list(output.iterdir()), [])
+
     def test_json_stdout_round_trips_unicode_on_non_unicode_console(self):
         indexed = json.loads(self.catalog("index", encoding="cp1252")[0])
         self.assertEqual(indexed[0]["description"], "Cyrillic description: проверка")

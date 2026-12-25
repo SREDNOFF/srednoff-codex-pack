@@ -100,6 +100,21 @@ class MaintenanceTests(unittest.TestCase):
         self.assertEqual(row["resources"]["contract.txt"], resource_hash)
         self.assertEqual(len(reads), 3)
 
+    def test_inventory_reuses_resource_relative_paths(self):
+        folder = self.skill(self.root).resolve().parent
+        resource = folder / 'contract.txt'
+        resource.write_text('v1', encoding='utf-8')
+        original = Path.relative_to
+        calls = []
+        def record(path, *args, **kwargs):
+            if path == resource and args and args[0] == folder:
+                calls.append(path)
+            return original(path, *args, **kwargs)
+        with patch.object(Path, 'relative_to', record):
+            row = maintenance.inventory(self.root, self.sources(), '2026-11-16')['records'][0]
+        self.assertEqual(row['resources']['contract.txt'], maintenance.canonical_hash(resource))
+        self.assertEqual(calls, [resource])
+
     def test_inventory_resource_order_is_portable(self):
         path = self.skill(self.root)
         folder = path.parent

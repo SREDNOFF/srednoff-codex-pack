@@ -1,4 +1,4 @@
-#include <cassert>
+#include <iostream>
 #include <string>
 #include <string_view>
 
@@ -10,6 +10,14 @@ int main() {
     std::string owner = "abcdef";
     const auto prefix = project_prefix(owner);
     owner.assign(1000, 'q');
-    assert(prefix == "abc");
-    assert(project_prefix("") == "");
+    if (prefix != "abc") {
+        std::cerr << "prefix did not survive owner mutation\n";
+        return 1;
+    }
+    if (project_prefix("") != "") {
+        std::cerr << "empty projection was not empty\n";
+        return 1;
+    }
+    std::cout << "owned projection checks passed\n";
+    return 0;
 }

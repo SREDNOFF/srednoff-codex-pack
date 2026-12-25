@@ -8,6 +8,9 @@ import unittest
 # The first page boundary splits three records sharing the same ordering timestamp.
 ROWS = [(7, 3), (8, 4), (7, 1), (9, 6), (7, 2), (8, 5)]
 
+# These fixture IDs do not correlate with timestamps: ID-only ordering is not date ordering.
+NONCORRELATED_ROWS = [(2, 50), (1, 30), (3, 10), (1, 20), (2, 40)]
+
 
 def page(rows, cursor, size):
     ordered = sorted(rows)  # (timestamp, unique id)
@@ -75,6 +78,28 @@ class KeysetPaginationTests(unittest.TestCase):
             else:
                 self.fail("pagination did not reach an empty page")
         self.assertEqual(pages, [[(9, 6), (8, 4)], [(8, 5), (7, 1)], [(7, 2), (7, 3)], []])
+
+    def test_noncorrelated_ids_follow_timestamp_then_id(self):
+        expected = [[(1, 20), (1, 30)], [(2, 40), (2, 50)], [(3, 10)], []]
+        cursor = None
+        for batch in expected:
+            self.assertEqual(page(NONCORRELATED_ROWS, cursor, 2), batch)
+            if batch:
+                cursor = batch[-1]  # The independent expected page supplies the cursor.
+
+    def test_mixed_order_is_independent_of_physical_tie_order(self):
+        expected = [[(3, 10), (2, 40)], [(2, 50), (1, 20)], [(1, 30)], []]
+        with closing(sqlite3.connect(":memory:")) as connection:
+            # Opposite ID ordering in the primary storage key makes accidental
+            # tie ordering observable. ID still has a separate unique constraint.
+            connection.execute("CREATE TABLE events (ts INTEGER NOT NULL, id INTEGER NOT NULL UNIQUE, "
+                               "PRIMARY KEY(ts DESC, id DESC)) WITHOUT ROWID")
+            connection.executemany("INSERT INTO events VALUES (?, ?)", NONCORRELATED_ROWS)
+            cursor = None
+            for batch in expected:
+                self.assertEqual(recent_page(connection, cursor, 2), batch)
+                if batch:
+                    cursor = batch[-1]
 
 
 if __name__ == "__main__":

@@ -3154,8 +3154,8 @@
     "description": "Use this skill for SQL query plans, indexes, N+1s, pagination, transactions, performance bottlenecks.",
     "path": ".codex/skills/sql-query-plan-optimizer",
     "has_openai_yaml": true,
-    "skill_md_bytes": 2777,
-    "content_sha256": "443480cdf3b252e1fb4e788f0e743186eb94c2fb9ce47556a6dc482b87637820",
+    "skill_md_bytes": 2939,
+    "content_sha256": "10e1349ef81d00e4732f547803d9db96a8a47af65a475d0a5b255966ad2c3fa7",
     "instruction_tier": "workflow"
   },
   {
@@ -3640,8 +3640,8 @@
     "description": "Diagnose GPU resource retention and context-loss recovery in Three.js/WebGL scenes.",
     "path": ".codex/skills/webgl-resource-lifecycle",
     "has_openai_yaml": false,
-    "skill_md_bytes": 732,
-    "content_sha256": "3d2f36594708af9571ec0431686bd14f8bd7d8ecc5532a7220ee364d95dd769c",
+    "skill_md_bytes": 1578,
+    "content_sha256": "d499ef0401db45445d608398fb124274278b5652795d95f11de3a3dfe2ff770f",
     "instruction_tier": "workflow"
   },
   {

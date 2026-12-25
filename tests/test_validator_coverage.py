@@ -160,6 +160,26 @@ class ExampleCoverageTest(unittest.TestCase):
                 self.assertEqual(len(runtime), 1)
                 self.assertEqual(runtime[0][-2:], ["--format", "pretty"])
 
+    def test_cpp_zero_exit_requires_completion_marker(self):
+        marker = "owned projection checks passed\n"
+        for output, code, status in ((marker, 0, "PASS"), ("", 0, "FAIL"),
+                                     ("unrelated output\n", 0, "FAIL"), (marker + marker, 0, "FAIL"),
+                                     (marker, 1, "FAIL")):
+            with self.subTest(output=output, code=code):
+                examples = self.example_runner()
+                original_run = examples.subprocess.run
+                def complete(command, **kwargs):
+                    if command[0] == "/fake/clang++":
+                        return subprocess.CompletedProcess(command, 0, "", "")
+                    if Path(command[0]).stem == "projection":
+                        return subprocess.CompletedProcess(command, code, output, "")
+                    return original_run(command, **kwargs)
+                with patch.object(examples.shutil, "which", side_effect=lambda n: "/fake/clang++" if n == "clang++" else None), \
+                     patch.object(examples.subprocess, "run", side_effect=complete):
+                    findings = examples.run_examples(ROOT, 30)
+                self.assertEqual(findings["cpp"]["status"], status, findings["cpp"])
+                self.assertEqual(findings["cpp"].get("fixture_completion"), "PASS" if status == "PASS" else None)
+
     def test_typescript_compiler_requires_version_and_honors_explicit_choice(self):
         for explicit, have_node, compiler_version, expected in (
                 (False, False, "unrelated tool", "BLOCKED"),

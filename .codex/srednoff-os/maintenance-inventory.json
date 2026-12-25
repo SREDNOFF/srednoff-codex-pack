@@ -3124,10 +3124,10 @@
       "content_sha256": "2ec2f83fabaefb4bea170291b9075a7a39c5a89f18e4580f759f6058af0be0fa",
       "resources": {
         "agents/openai.yaml": "5fbb8e16cb7c55bd7fde6479f9ec6bfedef792667eb558654fa92b4823253c57",
-        "references/c-cpp-ownership-sanitizers.md": "53a2cbb8bacc4e192189a182ce3df99588391ce9a41a6d0b3dbd19b1a3138b7f",
+        "references/c-cpp-ownership-sanitizers.md": "b12f5877fd0261f8eafa7f309620dee05e8dd0109687ab73fa5abe379b951c9b",
         "references/CoroutineOwnershipTest.kt": "243c35610c9eae252e5ca18d8b763d91fad4d26fcc7da897af4cf5c851c907be",
         "references/kotlin-jvm-concurrency.md": "99e60a3d92f87b9b1eedc27e15ccdff5fee1787773651142124eaffcad2631ab",
-        "references/owned_projection.cpp": "bfde8dba7fd7ae18dd477d10b4123c298865916b981af48e3385085830ed725c",
+        "references/owned_projection.cpp": "bd517fd53a201e9c6ac62050140c5e575b8a6d6d95bb96a99a1c7965e86b7500",
         "SKILL.md": "2ec2f83fabaefb4bea170291b9075a7a39c5a89f18e4580f759f6058af0be0fa"
       },
       "body_chars": 1698,
@@ -5944,14 +5944,14 @@
     },
     {
       "name": "sql-query-plan-optimizer",
-      "content_sha256": "443480cdf3b252e1fb4e788f0e743186eb94c2fb9ce47556a6dc482b87637820",
+      "content_sha256": "10e1349ef81d00e4732f547803d9db96a8a47af65a475d0a5b255966ad2c3fa7",
       "resources": {
         "agents/openai.yaml": "d1b8fc8493a9e6993292a8c9adcbdcb2b6869f1775c718ebba10c6464c175c88",
         "references/keyset-sources.md": "6d437aff1d5e202a2c859d6d4f2b881ee45557cec2fb4b6651ed354a6b55e766",
-        "references/test_keyset_pagination.py": "483bcd41fec30b9f8e13a654f38c00565d9a2eb5a6e704347d9b8359bac7f2e6",
-        "SKILL.md": "443480cdf3b252e1fb4e788f0e743186eb94c2fb9ce47556a6dc482b87637820"
+        "references/test_keyset_pagination.py": "7e172a2d002732e6da2263e5cfdedfc11eeefd1c58a1ca4447e197079f1ed2db",
+        "SKILL.md": "10e1349ef81d00e4732f547803d9db96a8a47af65a475d0a5b255966ad2c3fa7"
       },
-      "body_chars": 2619,
+      "body_chars": 2781,
       "description_chars": 101,
       "topic_sources": [
         "postgres",
@@ -6850,11 +6850,12 @@
     },
     {
       "name": "webgl-resource-lifecycle",
-      "content_sha256": "3d2f36594708af9571ec0431686bd14f8bd7d8ecc5532a7220ee364d95dd769c",
+      "content_sha256": "d499ef0401db45445d608398fb124274278b5652795d95f11de3a3dfe2ff770f",
       "resources": {
-        "SKILL.md": "3d2f36594708af9571ec0431686bd14f8bd7d8ecc5532a7220ee364d95dd769c"
+        "references/async_resource_ownership.test.mjs": "aca92836facc4da5edffbf0bb4fadf6fe4dbc9e18b00177ab85a6e7f149d056a",
+        "SKILL.md": "d499ef0401db45445d608398fb124274278b5652795d95f11de3a3dfe2ff770f"
       },
-      "body_chars": 592,
+      "body_chars": 1438,
       "description_chars": 83,
       "topic_sources": [
         "blender",
