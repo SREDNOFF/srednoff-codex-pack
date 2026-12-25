@@ -17,7 +17,12 @@ def equivalent(first: Path, second: Path) -> bool:
     if not first.is_file() or not second.is_file():
         return False
     if first.suffix in {".md", ".ps1", ".sh", ".py", ".json", ".yaml", ".yml", ".txt"}:
-        return first.read_text(encoding="utf-8-sig") == second.read_text(encoding="utf-8-sig")
+        try:
+            return first.read_text(encoding="utf-8-sig") == second.read_text(encoding="utf-8-sig")
+        except UnicodeDecodeError:
+            # Unknown or legacy local encodings are equal only byte-for-byte.
+            # Do not let a customized Windows text file abort the whole update.
+            return first.read_bytes() == second.read_bytes()
     return first.read_bytes() == second.read_bytes()
 
 

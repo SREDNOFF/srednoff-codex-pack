@@ -50,6 +50,34 @@ class UpdateTests(unittest.TestCase):
         self.assertIn("scripts/helper.py", result["preserved_conflicts"])
         self.assertEqual((self.home / "scripts/helper.py").read_text(), "user")
 
+    def test_update_preserves_non_utf8_local_override(self):
+        # Windows PowerShell may save a local script using UTF-16LE with BOM.
+        relative = Path("scripts/custom.ps1")
+        (self.previous / relative).write_text("Write-Output 'old'", encoding="utf-8")
+        (self.current / relative).write_text("Write-Output 'new'", encoding="utf-8")
+        customized = "Write-Output 'local'".encode("utf-16")
+        target = self.home / relative
+        target.write_bytes(customized)
+
+        plan = updater.update(self.current, self.previous, self.home)
+        self.assertIn(relative.as_posix(), plan["preserved_conflicts"])
+        self.assertEqual(target.read_bytes(), customized)
+        result = updater.update(self.current, self.previous, self.home, True)
+        self.assertIn(relative.as_posix(), result["preserved_conflicts"])
+        self.assertEqual(target.read_bytes(), customized)
+        self.assertEqual((self.home / "scripts/helper.py").read_text(), "new")
+
+    def test_equivalent_preserves_utf8_bom_and_newline_normalization(self):
+        first, second = self.root / "first.ps1", self.root / "second.ps1"
+        first.write_bytes(b"\xef\xbb\xbfWrite-Output 'ok'\r\n")
+        second.write_bytes(b"Write-Output 'ok'\n")
+        self.assertTrue(updater.equivalent(first, second))
+        first.write_bytes("Write-Output 'ok'".encode("utf-16"))
+        second.write_bytes(first.read_bytes())
+        self.assertTrue(updater.equivalent(first, second))
+        second.write_bytes(b"Write-Output 'ok'\n")
+        self.assertFalse(updater.equivalent(first, second))
+
     def test_repeated_update_is_noop(self):
         updater.update(self.current, self.previous, self.home, True)
         result = updater.update(self.current, self.previous, self.home, True)

@@ -841,8 +841,8 @@
     "description": "Use this skill for CSV/XLSX/JSON import/export, validation, preview, dedupe, rollback, audit logs.",
     "path": ".codex/skills/data-import-export-pipeline",
     "has_openai_yaml": true,
-    "skill_md_bytes": 2755,
-    "content_sha256": "52fd8f05bef751d68cd42e23c3c048806f5bdf898fc6372e6d0e2d9018174004",
+    "skill_md_bytes": 2978,
+    "content_sha256": "abee9d55b57b0671c6ef32fe8c7527aaed0586b0d59b0e5ca2659f6ef55d16e6",
     "instruction_tier": "workflow"
   },
   {

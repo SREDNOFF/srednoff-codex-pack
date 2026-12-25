@@ -4,8 +4,9 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import tempfile
 
-from skill_catalog import SKILLS, index, selector_module
+from skill_catalog import SKILLS, index, select_profile, selector_module
 
 
 def validate_fixtures(fixtures: list[dict]) -> None:
@@ -94,6 +95,37 @@ def evaluate(fixtures: list[dict], skills: Path, project: Path, maximum: int = 1
             "scope": "Deterministic routing only; not model task quality."}
 
 
+def evaluate_actual_profiles(fixtures: list[dict], skills: Path, maximum: int = 4,
+                             max_entrypoint_chars: int = 8000) -> dict:
+    """Score direct ordinary profiles, not special routed modes or kernel candidates."""
+    validate_fixtures(fixtures)
+    if not 1 <= maximum <= 48 or max_entrypoint_chars < 1:
+        raise ValueError("invalid profile limits")
+    if not skills.is_dir():
+        raise ValueError(f"skills root directory not found: {skills}")
+    # Only distributed skill names are valid in this mode, not kernel IDs or
+    # domain labels that may appear in ranking output but never in a profile.
+    validate_fixture_references(fixtures, index(skills), [])
+    results = []
+    for fixture in fixtures:
+        with tempfile.TemporaryDirectory(prefix="srednoff-profile-eval-") as temp:
+            output = select_profile(skills, Path(temp), fixture["brief"],
+                                    fixture.get("budget", "balanced"),
+                                    maximum, max_entrypoint_chars)
+        selected = output["selected"]
+        names = set(selected)
+        missing = sorted(set(fixture.get("expectedAll", [])) - names)
+        unwanted = sorted(set(fixture.get("excludedSkills", [])) & names)
+        any_ok = matches_any(fixture.get("expectedAny", []), names)
+        results.append({"id": fixture["id"], "passed": any_ok and not missing and not unwanted,
+                        "expected_any_matched": any_ok, "missing": missing, "unwanted": unwanted,
+                        "selected": selected, "entrypoint_chars": output["entrypoint_chars"]})
+    passed = sum(row["passed"] for row in results)
+    return {"total": len(results), "passed": passed, "failed": len(results) - passed,
+            "results": results, "max_skills": maximum, "max_entrypoint_chars": max_entrypoint_chars,
+            "scope": "Direct ordinary preview profiles on empty temporary projects; excludes special routed modes and model task quality."}
+
+
 def selected_labels(output: list[dict]) -> set[str]:
     return ({item["name"] for row in output for item in row.get("mapped_skills", [])}
             | {row["domain_id"] for row in output}
@@ -113,12 +145,21 @@ def main() -> int:
     parser.add_argument("--max", type=int, default=16)
     parser.add_argument("--project-scan", choices=["auto", "full", "off"], default="auto",
                         help="Disable shared project signals for context-free fixtures.")
+    parser.add_argument("--actual-profile", action="store_true",
+                        help="Score direct ordinary preview profiles in empty temporary projects; excludes special routed modes; skill names only.")
+    parser.add_argument("--max-entrypoint-chars", type=int, default=8000,
+                        help="Instruction body budget for --actual-profile.")
     args = parser.parse_args()
     if not 1 <= args.max <= 48:
         parser.error("--max must be between 1 and 48")
     try:
-        result = evaluate(json.loads(args.fixtures.read_text(encoding="utf-8-sig")),
-                          args.skills_root, args.project.resolve(), args.max, args.project_scan)
+        fixtures = json.loads(args.fixtures.read_text(encoding="utf-8-sig"))
+        if args.actual_profile:
+            if args.project_scan != "off":
+                parser.error("--actual-profile requires --project-scan off (empty isolated projects)")
+            result = evaluate_actual_profiles(fixtures, args.skills_root, args.max, args.max_entrypoint_chars)
+        else:
+            result = evaluate(fixtures, args.skills_root, args.project.resolve(), args.max, args.project_scan)
     except (ValueError, OSError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2))

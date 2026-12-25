@@ -37,6 +37,38 @@ class ExampleCoverageTest(unittest.TestCase):
         for name in set(cases) - {"python", "python-queue-shutdown"}:
             self.assertEqual(cases[name]["status"], "BLOCKED", name)
 
+    def test_discovered_non_go_executable_is_blocked_not_run_as_compiler(self):
+        examples = self.example_runner()
+        with patch.object(examples.shutil, "which", side_effect=lambda name: "/fake/go" if name == "go" else None), \
+             patch.object(examples.subprocess, "check_output", side_effect=subprocess.CalledProcessError(1, ["go", "version"])):
+            cases = examples.run_examples(ROOT, 30)
+        self.assertEqual(cases["go"]["status"], "BLOCKED")
+        self.assertEqual(cases["go-fuzz-seeds"]["status"], "BLOCKED")
+        self.assertIn("not verified", cases["go"]["reason"])
+
+    def test_explicit_incompatible_go_fails_and_verified_go_test_failure_stays_failure(self):
+        examples = self.example_runner()
+        with patch.object(examples.shutil, "which", return_value=None), \
+             patch.object(examples.subprocess, "check_output", return_value="Go: Unknown option: version"):
+            cases = examples.run_examples(ROOT, 30, go="/fake/go")
+        self.assertEqual(cases["go"]["status"], "FAIL")
+        self.assertEqual(cases["go-fuzz-seeds"]["status"], "FAIL")
+
+        original_run = examples.subprocess.run
+        def run(command, **kwargs):
+            if command[:2] == ["/fake/go", "test"]:
+                return subprocess.CompletedProcess(command, 1, "", "test failed")
+            return original_run(command, **kwargs)
+        for version in ("go version go1.23.1 linux/amd64\n", "go version go1.23.1 X:boringcrypto linux/amd64\n"):
+            with self.subTest(version=version), \
+                 patch.object(examples.shutil, "which", return_value=None), \
+                 patch.object(examples.subprocess, "check_output", return_value=version), \
+                 patch.object(examples.subprocess, "run", side_effect=run):
+                cases = examples.run_examples(ROOT, 30, go="/fake/go")
+                self.assertEqual(cases["go"]["status"], "FAIL")
+                self.assertEqual(cases["go-fuzz-seeds"]["status"], "FAIL")
+                self.assertEqual(cases["go"]["diagnostic"], "test failed")
+
     def test_python_runtime_paths_mocked_without_other_compilers(self):
         for minor in (12, 13):
             with self.subTest(minor=minor):

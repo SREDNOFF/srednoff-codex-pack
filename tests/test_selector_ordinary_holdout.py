@@ -36,6 +36,36 @@ class OrdinaryHoldoutProfiles(unittest.TestCase):
                     self.assertLessEqual(result["entrypoint_chars"], 8000)
         self.assertFalse(self.project.exists())
 
+    def test_additional_ordinary_workflows(self):
+        cases = (
+            ("Write regression test for rounding bug before fix", "test-driven-development"),
+            ("Добавь регрессионный тест до исправления округления", "test-driven-development"),
+            ("Add regression coverage for negative decimal values", "test-driven-development"),
+            ("Create a test covering the regression in pagination", "test-driven-development"),
+            ("Покрой тестом регрессионный случай округления", "test-driven-development"),
+            ("Transform CSV rows into JSON records", "data-import-export-pipeline"),
+            ("Преобразуй строки XLSX в JSON", "data-import-export-pipeline"),
+            ("Fix Three.js material leak after switching scenes", "webgl-resource-lifecycle"),
+            ("Освободи материалы WebGL при размонтировании сцены", "webgl-resource-lifecycle"),
+            ("Fix React combobox committing IME composition on Enter", "react-aria-advanced-interactions"),
+            ("Исправь React поле ввода: событие compositionend закрывает список", "react-aria-advanced-interactions"),
+        )
+        documentation = (
+            "Correct spelling in README about converting CSV to JSON",
+            "Fix README typo about React combobox IME composition",
+            "Fix README typo about Three.js material leak",
+            "Correct spelling in README about writing a regression test before fix",
+        )
+        for budget in ("lean", "balanced"):
+            for brief, skill in cases:
+                with self.subTest(brief=brief, budget=budget):
+                    p = catalog.select_profile(catalog.SKILLS, self.project, brief, budget, 4)
+                    self.assertEqual(p["selected"], [skill])
+            for brief in documentation:
+                with self.subTest(brief=brief, budget=budget):
+                    p = catalog.select_profile(catalog.SKILLS, self.project, brief, budget, 4)
+                    self.assertEqual(p["selected"], ["docs-information-architect-agent"])
+
     def test_documentation_and_independent_near_negatives(self):
         exact_cases = (
             ("Fix spelling in README about Python source distributions and wheel builds", {"docs-information-architect-agent"}),

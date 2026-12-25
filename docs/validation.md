@@ -4,7 +4,16 @@ Validation is the release evidence layer for Srednoff OS.
 
 ## Local Gate
 
-Use the tested Python 3.12 environment. The test-only dependency is PyYAML 6.0.3 (see QUALITY.md and the CI workflow). Run both `python -m unittest discover -s tests -v` and `python -m unittest discover -s benchmarks -p "test_*.py" -v` separately. Report passed, failed and skipped counts for each suite. An optional engineering-example run (`python scripts/validate_engineering_examples.py`) reports BLOCKED for missing toolchains; overall PARTIAL can exit zero. The Python TaskGroup check (`python`, one test, Python 3.11+) and `python-queue-shutdown` check (two tests, Python 3.13+) are separate; a supported check requires the exact test count and no skipped or expected-failure results. Do not equate this with comprehensive language coverage. Local results are distinct from CI at the matching commit.
+Use the tested Python 3.12 environment. The test-only dependency is PyYAML 6.0.3 (see QUALITY.md and the CI workflow). Run the application and benchmark-harness test suites separately (these commands work in Bash and PowerShell):
+
+```sh
+python -m unittest discover -s tests -v
+python -m unittest discover -s benchmarks -p "test_*.py" -v
+```
+
+Report passed, failed and skipped counts for each suite. An optional engineering-example run (`python scripts/validate_engineering_examples.py`) reports BLOCKED for missing toolchains; overall PARTIAL can exit zero. The Python TaskGroup check (`python`, one test, Python 3.11+) and `python-queue-shutdown` check (two tests, Python 3.13+) are separate; a supported check requires the exact test count and no skipped or expected-failure results. Do not equate this with comprehensive language coverage. Local results are distinct from CI at the matching commit.
+
+The following is the extended PowerShell validation on Windows. The portable Ubuntu CI subset is listed in the [CI gate](#ci-gate); do not infer Windows-specific checks passed from a Linux-only run.
 
 ```powershell
 & ".\scripts\test-srednoff-os-selector.ps1"
@@ -25,25 +34,37 @@ Use the tested Python 3.12 environment. The test-only dependency is PyYAML 6.0.3
 & ".\scripts\validate-docs.ps1"
 & ".\scripts\quick-validate-all-skills.ps1" -Mode fast
 & ".\scripts\srednoff-os-doctor.ps1" -ProjectPath . -RunEvals
-python -m unittest discover -s benchmarks -p "test_*.py" -v
 ```
 
 Run the reviewed scripts from the package checkout in an approved PowerShell environment. If policy prevents execution, report the check as unavailable and follow your administrator's approved procedure; do not override the restriction. Synthetic hook fixtures test the package's own handler contract, not installed-host event compatibility or runtime hook trust.
 
 ## CI Gate
 
-GitHub Actions runs on Windows and Ubuntu:
+GitHub Actions runs on Windows and Ubuntu. Consult the [workflow](../.github/workflows/ci.yml) at the candidate revision for the exact commands and runner images.
 
-| Runner | Checks |
+| Scope | Checks |
 |---|---|
-| Windows | Benchmark harness regressions, PowerShell parse, PSScriptAnalyzer errors, kernel/source/donor/docs validation, evals, fast skill validation |
-| Ubuntu | Benchmark harness regressions, Bash syntax, ShellCheck, kernel/source/donor/docs validation, portable evals |
+| Both runners | Application and benchmark-harness unittest suites; skill index, quality report and maintenance inventory freshness; engineering memory and upstream lock validation; optional engineering examples; kernel/source/donor/docs validation |
+| Windows | PowerShell parsing and PSScriptAnalyzer errors; selector, v2.1.1/v2.1.2, security, profiles, quality modes, policies, bundles, agents, RU CLI and NeuralDeep registry/importer evals; fast skill validation |
+| Ubuntu | Bash syntax and ShellCheck; portable selector, v2.1.2, security, profiles, quality modes and policies evals |
+
+A successful optional engineering-example step may still report `PARTIAL` or `BLOCKED` individual checks, and either unittest suite can legitimately skip checks for missing tooling or platform prerequisites. Check logs before claiming that a specific example or runtime passed. None of these steps invokes a coding model benchmark.
 
 ## Local Selector Timing
 
 Measure selector implementation changes separately from model benchmarks. Compare revisions on the same host and Python version with the same public catalog, skill metadata, synthetic project fixture, brief set, budget, selection limit and scan mode. For cold-process timing, launch each sample in a new interpreter; this does not imply a cold operating-system cache. For warm timing, load each revision once and run the same briefs in process after an untimed warm-up. Alternate revisions, record the number of samples and selector calls, and report median and range for each mode separately. If instrumenting internal functions, report call counts separately from uninstrumented timing.
 
 Compare selected capability IDs and mapped skill names on the same inputs before interpreting timing. Record revisions, command or harness, fixture and environment, observed errors or skips, and any changed selection. Do not prescribe a timing threshold from a single host or infer model latency, token usage, quality or monetary gains from selector timings. No model invocation, external endpoint or installed hook is necessary for this local measurement.
+
+## Actual Profile Holdout
+
+`selector_eval.py` normally scores kernel selections and mapped skill labels. For a separate, stricter view of the **final bounded preview profile**, run the frozen synthetic ordinary-programming fixture set:
+
+```sh
+python scripts/selector_eval.py --fixtures evals/ordinary-profile-holdout.json --actual-profile --project-scan off --max 4 --max-entrypoint-chars 8000
+```
+
+This mode evaluates direct ordinary preview selection only (not GOD MODE, EKT or `--route` workflows), accepts distributed skill names only and gives each case a fresh empty temporary project. It does not install skills or call any model. The JSON reports selected names, explicit missing/excluded conditions, and entrypoint body characters; a nonzero exit indicates failed fixture assertions. The set was frozen before baseline measurement and is a diagnostic, not a release threshold. At `6c3295ad` the primary profile was present in 1/18 cases (balanced, max 4, 8000 characters); the next targeted fixes also reached 1/18. Some alternatives were broadly relevant, but natural phrasing still exposes gaps in specific workflow selection. Keep the fixture stable for comparisons and create new blinded samples before claiming generalized improvement.
 
 ## Coding-Agent Benchmark
 

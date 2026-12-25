@@ -51,7 +51,7 @@ class ProgrammingExamplesTests(unittest.TestCase):
         self.python_example('monorepo-boundary-architecture', 'test_workspace_boundaries.py', 2)
 
     def test_backfill_revision(self):
-        self.python_example('database-schema-migration-auditor', 'test_backfill_revision.py', 1)
+        self.python_example('database-schema-migration-auditor', 'test_backfill_revision.py', 2)
 
     def test_keyset_pagination(self):
         self.python_example('sql-query-plan-optimizer', 'test_keyset_pagination.py', 2)
