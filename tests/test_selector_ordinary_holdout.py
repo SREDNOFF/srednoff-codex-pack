@@ -66,6 +66,78 @@ class OrdinaryHoldoutProfiles(unittest.TestCase):
                     p = catalog.select_profile(catalog.SKILLS, self.project, brief, budget, 4)
                     self.assertEqual(p["selected"], ["docs-information-architect-agent"])
 
+    def test_specialist_concepts_across_word_order_and_plural_forms(self):
+        positive = (
+            ("Ingest a spreadsheet and map its columns to normalized product records", "data-import-export-pipeline"),
+            ("React form variants have too many optional props; simplify the API", "react-composition-contracts"),
+            ("React autocomplete loses keyboard focus on selection", "react-aria-advanced-interactions"),
+            ("Profile unnecessary re-renders in React after updating one row", "react-performance-investigation"),
+            ("Next.js client components receive props that fail serialization", "react-server-client-boundary-audit"),
+            ("WebGL assets remain retained after unmounting a view", "webgl-resource-lifecycle"),
+            ("Design a Three.js renderer and camera layout for screen resizing", "threejs-scene-architecture"),
+            ("Build an R3F scene with demand rendering and camera controls", "r3f-scene-pattern-library"),
+            ("R3F component hooks drive animation state", "react-three-fiber-components"),
+            ("Alembic has multiple revision heads; resolve those", "alembic-migration-workflows"),
+            ("Plan a database column migration with backward compatible writes", "database-schema-migration-auditor"),
+            ("PostgreSQL index migration must bound lock waits", "postgres-lock-budget-migrations"),
+            ("Enable strictNullChecks in tsconfig and resolve type errors", "typescript-strictness-migration"),
+            ("Simplify duplicated logic in a function", "code-simplification"),
+            ("Extract calculation helpers without changing behavior", "refactoring-coach-agent"),
+            ("Add unit tests for an empty cart", "test-driven-development"),
+            ("Исправь фокус клавиатуры в выпадающем списке React", "react-aria-advanced-interactions"),
+            ("Упрости API React: булевые пропсы конфликтуют", "react-composition-contracts"),
+        )
+        negative = (
+            ("Обнови README, исправь опечатку в React autocomplete keyboard section", "react-aria-advanced-interactions"),
+            ("Explain React profiler in docs with no code change", "react-performance-investigation"),
+            ("Correct spelling in README about R3F scene demand rendering", "r3f-scene-pattern-library"),
+            ("Correct spelling in README about database columns and backward compatible migrations", "database-schema-migration-auditor"),
+            ("React is latest, see release notes", "react-performance-investigation"),
+            ("Fix a CSS button label", "react-composition-contracts"),
+        )
+        for budget in ("lean", "balanced"):
+            for brief, skill in positive:
+                with self.subTest(brief=brief, budget=budget):
+                    p = catalog.select_profile(catalog.SKILLS, self.project, brief, budget, 4)
+                    self.assertEqual(p["selected"], [skill])
+            for brief, skill in negative:
+                with self.subTest(brief=brief, budget=budget):
+                    p = catalog.select_profile(catalog.SKILLS, self.project, brief, budget, 4)
+                    self.assertNotIn(skill, p["selected"])
+
+    def test_documentation_and_test_writing_intent_controls(self):
+        for budget in ("lean", "balanced"):
+            cases = (
+                ("Inspect JavaScript tests and create latest release notes; unit test output is already available.",
+                 {"release-notes-changelog-automation"}, {"test-driven-development"}),
+                ("Create a report about allegations of misuse of test coverage and failing unit tests.",
+                 set(), {"test-driven-development"}),
+                ("Create a report about regression test coverage and failed cases.",
+                 set(), {"test-driven-development"}),
+                ("Explain React rendering profiler for developers in documentation",
+                 {"technical-writer-agent"}, {"react-performance-investigation"}),
+                ("Document React autocomplete keyboard focus in README",
+                 {"technical-writer-agent"}, {"react-aria-advanced-interactions"}),
+                ("Write product documentation about how React component props use boolean variants.",
+                 {"technical-writer-agent"}, {"react-composition-contracts"}),
+                ("Fix React slow renders and add unit tests for the handler",
+                 {"react-performance-investigation", "test-driven-development"}, set()),
+            )
+            for brief, required, excluded in cases:
+                with self.subTest(brief=brief, budget=budget):
+                    p = catalog.select_profile(catalog.SKILLS, self.project, brief, budget, 4)
+                    self.assertTrue(required <= set(p["selected"]), p["selected"])
+                    self.assertFalse(excluded & set(p["selected"]), p["selected"])
+
+    def test_concept_match_boundaries(self):
+        module = catalog.selector_module(catalog.SKILLS)
+        match = module.concept_groups_match
+        self.assertFalse(match("latest release", (("test",),)))
+        self.assertFalse(match("reactive data", (("react",),)))
+        self.assertTrue(match("REACT THREE-FIBER components", (("react three fiber",), ("component*",))))
+        self.assertTrue(match("Next.js renders are costly", (("next.js",), ("render*",))))
+        self.assertFalse(match("JSON", (("json",), ())))
+
     def test_documentation_and_independent_near_negatives(self):
         exact_cases = (
             ("Fix spelling in README about Python source distributions and wheel builds", {"docs-information-architect-agent"}),

@@ -276,7 +276,10 @@ def select_profile(skills: Path, project: Path, brief: str, budget: str, maximum
         "python-packaging-pyproject-poetry-uv", "localization-i18n-engineering",
         "storybook-interaction-tests", "monorepo-boundary-architecture",
         "cross-language-test-gate", "mutation-testing-strategy",
-        "react-aria-advanced-interactions",
+        "react-aria-advanced-interactions", "react-composition-contracts",
+        "react-performance-investigation", "react-server-client-boundary-audit",
+        "threejs-scene-architecture", "r3f-scene-pattern-library", "react-three-fiber-components",
+        "postgres-lock-budget-migrations", "alembic-migration-workflows",
     }
     compact = bool(focused) or ("posthog" in intent and "staff-debugger-agent" in direct_names)
     fallback = not compact or packs or budget not in {"lean", "balanced"}

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Recognize ordinary specialist workflows through token-boundary concept groups,
+  with focused documentation-only and unrelated test-report controls. Preserve
+  mixed implementation requests and report two frozen profile diagnostics.
+
 - Preserve legacy-encoded local text overrides during reviewed updates while
   continuing unrelated changes; verify UTF-8 BOM/newline handling stays intact.
 - Identify the actual Go toolchain before running optional Go examples; report

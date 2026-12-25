@@ -1,0 +1,176 @@
+[
+  {
+    "id": "B01",
+    "brief": "After a product edit in an App Router page, the page still displays its previous price until the TTL expires. Make the current item read fresh on the next visit, without flushing all catalog pages.",
+    "expectedAny": [
+      "nextjs-cache-invalidation-contracts"
+    ],
+    "reason": "Exact specialized primary: Next.js data/cache mutation and read scope."
+  },
+  {
+    "id": "B02",
+    "brief": "Order summaries are memoized for ten minutes. When a line changes, invalidate just that order and keep the cache for unrelated orders warm.",
+    "expectedAny": [
+      "cache-invalidation-design"
+    ],
+    "reason": "Exact specialized primary: cache identity and selective invalidation."
+  },
+  {
+    "id": "B03",
+    "brief": "A worker retries thumbnail generation after transient failures. Prevent the same input from creating a second output if processing succeeded just before the worker stopped.",
+    "expectedAny": [
+      "background-jobs-queues"
+    ],
+    "reason": "Exact specialized primary: retry-safe background job handling."
+  },
+  {
+    "id": "B04",
+    "brief": "This Python coroutine fetches three local data chunks and joins the results. If any fetch errors, stop the other two cleanly rather than leaving tasks pending.",
+    "expectedAny": [
+      "python-async-await-patterns"
+    ],
+    "reason": "Exact specialized primary: async structured concurrency and cancellation."
+  },
+  {
+    "id": "B05",
+    "brief": "Gradually annotate an older Python module that passes dictionary-shaped responses through multiple functions. Turn on mypy checks per module without hiding problems behind ignores.",
+    "expectedAny": [
+      "python-typing-and-mypy-strictness"
+    ],
+    "reason": "Exact specialized primary: gradually enforce Python type checking."
+  },
+  {
+    "id": "B06",
+    "brief": "Loading a list of books and their authors in SQLAlchemy 2.0 now performs a separate query for every book. Keep the same response but make the query count independent of list length.",
+    "expectedAny": [
+      "sqlalchemy-orm-patterns"
+    ],
+    "reason": "Exact specialized primary: relationship loading and N+1 behavior."
+  },
+  {
+    "id": "B07",
+    "brief": "Two branches added Alembic revisions with different parents and the deployment now reports multiple heads. Reconcile the graph and rehearse upgrade and downgrade locally.",
+    "expectedAny": [
+      "alembic-migration-workflows"
+    ],
+    "reason": "Exact specialized primary: revision DAG, divergent heads, upgrade/downgrade."
+  },
+  {
+    "id": "B08",
+    "brief": "The downloadable GLB of a chair is 47 MB; reduce its polygon and texture footprint while retaining recognizability and measure size and visual quality before and after.",
+    "expectedAny": [
+      "gltf-optimization-pipeline-v2",
+      "gltf-asset-pipeline"
+    ],
+    "reason": "Expected specialist family: glTF model optimization or asset pipeline."
+  },
+  {
+    "id": "B09",
+    "brief": "Our interactive product viewer offers drag-to-rotate only. Add equivalent non-motion controls and a readable non-canvas version for keyboard and assistive-technology users.",
+    "expectedAny": [
+      "3d-accessibility-fallbacks",
+      "3d-interaction-gesture-design"
+    ],
+    "reason": "Expected specialist family: accessible 3D interaction and fallbacks."
+  },
+  {
+    "id": "B10",
+    "brief": "The save button in our web form has no clear feedback while submitting, when the request fails, or when success arrives. Design each visual and interaction state exactly once.",
+    "expectedAny": [
+      "interaction-state-matrix"
+    ],
+    "reason": "Exact specialized primary: feedback and UI state coverage."
+  },
+  {
+    "id": "B11",
+    "brief": "Build a product inventory grid with a sticky header, multi-column sorting, visible keyboard focus and a sensible condensed layout for narrow screens.",
+    "expectedAny": [
+      "data-table-grid-ux"
+    ],
+    "reason": "Exact specialized primary: grid navigation, sorting and responsive density."
+  },
+  {
+    "id": "B12",
+    "brief": "Review a checkout page against WCAG AA: tab through actions, inspect accessible names and report which controls do not meet the contrast standard.",
+    "expectedAny": [
+      "accessibility-wcag-aa"
+    ],
+    "reason": "Exact specialized primary: explicit WCAG AA validation."
+  },
+  {
+    "id": "B13",
+    "brief": "The string escaping function should always allow decode(encode(text)) to recover every possible valid text. Generate varied input strings, including unusual unicode, rather than relying on handpicked examples.",
+    "expectedAny": [
+      "property-based-testing"
+    ],
+    "reason": "Exact specialized primary: generated inputs and round-trip invariants."
+  },
+  {
+    "id": "B14",
+    "brief": "In pytest, exercise the same price rounding rule for many currencies with descriptive case IDs. Share setup at module scope but keep individual mutable records isolated.",
+    "expectedAny": [
+      "pytest-fixtures-and-parametrization"
+    ],
+    "reason": "Exact specialized primary: pytest parameterization and scope."
+  },
+  {
+    "id": "B15",
+    "brief": "Our local CSV importer accepts invalid quantities and duplicate identifiers. Put those rows in a separate report, allow a dry run, and apply the accepted rows transactionally.",
+    "expectedAny": [
+      "data-import-export-pipeline"
+    ],
+    "reason": "Exact specialized primary: import validation, dedup and dry-run."
+  },
+  {
+    "id": "B16",
+    "brief": "The public SDK removes its old date parsing helper in the next major version. Give existing consumers a compatibility period, a warning and a tested route to the replacement.",
+    "expectedAny": [
+      "deprecation-migration"
+    ],
+    "reason": "Exact specialized primary: deprecation and compatibility migration."
+  },
+  {
+    "id": "N01",
+    "brief": "Correct spelling only in a README paragraph describing an Alembic revision graph and upgrade commands; leave all scripts and configuration unchanged.",
+    "expectedAny": [
+      "docs-information-architect-agent",
+      "technical-writer-agent"
+    ],
+    "reason": "Near-negative: implementation skill exclusions plus documentation primary family.",
+    "excludedSkills": [
+      "alembic-migration-workflows",
+      "database-schema-migration-auditor",
+      "migration-lead-agent",
+      "postgres-lock-budget-migrations"
+    ]
+  },
+  {
+    "id": "N02",
+    "brief": "Polish the wording of this tooltip: 'report contains invalid quantities and duplicate identifiers'. Only change visible text, not the import behavior.",
+    "reason": "Near-negative only: no import specialist should be selected for copy-only text.",
+    "excludedSkills": [
+      "data-import-export-pipeline",
+      "data-engineer-agent"
+    ]
+  },
+  {
+    "id": "N03",
+    "brief": "Choose two decorative icons for a saved-items toolbar in a product catalog. No caching logic, code or network behavior needs modification.",
+    "reason": "Near-negative only: negated domain and generic 'saved' do not warrant cache work.",
+    "excludedSkills": [
+      "cache-invalidation-design",
+      "nextjs-cache-invalidation-contracts"
+    ]
+  },
+  {
+    "id": "N04",
+    "brief": "Fix the typography of a static product illustration caption mentioning GLB textures and polygon count. Do not edit the model, geometry, scene or asset files.",
+    "reason": "Near-negative only: visual typography work is not 3D asset optimization.",
+    "excludedSkills": [
+      "gltf-optimization-pipeline-v2",
+      "gltf-asset-pipeline",
+      "threejs-scene-architecture",
+      "webgl-resource-lifecycle"
+    ]
+  }
+]
