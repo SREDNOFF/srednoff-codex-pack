@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 import re
 
-from skill_catalog import ROOT, SKILLS, audit, index, metadata, resources, save_json
+from skill_catalog import ROOT, SKILLS, audit, index, metadata, parse_metadata, resources, save_json
 
 DATA = ROOT / ".codex/srednoff-os" if (ROOT / ".codex/srednoff-os").exists() else ROOT / "srednoff-os"
 TEXT_SUFFIXES = {".md", ".json", ".yaml", ".yml", ".py", ".sh", ".ps1", ".txt"}
@@ -101,22 +101,27 @@ def discovery(roots: list[Path], include_paths: bool = False) -> dict:
     for root_index, root in enumerate(roots):
         if not root.is_dir():
             continue
+        root_resolved = root.resolve()
         for path in sorted(root.rglob("SKILL.md")):
             if ".system" in path.parts or any(".bak." in part or part == "__pycache__" for part in path.parts):
                 continue
-            if path.is_symlink() or not path.resolve().is_relative_to(root.resolve()):
+            if path.is_symlink():
                 errors.append({"root": root_index, "issue": "escaping or symlinked manifest"})
                 continue
             resolved = path.resolve()
+            if not resolved.is_relative_to(root_resolved):
+                errors.append({"root": root_index, "issue": "escaping or symlinked manifest"})
+                continue
             if resolved in seen:
                 continue
             seen.add(resolved)
             try:
-                fields, _ = metadata(path)
+                text = path.read_text(encoding="utf-8-sig")
+                fields, _ = parse_metadata(text)
             except (ValueError, UnicodeError) as exc:
                 errors.append({"root": root_index, "issue": str(exc)})
                 continue
-            row = {"root": root_index, "hash": canonical_hash(path),
+            row = {"root": root_index, "hash": hashlib.sha256(text.encode()).hexdigest(),
                    "description_chars": len(fields["description"])}
             if include_paths:
                 row["path"] = str(path)

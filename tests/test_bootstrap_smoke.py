@@ -154,6 +154,40 @@ class BootstrapTests(unittest.TestCase):
                 self.assertIn("existing files differ", result.stdout + result.stderr)
                 self.assertEqual(self.project_snapshot(project), before)
 
+    def test_existing_legacy_catalog_is_preflighted_before_copy(self):
+        for kind in self.available_init_commands():
+            for label, content, expected in (
+                ("malformed", "# Private draft without metadata\n", "catalog preflight failed"),
+                ("duplicate", "---\nname: technical-writer-agent\ndescription: Private.\n---\n# Private\n",
+                 "duplicate skill name: technical-writer-agent"),
+            ):
+                with self.subTest(kind=kind, label=label):
+                    project = self.root / (kind + " " + label)
+                    manifest = project / ".codex/skills/private-custom/SKILL.md"
+                    manifest.parent.mkdir(parents=True)
+                    manifest.write_text(content, encoding="utf-8")
+                    before = self.project_snapshot(project)
+                    before_dirs = {p.relative_to(project) for p in project.rglob("*") if p.is_dir()}
+                    result = self.run_init_kind(kind, project, success=False)
+                    self.assertTrue(self.project_snapshot(project) == before, "project files changed before preflight rejection")
+                    self.assertEqual({p.relative_to(project) for p in project.rglob("*") if p.is_dir()}, before_dirs)
+                    self.assertIn(expected, result.stdout + result.stderr)
+
+    def test_existing_unrelated_legacy_skill_is_preserved(self):
+        for kind in self.available_init_commands():
+            with self.subTest(kind=kind):
+                project = self.root / (kind + " unrelated legacy")
+                manifest = project / ".codex/skills/private-custom/SKILL.md"
+                manifest.parent.mkdir(parents=True)
+                content = b"---\nname: private-custom\ndescription: Private.\n---\n# Private\n"
+                manifest.write_bytes(content)
+                self.run_init_kind(kind, project)
+                self.assertEqual(manifest.read_bytes(), content)
+                names = {row["name"] for row in json.loads(
+                    (project / ".codex/skill-index.json").read_text(encoding="utf-8-sig"))}
+                self.assertIn("private-custom", names)
+                self.assertEqual(len(names), 417)
+
     def test_existing_generated_filename_conflict_is_preflighted(self):
         for kind in self.available_init_commands():
             with self.subTest(kind=kind):

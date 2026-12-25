@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Preflight the prospective project skill catalog before copying a template;
+  preserve unrelated valid local manifests.
+- Reuse one resolved path and one manifest read per discovery candidate;
+  derive metadata and its canonical digest from the same decoded content.
+- Require named Go test and fixed seed execution evidence, not merely a
+  successful process exit, and distinguish Go workspace plans from module plans.
+- Reject legacy TDD matches for explicit documentation-only requests while
+  retaining mixed documentation and test tasks.
+- Distinguish membership-based routing assertions from exact-set scoring;
+  clarify the static-prompt benchmark pilot and expose the offline evaluation guide.
+
 - Require compiler identity and a rejected invalid TypeScript control before
   recording positive compiler validation; enforce complete unique TAP summaries.
 - Demonstrate mixed-direction keyset pagination against local in-memory SQLite

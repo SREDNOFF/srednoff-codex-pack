@@ -145,6 +145,42 @@ class MaintenanceTests(unittest.TestCase):
         result = maintenance.discovery([first, second])
         self.assertFalse(result["duplicates"][0]["identical"])
 
+    def test_discovery_uses_one_manifest_snapshot_per_resolved_file(self):
+        first = self.skill(self.root / "one")
+        second = self.skill(self.root / "two")
+        text = first.read_text(encoding="utf-8")
+        first.write_bytes(b"\xef\xbb\xbf" + text.replace("\n", "\r\n").encode("utf-8"))
+        canonical = maintenance.canonical_hash(second)
+        reads = []
+        read_text = Path.read_text
+
+        def record(file, *args, **kwargs):
+            if file.name == "SKILL.md":
+                reads.append(file.resolve())
+            return read_text(file, *args, **kwargs)
+
+        with patch.object(Path, "read_text", record):
+            result = maintenance.discovery([self.root, self.root / "one"], include_paths=True)
+        self.assertEqual(len(result["errors"]), 0)
+        self.assertEqual(result["manifests"], 2)
+        self.assertEqual(result["duplicate_names"], 1)
+        self.assertTrue(result["duplicates"][0]["identical"])
+        self.assertEqual({row["hash"] for row in result["duplicates"][0]["copies"]}, {canonical})
+        self.assertCountEqual(reads, [first.resolve(), second.resolve()])
+
+    def test_discovery_rejects_symlinked_manifest(self):
+        target = self.skill(self.root / "original")
+        root = self.root / "scan"
+        root.mkdir()
+        link = root / "SKILL.md"
+        try:
+            link.symlink_to(target)
+        except OSError as exc:
+            self.skipTest(f"symlinks are unavailable: {exc}")
+        result = maintenance.discovery([root])
+        self.assertEqual(result["manifests"], 0)
+        self.assertEqual(result["errors"], [{"root": 0, "issue": "escaping or symlinked manifest"}])
+
     def test_upstream_license_drift_requires_review(self):
         old, new = self.sources(), self.sources()
         new["sources"][0]["license"] = "unknown"

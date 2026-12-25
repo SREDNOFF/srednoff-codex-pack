@@ -307,7 +307,7 @@ selection. [CI #71](https://github.com/SREDNOFF/srednoff-codex-pack/actions/runs
 | Synthetic selector timing, single observed run | 2.57 s → 0.34 s |
 
 These are commit-specific local results. Skips are not passes; the holdout is
-not a comprehensive quality score. A single synthetic timing is not a general
+not a comprehensive quality score. Passing legacy routing assertions can allow extra labels; see [membership vs. exact-set evaluation](docs/validation.md#actual-profile-holdout). A single synthetic timing is not a general
 performance estimate, model speed, token savings or a controlled model-quality
 comparison. Local Go and TypeScript compiler checks, Python 3.13 queue shutdown, and real PostgreSQL/browser scenarios were not verified in that local environment. Refer to the exact GitHub checks for runner-specific evidence.
 

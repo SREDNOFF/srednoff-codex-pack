@@ -14,6 +14,56 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def go_test_evidence(output, expected):
+    """Require every named test/seed to run and terminate, not just package exit zero."""
+    expected = set(expected)
+    started, completed, skipped = set(), set(), set()
+    package = None
+    package_pass = False
+    try:
+        for line in output.splitlines():
+            if not line.strip():
+                continue
+            event = json.loads(line)
+            if not isinstance(event, dict) or not isinstance(event.get("Action"), str):
+                raise ValueError
+            action = event["Action"]
+            if action not in ("run", "pass", "skip", "fail"):
+                continue
+            current_package, test = event.get("Package"), event.get("Test", "")
+            if (not isinstance(current_package, str) or not current_package or
+                    not isinstance(test, str) or action == "fail" or package_pass):
+                raise ValueError
+            if package is None:
+                package = current_package
+            if current_package != package:
+                raise ValueError
+            if not test:
+                if action != "pass" or completed != expected:
+                    raise ValueError
+                package_pass = True
+            elif action == "run":
+                if test not in expected or test in started:
+                    raise ValueError
+                started.add(test)
+            else:
+                if test not in started or test in completed:
+                    raise ValueError
+                completed.add(test)
+                if action == "skip":
+                    skipped.add(test)
+        if started != expected or completed != expected or not package_pass:
+            raise ValueError
+    except (ValueError, TypeError):
+        return {"status": "FAIL", "reason": "missing or inconsistent Go JSON execution evidence"}
+    evidence = {"reported_tests": len(completed)}
+    if skipped:
+        evidence.update(status="BLOCKED", reason="Go reported skipped tests/seeds")
+    else:
+        evidence.update(status="PASS", observed_passes=len(completed))
+    return evidence
+
+
 def run_examples(package, seconds, go=None, typescript_js=None):
     findings = {}
     roots = (package / ".codex/skills", package / ".codex/srednoff-os/library",
@@ -29,7 +79,7 @@ def run_examples(package, seconds, go=None, typescript_js=None):
     def blocked(name, reason):
         findings[name] = {"status": "BLOCKED", "reason": reason}
 
-    def check(name, command, scratch, env=None, *, expected_tests=None, expected_tap_tests=None):
+    def check(name, command, scratch, env=None, *, expected_tests=None, expected_tap_tests=None, expected_go_tests=None):
         try:
             result = subprocess.run(command, cwd=scratch, env=env, timeout=seconds,
                                     stdin=subprocess.DEVNULL, capture_output=True, text=True,
@@ -71,6 +121,9 @@ def run_examples(package, seconds, go=None, typescript_js=None):
                         findings[name].update(status="BLOCKED", reason="TAP reported skipped/todo tests")
                     else:
                         findings[name]["observed_passes"] = totals["pass"]
+            elif expected_go_tests is not None:
+                findings[name]["expected_tests"] = len(expected_go_tests)
+                findings[name].update(go_test_evidence(result.stdout, expected_go_tests))
             return findings[name]["status"] == "PASS"
         except (OSError, subprocess.TimeoutExpired) as exc:
             findings[name] = {"status": "FAIL", "reason": type(exc).__name__}
@@ -177,9 +230,10 @@ def run_examples(package, seconds, go=None, typescript_js=None):
             except (OSError, subprocess.SubprocessError):
                 pass
         if go_version >= (1, 18):
-            check("go", [go, "test", "-count=1", fixture(debugger, "go_lifecycle_test.go")], scratch, env)
-            check("go-fuzz-seeds", [go, "test", "-count=1", fixture(property_skill, "line_endings_fuzz_test.go")],
-                  scratch, env)
+            check("go", [go, "test", "-json", "-count=1", fixture(debugger, "go_lifecycle_test.go")], scratch, env,
+                  expected_go_tests=("TestCanceledSendPreservesCause",))
+            check("go-fuzz-seeds", [go, "test", "-json", "-count=1", fixture(property_skill, "line_endings_fuzz_test.go")],
+                  scratch, env, expected_go_tests=("FuzzCountCRLF", *(f"FuzzCountCRLF/seed#{i}" for i in range(5))))
         else:
             reason = "Go 1.18+ compiler not verified" if go else "Go compiler not found"
             for name in ("go", "go-fuzz-seeds"):

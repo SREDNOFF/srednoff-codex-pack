@@ -1590,6 +1590,36 @@ def apply_direct_skill_aliases(enriched: list[dict], skill_index: list[dict], br
                                  for group in groups)) for name, groups in ordinary_workflows)
     # A platform name alone is not a request for conversion analysis.
     matches = {name for name, matched in candidates if matched}
+    # Legacy test aliases are also subject to explicit documentation-only intent.
+    # Preserve mixed requests and existing test-fix aliases, but do not infer a
+    # request for new tests from examples or already-available test results.
+    if "test-driven-development" in matches:
+        negative_test_action = re.compile(
+            r"\b(?:do not|don['’]t)\s+(?:add|write|create)\s+"
+            r"(?:(?:a|an|the|any|new|another|additional|focused|missing|minimal|targeted|failing|unit|regression)\s+){0,4}(?:tests?|regression coverage)\b"
+            r"|\bне\s+(?:добавляй|пиши|создавай)\s+"
+            r"(?:(?:нов\w*|регрессион\w*|модульн\w*)\s+){0,3}тест\w*\b"
+        )
+        explicit_no_tests = bool(negative_test_action.search(brief_haystack))
+        affirmative_text = negative_test_action.sub("", brief_haystack)
+        positive_test_action = test_writing_intent(affirmative_text)
+        # Be conservative about mixed briefs: a second engineering command is
+        # independent of the documentation task, even if it refers to a test as
+        # "its assertion" rather than repeating the word test.
+        independent_action = bool(re.search(
+            r"(?:\b(?:and|then|also|as well as|along with|plus|but|и|затем|также)\b|[,.;])\s+"
+            r"(?:also\s+)?(?:fix(?:ing)?|implement|build|add|create|write|test|refactor|migrate|enable|"
+            r"исправ\w*|реализ\w*|добав\w*|напиш\w*|провер\w*|созда\w*)\b",
+            affirmative_text,
+        ))
+        non_test_docs = ((docs_intent or holdout_docs_only or copyedit_only)
+                         and not independent_action and not positive_test_action)
+        if non_test_docs or (explicit_no_tests and not positive_test_action and not independent_action and
+                             (docs_context or "release-notes-changelog-automation" in matches)):
+            matches.discard("test-driven-development")
+            if non_test_docs and not matches & {"docs-information-architect-agent", "technical-writer-agent"}:
+                candidates.append(("technical-writer-agent", True))
+                matches.add("technical-writer-agent")
     # A README spelling correction is not a request to validate or implement a workflow.
     if "docs-information-architect-agent" in matches and any(
             contains_term(brief_haystack, term) for term in ("typo", "spelling", "опечат")):

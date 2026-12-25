@@ -129,6 +129,39 @@ class OrdinaryHoldoutProfiles(unittest.TestCase):
                     self.assertTrue(required <= set(p["selected"]), p["selected"])
                     self.assertFalse(excluded & set(p["selected"]), p["selected"])
 
+    def test_explicit_docs_do_not_activate_legacy_test_alias(self):
+        tdd = "test-driven-development"
+        writer = "technical-writer-agent"
+        docs = "docs-information-architect-agent"
+        release = "release-notes-changelog-automation"
+        cases = (
+            ("Write documentation explaining how Python regression tests run; no code changes", {writer}, {tdd}),
+            ("Correct README spelling describing TypeScript unit tests, without changing code", {docs}, {tdd}),
+            ("Document Go unit tests in the README without changing implementation", {writer}, {tdd}),
+            ("Опиши в документации регрессионный тест Python, не меняй код", {writer}, {tdd}),
+            ("Create release notes based on existing Python unit test results; do not write tests", {release}, {tdd}),
+            ("Fix a README typo in Python unit test instructions and add unit tests for the parser", {docs, tdd}, set()),
+            ("Create release notes for Python regression tests; write a unit test for the parser but do not write tests for deleted functions", {release, tdd}, set()),
+            ("Add a regression test for rounding integer amounts in Python", {tdd}, set()),
+            ("Fix TypeScript unit test that checks an empty list", {tdd}, set()),
+            ("Напиши регрессионный тест Python для пустого списка", {tdd}, set()),
+            ("Fix a README typo about Python code examples", {docs}, {tdd}),
+            ("Write documentation for the Python regression test as well as add unit tests to the parser", {writer, tdd}, set()),
+            ("Correct a README typo on the Python regression test then fix its assertion", {docs, tdd}, set()),
+            ("Create release notes based on existing Python unit test results; do not write a unit test", {release}, {tdd}),
+            ("Write documentation for the Python regression test plus add unit tests to the parser", {tdd}, set()),
+            ("Write documentation for the Python regression test, add unit tests to the parser", {tdd}, set()),
+            ("Correct a README typo on the Python regression test, fix its assertion", {tdd}, set()),
+            ("Correct a README typo on the Python regression test along with fixing its assertion", {tdd}, set()),
+        )
+        for budget in ("lean", "balanced"):
+            for brief, required, excluded in cases:
+                with self.subTest(brief=brief, budget=budget):
+                    profile = catalog.select_profile(catalog.SKILLS, self.project, brief, budget, 4, 8000)
+                    selected = set(profile["selected"])
+                    self.assertTrue(required <= selected, profile["selected"])
+                    self.assertFalse(excluded & selected, profile["selected"])
+
     def test_concept_match_boundaries(self):
         module = catalog.selector_module(catalog.SKILLS)
         match = module.concept_groups_match

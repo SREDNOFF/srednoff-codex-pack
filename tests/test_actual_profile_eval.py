@@ -11,7 +11,7 @@ import selector_eval as evaluator
 
 
 class ActualProfileEvalTests(unittest.TestCase):
-    def test_exact_profile_and_exclusion_scoring(self):
+    def test_profile_membership_and_exclusion_scoring(self):
         fixtures = [
             {"id": "one", "brief": "Write a regression test that fails before fixing a rounding bug",
              "expectedAll": ["test-driven-development"], "excludedSkills": ["storybook-interaction-tests"]},
@@ -27,6 +27,23 @@ class ActualProfileEvalTests(unittest.TestCase):
         self.assertLessEqual(result["results"][0]["entrypoint_chars"], 8000)
         self.assertEqual(result["results"][2]["missing"], ["storybook-interaction-tests"])
         self.assertEqual(result["results"][2]["unwanted"], ["test-driven-development"])
+
+    def test_allowed_extra_distinguishes_membership_from_exact_set(self):
+        import ordinary_shadow_eval as shadow
+        primary = "test-driven-development"
+        extra = "storybook-interaction-tests"
+        brief = "Add a regression test to this integer rounding helper."
+        selected = [primary, extra]
+        legacy_fixture = {"id": "synthetic", "brief": brief, "expectedAny": [primary]}
+        with patch.object(evaluator, "select_profile", return_value={"selected": selected, "entrypoint_chars": 80}):
+            report = evaluator.evaluate_actual_profiles([legacy_fixture], evaluator.SKILLS)
+        self.assertEqual(report["passed"], 1)
+        self.assertEqual(report["results"][0]["selected"], selected)
+        exact_fixture = {"id": "synthetic", "brief": brief, "kind": "single", "language": "en", "acceptable_sets": [[primary]]}
+        strict = shadow.evaluate([exact_fixture], selected, [{"id": "synthetic", "selected": selected}])
+        self.assertEqual(strict["metrics"]["positive_complete_recall"], shadow.ratio(1, 1))
+        self.assertEqual(strict["metrics"]["positive_exact_set"], shadow.ratio(0, 1))
+        self.assertEqual(strict["metrics"]["strict"], shadow.ratio(0, 1))
 
     def test_unknown_label_rejected_before_profile_invocation(self):
         fixtures = [{"id": "unknown", "brief": "Write a unit test", "expectedAny": ["not-a-real-skill"]}]
