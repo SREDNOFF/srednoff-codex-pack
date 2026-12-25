@@ -94,6 +94,39 @@ class UpdatePreflightTests(unittest.TestCase):
         self.assertEqual(len(rows), 1)
         self.assertEqual(Path(rows[0]["path"]).resolve(), active.parent.resolve())
 
+    def test_unknown_discovery_marker_refuses_update_without_mutation(self):
+        for project in (False, True):
+            for invalid in (
+                [],
+                {"schema_version": 1, "mode": "future"},
+                {"schema_version": 2, "mode": "compact"},
+                {"schema_version": True, "mode": "legacy"},
+                {"mode": "future"},
+            ):
+                with self.subTest(project=project, marker=invalid):
+                    self.home = self.root / ("project-layout" if project else "global-layout")
+                    marker = self.home / (".codex/" if project else "") / "srednoff-os/discovery-profile.json"
+                    self.write(marker, json.dumps(invalid))
+                    self.write(self.home / "scripts/helper.py", "old")
+                    before = self.snapshot()
+                    for apply in (False, True):
+                        with self.assertRaisesRegex(ValueError, "unrecognized discovery"):
+                            updater.update(self.current, self.previous, self.home, apply, project)
+                        self.assertEqual(self.snapshot(), before)
+
+    def test_discovery_marker_directory_refuses_update_without_mutation(self):
+        for project in (False, True):
+            with self.subTest(project=project):
+                self.home = self.root / ("project-directory" if project else "global-directory")
+                marker = self.home / (".codex/" if project else "") / "srednoff-os/discovery-profile.json"
+                marker.mkdir(parents=True)
+                self.write(self.home / "scripts/helper.py", "old")
+                before = self.snapshot()
+                for apply in (False, True):
+                    with self.assertRaisesRegex(ValueError, "unrecognized discovery"):
+                        updater.update(self.current, self.previous, self.home, apply, project)
+                    self.assertEqual(self.snapshot(), before)
+
     def test_index_backup_and_repeated_update_noop(self):
         for project in (False, True):
             with self.subTest(project=project):

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Reject unrecognized installed discovery markers before planning an update;
+  preserve explicit legacy mode-only markers for compatibility.
+- Require exact TAP evidence for optional Node test fixtures, and demonstrate
+  asyncio executor ownership with a separate runnable cancellation rehearsal.
+- Clarify actual-profile evaluator defaults and reject options ignored by its
+  selected evaluation mode; preserve a third independent diagnostic set.
+- Require exact successful unittest summaries for programming examples, rejecting
+  expected failures and ambiguous or duplicate summaries.
+
 - Recognize ordinary specialist workflows through token-boundary concept groups,
   with focused documentation-only and unrelated test-report controls. Preserve
   mixed implementation requests and report two frozen profile diagnostics.

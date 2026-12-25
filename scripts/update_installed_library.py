@@ -26,10 +26,30 @@ def equivalent(first: Path, second: Path) -> bool:
     return first.read_bytes() == second.read_bytes()
 
 
+def discovery_mode(marker: Path) -> str:
+    """Use legacy layout only for absent or explicitly legacy markers."""
+    if not marker.exists() and not marker.is_symlink():
+        return "legacy"
+    if not marker.is_file():
+        raise ValueError("unrecognized discovery marker; inspect existing installation")
+    state = json.loads(marker.read_text(encoding="utf-8-sig"))
+    if not isinstance(state, dict):
+        raise ValueError("unrecognized discovery marker; inspect existing installation")
+    # Keep previously accepted mode-only markers compatible, but never accept
+    # an explicitly unknown version (including JSON booleans).
+    version = state.get("schema_version", 1)
+    if type(version) is not int or version != 1:
+        raise ValueError("unrecognized discovery marker; inspect existing installation")
+    mode = state.get("mode")
+    if mode not in ("legacy", "compact"):
+        raise ValueError("unrecognized discovery mode; inspect existing installation")
+    return mode
+
+
 def destinations(relative: Path, home: Path, project: bool = False):
     if project:
         marker = home / ".codex/srednoff-os/discovery-profile.json"
-        compact_mode = marker.is_file() and json.loads(marker.read_text(encoding="utf-8-sig")).get("mode") == "compact"
+        compact_mode = discovery_mode(marker) == "compact"
         parts = relative.parts
         if compact_mode and parts[:2] == (".codex", "skills"):
             # The inventory covers the entire passive library, including anchors.
@@ -44,7 +64,7 @@ def destinations(relative: Path, home: Path, project: bool = False):
     parts = relative.parts
     if parts[:2] == (".codex", "skills"):
         marker = home / "srednoff-os/discovery-profile.json"
-        compact_mode = marker.is_file() and json.loads(marker.read_text(encoding="utf-8-sig")).get("mode") == "compact"
+        compact_mode = discovery_mode(marker) == "compact"
         if compact_mode:
             yield home / "srednoff-os/library" / Path(*parts[2:])
         if not compact_mode or parts[2] in DISCOVERY_ANCHORS:
@@ -86,7 +106,7 @@ def validate_planned_manifests(root: Path, operations: list[tuple[Path, Path]]) 
     marker = root.parent / "srednoff-os/discovery-profile.json"
     marker_source = planned.get(marker, marker)
     passive = set()
-    if marker_source.is_file() and json.loads(marker_source.read_text(encoding="utf-8-sig")).get("mode") == "compact":
+    if discovery_mode(marker_source) == "compact":
         library = marker.parent / "library"
         if library.is_symlink() or not library.resolve().is_relative_to(root.parent.resolve()):
             raise ValueError("catalog preflight failed: passive library escapes installation metadata")

@@ -1,0 +1,187 @@
+[
+  {
+    "id": "C01",
+    "brief": "Our report query takes eight seconds with PostgreSQL when filtering the last month's invoices. EXPLAIN shows a sequential scan; use an execution plan to decide whether an index is useful and measure the change.",
+    "expectedAny": [
+      "sql-query-plan-optimizer"
+    ],
+    "reason": "Exact specialized primary: query-plan analysis and index impact."
+  },
+  {
+    "id": "C02",
+    "brief": "Configure Python's standard logger to output JSON rather than arbitrary strings, make each request ID available in logs emitted from nested coroutines, and preserve stack traces for exceptions.",
+    "expectedAny": [
+      "structured-logging-python"
+    ],
+    "reason": "Exact specialized primary: Python structured logging and correlation."
+  },
+  {
+    "id": "C03",
+    "brief": "A library routine consumes too much CPU on large inputs. Collect a cProfile call tree, find the most expensive leaf and compare before and after timing on a fixed dataset.",
+    "expectedAny": [
+      "python-profiling-cprofile-pyspy"
+    ],
+    "reason": "Exact specialized primary: CPU profiling and measured optimization."
+  },
+  {
+    "id": "C04",
+    "brief": "A local WebGPU demo draws a hundred nearly identical objects; the GPU frame time grows sharply. Investigate batching and instancing while retaining current visual output.",
+    "expectedAny": [
+      "webgl-webgpu-performance",
+      "webgl-performance-agent"
+    ],
+    "reason": "Expected specialist family: GPU rendering throughput and profiling."
+  },
+  {
+    "id": "C05",
+    "brief": "Before shipping our furniture GLB, inspect whether the declared textures can be decoded, report malformed assets from the model validator, and save a screenshot of the exact final asset in a browser renderer.",
+    "expectedAny": [
+      "gltf-validation-release-gate"
+    ],
+    "reason": "Exact specialized primary: glTF validation and renderer evidence."
+  },
+  {
+    "id": "C06",
+    "brief": "The address form is localized to English and Polish. Use plural-aware ICU messages rather than concatenation, build locale-aware postal address labels and ensure every translation fits.",
+    "expectedAny": [
+      "localization-i18n-engineering",
+      "site-i18n-localization-delivery"
+    ],
+    "reason": "Expected specialist family: i18n architecture/message formatting and translation."
+  },
+  {
+    "id": "C07",
+    "brief": "Make a reusable unstyled dropdown primitive whose state can be managed by the caller or internally. Keep its rendering separate from skin tokens so teams can apply different themes.",
+    "expectedAny": [
+      "headless-component-composition"
+    ],
+    "reason": "Exact specialized primary: headless and controlled/uncontrolled composition."
+  },
+  {
+    "id": "C08",
+    "brief": "The same conversion from kilograms to grams exists in four branches of one Python routine. Extract one common calculation, remove repeated conditions and keep results exactly unchanged.",
+    "expectedAny": [
+      "code-simplification",
+      "refactoring-coach-agent"
+    ],
+    "reason": "Expected specialist family: explicit duplication elimination and behavioral refactor."
+  },
+  {
+    "id": "C09",
+    "brief": "A TypeScript client still assumes a required name field but the OpenAPI definition now makes it nullable. Check schema compatibility and generate contract assertions for the client and server.",
+    "expectedAny": [
+      "api-contract-test-generator"
+    ],
+    "reason": "Exact specialized primary: OpenAPI contract compatibility."
+  },
+  {
+    "id": "C10",
+    "brief": "Install this harmless Python command-line tool via a pyproject entry point, add a --format option and verify that the installed console command works from a fresh environment.",
+    "expectedAny": [
+      "python-cli-package-builder",
+      "python-packaging-pyproject-poetry-uv"
+    ],
+    "reason": "Expected specialist family: installable Python CLI/package."
+  },
+  {
+    "id": "C11",
+    "brief": "Prepare a component QA checklist for every button variant in our design system. Compare loading and disabled states across light and dark themes and check token consistency, not a single screenshot.",
+    "expectedAny": [
+      "design-system-component-qa"
+    ],
+    "reason": "Exact specialized primary: design-system variant QA."
+  },
+  {
+    "id": "C12",
+    "brief": "Turn weekly shipment records into a per-region series of median delays. Normalize mixed duration units and choose a chart that honestly compares distributions across the regions.",
+    "expectedAll": [
+      "data-engineer-agent",
+      "data-visualization-agent"
+    ],
+    "reason": "Multi-intent: transformation and visualization both materially required."
+  },
+  {
+    "id": "C13",
+    "brief": "A PostgreSQL schema change moves customer reference codes into a new table. Review backward compatibility during rolling deploys, and design a reversible validation process for the data backfill.",
+    "expectedAny": [
+      "database-schema-migration-auditor",
+      "migration-lead-agent"
+    ],
+    "reason": "Expected specialist family: safe schema/backfill migration and compatibility."
+  },
+  {
+    "id": "C14",
+    "brief": "Add trace spans and structured request metrics around the image-processing job. Also enforce retry semantics so a transient worker timeout cannot lead to duplicate thumbnail generation.",
+    "expectedAll": [
+      "observability-instrumentation",
+      "background-jobs-queues"
+    ],
+    "reason": "Multi-intent: telemetry and retry-safe worker pipeline."
+  },
+  {
+    "id": "C15",
+    "brief": "Create a regression test that fails on the current invoice total when a line has quantity zero; make the smallest implementation correction and verify the same test then passes.",
+    "expectedAny": [
+      "test-driven-development"
+    ],
+    "reason": "Exact specialized primary: test-first red/green correction."
+  },
+  {
+    "id": "N31",
+    "brief": "Translate the README heading 'Database migration audit' to Polish. Correct grammar only; don't run a backfill or change code or database settings.",
+    "expectedAny": [
+      "technical-writer-agent",
+      "docs-information-architect-agent",
+      "localization-i18n-engineering"
+    ],
+    "reason": "Near-negative: docs translation only, no migration work.",
+    "excludedSkills": [
+      "database-schema-migration-auditor",
+      "migration-lead-agent",
+      "postgres-lock-budget-migrations"
+    ]
+  },
+  {
+    "id": "N32",
+    "brief": "In this slide, adjust the title 'WebGPU frame time' to fit one line and make the axis captions larger. Don't open the renderer, benchmark graphics code or manipulate objects.",
+    "reason": "Near-negative: presentation formatting must not activate graphics implementation skills.",
+    "excludedSkills": [
+      "webgl-webgpu-performance",
+      "webgl-performance-agent",
+      "3d-performance-budget-gate",
+      "threejs-scene-architecture"
+    ]
+  },
+  {
+    "id": "N33",
+    "brief": "Write release notes saying that the logger emits JSON and now shows the request identifier. Documentation only; the implementation is finished.",
+    "expectedAny": [
+      "release-notes-changelog-automation",
+      "technical-writer-agent"
+    ],
+    "reason": "Near-negative: completed implementation, release notes only.",
+    "excludedSkills": [
+      "structured-logging-python",
+      "observability-instrumentation"
+    ]
+  },
+  {
+    "id": "N34",
+    "brief": "Replace the phrase 'query optimization plan' with 'query plan' in the documentation's glossary. No SQL statements or tests should be changed.",
+    "reason": "Near-negative only: copyedit, exclude data access changes.",
+    "excludedSkills": [
+      "sql-query-plan-optimizer",
+      "database-engineer-agent"
+    ]
+  },
+  {
+    "id": "N35",
+    "brief": "Fix the typography on a card titled 'Schema compatibility'. This is a static mockup, not an API or database schema exercise.",
+    "reason": "Near-negative only: static design, explicit negated API and DB work.",
+    "excludedSkills": [
+      "api-contract-test-generator",
+      "database-schema-migration-auditor",
+      "api-interface-design"
+    ]
+  }
+]

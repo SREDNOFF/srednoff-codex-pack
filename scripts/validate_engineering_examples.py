@@ -29,7 +29,7 @@ def run_examples(package, seconds, go=None, typescript_js=None):
     def blocked(name, reason):
         findings[name] = {"status": "BLOCKED", "reason": reason}
 
-    def check(name, command, scratch, env=None, *, expected_tests=None):
+    def check(name, command, scratch, env=None, *, expected_tests=None, expected_tap_tests=None):
         try:
             result = subprocess.run(command, cwd=scratch, env=env, timeout=seconds,
                                     stdin=subprocess.DEVNULL, capture_output=True, text=True,
@@ -53,6 +53,24 @@ def run_examples(package, seconds, go=None, typescript_js=None):
                         findings[name].update(status="BLOCKED", reason=f"unittest reported {summaries[0]}")
                     else:
                         findings[name]["observed_passes"] = expected_tests
+            elif expected_tap_tests is not None:
+                # A zero exit from node:test is not proof that the fixtures ran.
+                fields = ("tests", "pass", "fail", "cancelled", "skipped", "todo")
+                counts = {field: re.findall(rf"^# {field} (\d+)\s*$", result.stdout, re.MULTILINE)
+                          for field in fields}
+                findings[name]["expected_tests"] = expected_tap_tests
+                if any(len(values) != 1 for values in counts.values()):
+                    findings[name].update(status="FAIL", reason="missing or duplicate TAP summary")
+                else:
+                    totals = {field: int(values[0]) for field, values in counts.items()}
+                    findings[name]["reported_tests"] = totals["tests"]
+                    if (totals["tests"] != expected_tap_tests or totals["fail"] or totals["cancelled"] or
+                            sum(totals[field] for field in fields[1:]) != totals["tests"]):
+                        findings[name].update(status="FAIL", reason="unexpected TAP test count or failed/cancelled tests")
+                    elif totals["skipped"] or totals["todo"]:
+                        findings[name].update(status="BLOCKED", reason="TAP reported skipped/todo tests")
+                    else:
+                        findings[name]["observed_passes"] = totals["pass"]
             return findings[name]["status"] == "PASS"
         except (OSError, subprocess.TimeoutExpired) as exc:
             findings[name] = {"status": "FAIL", "reason": type(exc).__name__}
@@ -88,11 +106,11 @@ def run_examples(package, seconds, go=None, typescript_js=None):
                 version = tuple(map(int, match.groups())) if match else ()
             except (OSError, subprocess.SubprocessError):
                 pass
-        if version >= (18, 0):
-            check("node", [node, "--test", fixture(debugger, "node-flush-snapshot.test.mjs"),
-                           fixture(property_skill, "stateful-queue.test.mjs")], scratch)
+        if version >= (18, 15):
+            check("node", [node, "--test", "--test-reporter=tap", fixture(debugger, "node-flush-snapshot.test.mjs"),
+                           fixture(property_skill, "stateful-queue.test.mjs")], scratch, expected_tap_tests=2)
         else:
-            blocked("node", "Node.js 18+ with node:test required")
+            blocked("node", "Node.js 18.15+ with TAP test reporter required")
         if version >= (22, 6):
             check("typescript-runtime", [node, "--experimental-strip-types", ts_sample], scratch)
         else:

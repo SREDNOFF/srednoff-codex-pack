@@ -141,25 +141,31 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fixtures", type=Path, required=True)
     parser.add_argument("--skills-root", type=Path, default=SKILLS)
-    parser.add_argument("--project", type=Path, default=Path("."))
-    parser.add_argument("--max", type=int, default=16)
+    parser.add_argument("--project", type=Path, help="Project for kernel evaluation only (default: current directory).")
+    parser.add_argument("--max", type=int, help="Maximum selections (default: 16 for kernel evaluation, 4 for actual profiles).")
     parser.add_argument("--project-scan", choices=["auto", "full", "off"], default="auto",
                         help="Disable shared project signals for context-free fixtures.")
     parser.add_argument("--actual-profile", action="store_true",
                         help="Score direct ordinary preview profiles in empty temporary projects; excludes special routed modes; skill names only.")
-    parser.add_argument("--max-entrypoint-chars", type=int, default=8000,
-                        help="Instruction body budget for --actual-profile.")
+    parser.add_argument("--max-entrypoint-chars", type=int,
+                        help="Instruction body budget for --actual-profile (default: 8000).")
     args = parser.parse_args()
-    if not 1 <= args.max <= 48:
+    maximum = args.max if args.max is not None else (4 if args.actual_profile else 16)
+    if not 1 <= maximum <= 48:
         parser.error("--max must be between 1 and 48")
+    if args.actual_profile and args.project is not None:
+        parser.error("--project is not supported with --actual-profile (empty isolated projects)")
+    if not args.actual_profile and args.max_entrypoint_chars is not None:
+        parser.error("--max-entrypoint-chars requires --actual-profile")
+    max_entrypoint_chars = args.max_entrypoint_chars if args.max_entrypoint_chars is not None else 8000
     try:
         fixtures = json.loads(args.fixtures.read_text(encoding="utf-8-sig"))
         if args.actual_profile:
             if args.project_scan != "off":
                 parser.error("--actual-profile requires --project-scan off (empty isolated projects)")
-            result = evaluate_actual_profiles(fixtures, args.skills_root, args.max, args.max_entrypoint_chars)
+            result = evaluate_actual_profiles(fixtures, args.skills_root, maximum, max_entrypoint_chars)
         else:
-            result = evaluate(fixtures, args.skills_root, args.project.resolve(), args.max, args.project_scan)
+            result = evaluate(fixtures, args.skills_root, (args.project or Path(".")).resolve(), maximum, args.project_scan)
     except (ValueError, OSError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2))

@@ -1,10 +1,12 @@
 """Run reviewed ordinary synthetic programming examples in disposable local directories."""
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,11 +21,29 @@ class ProgrammingExamplesTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         return result.stdout + result.stderr
 
+    def assert_unittest_passes(self, output, count, *, skip_reason=None):
+        counts = re.findall(r"^Ran (\d+) tests? in [0-9.]+s\s*$", output, re.MULTILINE)
+        summaries = re.findall(r"^OK(?: \(([^)]+)\))?\s*$", output, re.MULTILINE)
+        self.assertEqual(counts, [str(count)], output)
+        if skip_reason and summaries == ['skipped=1'] and count == 1:
+            self.skipTest(skip_reason)
+        self.assertEqual(summaries, [''], output)
+
     def python_example(self, skill, filename, count):
         output = self.run_example([sys.executable, '-B', str(SKILLS / skill / 'references' / filename)])
-        self.assertIn(f'Ran {count} test', output)
-        self.assertIn('OK', output)
-        self.assertNotIn('skipped=', output)
+        self.assert_unittest_passes(output, count)
+
+    def test_python_example_rejects_qualified_or_incomplete_success(self):
+        for output in ("Ran 1 test in 0.001s\nOK (expected failures=1)\n",
+                       "Ran 1 test in 0.001s\nOK (skipped=1)\n",
+                       "Ran 10 tests in 0.001s\nOK\n",
+                       "Ran 1 test in 0.001s\nlog says OK\n",
+                       "Ran 1 test in 0.001s\nOK\nOK\n"):
+            with self.subTest(output=output), patch.object(self, 'run_example', return_value=output):
+                with self.assertRaises(AssertionError):
+                    self.python_example('example', 'example.py', 1)
+        with patch.object(self, 'run_example', return_value="Ran 1 test in 0.001s\nOK\n"):
+            self.python_example('example', 'example.py', 1)
 
     def test_backend_partial_batch(self):
         self.python_example('backend-engineer-agent', 'test_partial_batch.py', 3)
@@ -34,11 +54,7 @@ class ProgrammingExamplesTests(unittest.TestCase):
     def test_go_public_alias_consumer(self):
         output = self.run_example([sys.executable, '-B',
             str(SKILLS / 'refactoring-coach-agent/references/test_go_alias_consumer.py')], timeout=240)
-        if 'skipped=1' in output:
-            self.skipTest('Go compiler unavailable for alias consumer fixture')
-        self.assertIn('Ran 1 test', output)
-        self.assertIn('OK', output)
-        self.assertNotIn('skipped=', output)
+        self.assert_unittest_passes(output, 1, skip_reason='Go compiler unavailable for alias consumer fixture')
 
     def test_architecture_rollout_decision(self):
         self.python_example('principal-architect-agent', 'test_rollout_decision.py', 2)
@@ -82,6 +98,9 @@ class ProgrammingExamplesTests(unittest.TestCase):
 
     def test_narrowing_snapshot(self):
         self.python_example('python-typing-and-mypy-strictness', 'test_narrowing_snapshot.py', 2)
+
+    def test_asyncio_executor_ownership(self):
+        self.python_example('python-async-await-patterns', 'test_executor_ownership.py', 1)
 
     @unittest.skipUnless(sys.version_info >= (3, 13), 'Queue.shutdown requires Python 3.13+')
     def test_asyncio_queue_shutdown(self):
@@ -139,11 +158,7 @@ class ProgrammingExamplesTests(unittest.TestCase):
             self.skipTest('TypeScript compiler unavailable')
         output = self.run_example([sys.executable, '-B',
             str(SKILLS / 'typescript-strictness-migration/references/test_composite_declarations.py')], timeout=150)
-        if 'skipped=1' in output:
-            self.skipTest('Composite declaration rehearsal prerequisites unavailable')
-        self.assertIn('Ran 1 test', output)
-        self.assertIn('OK', output)
-        self.assertNotIn('skipped=', output)
+        self.assert_unittest_passes(output, 1, skip_reason='Composite declaration rehearsal prerequisites unavailable')
 
     def test_typescript_optional_index_compiler(self):
         compiler = shutil.which('tsc')

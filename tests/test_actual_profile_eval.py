@@ -1,4 +1,6 @@
 """Final-profile evaluator tests using only synthetic engineering briefs."""
+from contextlib import redirect_stderr, redirect_stdout
+import io
 from pathlib import Path
 import sys
 import unittest
@@ -32,6 +34,33 @@ class ActualProfileEvalTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "unknown labels"):
                 evaluator.evaluate_actual_profiles(fixtures, evaluator.SKILLS)
             select.assert_not_called()
+
+    def test_cli_mode_specific_limits_and_legacy_default(self):
+        fixture_path = Path(__file__).resolve().parents[1] / "evals" / "ordinary-profile-holdout.json"
+        base = ["selector_eval.py", "--fixtures", str(fixture_path)]
+        with patch.object(evaluator, "evaluate_actual_profiles", return_value={"failed": 0}) as actual, \
+                patch.object(evaluator, "evaluate", return_value={"failed": 0}) as kernel, redirect_stdout(io.StringIO()):
+            with patch.object(sys, "argv", base + ["--actual-profile", "--project-scan", "off"]):
+                self.assertEqual(evaluator.main(), 0)
+            self.assertEqual(actual.call_args.args[-2:], (4, 8000))
+            kernel.assert_not_called()
+            with patch.object(sys, "argv", base + ["--project-scan", "off"]):
+                self.assertEqual(evaluator.main(), 0)
+            self.assertEqual(kernel.call_args.args[-2:], (16, "off"))
+            with patch.object(sys, "argv", base + ["--actual-profile", "--project-scan", "off", "--max", "3", "--max-entrypoint-chars", "9000"]):
+                self.assertEqual(evaluator.main(), 0)
+            self.assertEqual(actual.call_args.args[-2:], (3, 9000))
+
+    def test_cli_rejects_ignored_mode_specific_options(self):
+        base = ["selector_eval.py", "--fixtures", "unused.json"]
+        for options, message in (
+                (["--max-entrypoint-chars", "1000"], "requires --actual-profile"),
+                (["--actual-profile", "--project-scan", "off", "--project", "."], "is not supported with --actual-profile")):
+            with self.subTest(options=options), patch.object(sys, "argv", base + options), redirect_stderr(io.StringIO()) as stderr:
+                with self.assertRaises(SystemExit) as caught:
+                    evaluator.main()
+                self.assertEqual(caught.exception.code, 2)
+                self.assertIn(message, stderr.getvalue())
 
 
 if __name__ == "__main__":

@@ -2488,8 +2488,8 @@
     "description": "Use this skill for asyncio design and repair - TaskGroup, structured concurrency, cancellation and timeouts, blocking calls inside the event loop, and the deadlocks they cause.",
     "path": ".codex/skills/python-async-await-patterns",
     "has_openai_yaml": false,
-    "skill_md_bytes": 3906,
-    "content_sha256": "dda20a0a97e9a075bdc7c4d772c06dfec61bcc7254b2d3d61b1db039d75d340e",
+    "skill_md_bytes": 3931,
+    "content_sha256": "04300dc467c14086336e9049af5cb3344bc490488b11d3d34305268ead464ace",
     "instruction_tier": "workflow"
   },
   {

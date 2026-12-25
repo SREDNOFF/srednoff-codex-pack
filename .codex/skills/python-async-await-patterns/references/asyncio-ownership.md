@@ -35,3 +35,10 @@ does not occur before cancellation cleanup.
 
 The same file includes graceful and immediate queue-shutdown fixtures on
 Python 3.13+; earlier versions report those cases as skipped, not passed.
+
+Run `python -B references/test_executor_ownership.py` on Python 3.11+ for a
+separate standard-library executor rehearsal. It cancels the asyncio wrapper
+only after the worker starts, proves the concurrent future is still running,
+then releases it and observes its real completion and synthetic late outcome.
+This models one thread-backed call; it does not prove a specific external
+client can cancel its work or that a retry is safe.
