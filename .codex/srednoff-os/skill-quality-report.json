@@ -1947,7 +1947,7 @@
     {
       "name": "python-async-await-patterns",
       "description_chars": 176,
-      "body_words": 504,
+      "body_words": 506,
       "findings": [],
       "validation": "structural-only"
     },

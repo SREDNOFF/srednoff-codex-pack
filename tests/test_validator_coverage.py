@@ -90,6 +90,33 @@ class ExampleCoverageTest(unittest.TestCase):
                     self.assertEqual(run.call_count, 1)
                     self.assertEqual(cases["python-queue-shutdown"]["status"], "BLOCKED")
 
+    def test_node_zero_exit_requires_exact_tap_evidence(self):
+        def tap(tests, passed, failed=0, cancelled=0, skipped=0, todo=0):
+            return (f"# tests {tests}\n# pass {passed}\n# fail {failed}\n"
+                    f"# cancelled {cancelled}\n# skipped {skipped}\n# todo {todo}\n")
+        for output, status in ((tap(2, 2), "PASS"), (tap(0, 0), "FAIL"),
+                               (tap(2, 1, skipped=1), "BLOCKED"),
+                               (tap(2, 1, todo=1), "BLOCKED"),
+                               (tap(2, 1, failed=1), "FAIL"),
+                               (tap(2, 1, cancelled=1), "FAIL"),
+                               (tap(2, 2) + "# pass 2\n", "FAIL"),
+                               ("unrelated successful output", "FAIL")):
+            with self.subTest(output=output):
+                examples = self.example_runner()
+                original_run = examples.subprocess.run
+                def complete(command, **kwargs):
+                    if command[:2] == ["/fake/node", "--test"]:
+                        return subprocess.CompletedProcess(command, 0, output, "")
+                    if command[0] == "/fake/node":
+                        return subprocess.CompletedProcess(command, 0, "", "")
+                    return original_run(command, **kwargs)
+                with patch.object(examples.shutil, "which", side_effect=lambda n: "/fake/node" if n == "node" else None), \
+                     patch.object(examples.subprocess, "check_output", return_value="v24.24.0\n"), \
+                     patch.object(examples.subprocess, "run", side_effect=complete):
+                    case = examples.run_examples(ROOT, 30)["node"]
+                self.assertEqual(case["status"], status)
+                self.assertEqual(case.get("observed_passes"), 2 if status == "PASS" else None)
+
     def test_python_zero_exit_is_not_enough_for_exact_unittest_evidence(self):
         for summary, status in (("Ran 2 tests in 0.001s\n\nOK (skipped=2)\n", "BLOCKED"),
                                 ("Ran 20 tests in 0.001s\n\nOK\n", "FAIL"),

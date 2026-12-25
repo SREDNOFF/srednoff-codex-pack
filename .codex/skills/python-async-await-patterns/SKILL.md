@@ -34,7 +34,7 @@ Use this skill for Programming tasks focused on asyncio correctness: task lifeti
 For TaskGroup, queue accounting, or cancellation, open the local
 [asyncio ownership playbook](references/asyncio-ownership.md). It adapts
 [WSHObson's worked examples](https://github.com/wshobson/agents/blob/c96b5f6552dba32e4492307493ee613581430715/plugins/python-development/skills/async-python-patterns/references/details.md)
-and includes a runnable TaskGroup regression. Do not run examples that need
+and includes runnable TaskGroup and executor cancellation regressions. Do not run examples that need
 external services or dependencies.
 
 ## Guardrails

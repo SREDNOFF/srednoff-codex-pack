@@ -4588,14 +4588,15 @@
     },
     {
       "name": "python-async-await-patterns",
-      "content_sha256": "dda20a0a97e9a075bdc7c4d772c06dfec61bcc7254b2d3d61b1db039d75d340e",
+      "content_sha256": "04300dc467c14086336e9049af5cb3344bc490488b11d3d34305268ead464ace",
       "resources": {
-        "references/asyncio-ownership.md": "1cc667e9aae7446897d95314edba645ae0ae455fe4c4248f4a5980e6c250bed5",
+        "references/asyncio-ownership.md": "70c0fa5d67d79e0fecfe09b2ff61e2500124821dff5cf4d6bfa755b997dc047f",
         "references/test_asyncio_ownership.py": "214b169f43bf5facd6a7e85e311a60e26554264dc058b585ae5cca659b50ebc6",
+        "references/test_executor_ownership.py": "fdc7344ff225b6dfe98e7e9684f9f738548bbd056bf8d621a8634b8a32f432ef",
         "references/THIRD_PARTY_NOTICES.md": "8ceaab71b527eb5db43810b74afc618ee36556197d2d51c45fd00aac483988c1",
-        "SKILL.md": "dda20a0a97e9a075bdc7c4d772c06dfec61bcc7254b2d3d61b1db039d75d340e"
+        "SKILL.md": "04300dc467c14086336e9049af5cb3344bc490488b11d3d34305268ead464ace"
       },
-      "body_chars": 3670,
+      "body_chars": 3695,
       "description_chars": 176,
       "topic_sources": [
         "python",
