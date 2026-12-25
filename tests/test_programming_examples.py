@@ -68,6 +68,39 @@ class ProgrammingExamplesTests(unittest.TestCase):
                 self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertIn('FAIL: test_multiple_retryable_items_use_individual_budgets', result.stderr)
 
+    def test_cpp_ownership_fixture_release_mutation_controls(self):
+        compiler = shutil.which('clang++') or shutil.which('g++')
+        if not compiler:
+            self.skipTest('C++ compiler unavailable')
+        fixture = SKILLS / 'language-specialist-agent/references/owned_projection.cpp'
+        original = fixture.read_text(encoding='utf-8')
+        before = 'return std::string(source.substr(0, 3));'
+        self.assertEqual(original.count(before), 1, 'review mutation after fixture refactor')
+        variants = (
+            (original, None),
+            (original.replace(before, 'return "wrong";', 1), 'prefix did not survive owner mutation'),
+            (original.replace(before, 'return source.empty() ? std::string("wrong") : std::string(source.substr(0, 3));', 1), 'empty projection was not empty'),
+        )
+        for source, diagnostic in variants:
+            with self.subTest(diagnostic=diagnostic), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                candidate = root / fixture.name
+                candidate.write_text(source, encoding='utf-8')
+                binary = root / ('projection.exe' if sys.platform == 'win32' else 'projection')
+                built = subprocess.run([compiler, '-std=c++17', '-DNDEBUG', str(candidate), '-o', str(binary)],
+                                       cwd=root, stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                                       encoding='utf-8', errors='replace', timeout=60)
+                self.assertEqual(built.returncode, 0, built.stdout + built.stderr)
+                result = subprocess.run([str(binary)], cwd=root, stdin=subprocess.DEVNULL, capture_output=True,
+                                        text=True, encoding='utf-8', errors='replace', timeout=30)
+                if diagnostic is None:
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertEqual(result.stdout.strip(), 'owned projection checks passed')
+                else:
+                    self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertIn(diagnostic, result.stderr)
+                    self.assertNotIn('owned projection checks passed', result.stdout)
+
     def test_refactor_contract(self):
         self.python_example('refactoring-coach-agent', 'test_refactor_contract.py', 4)
 
@@ -78,6 +111,12 @@ class ProgrammingExamplesTests(unittest.TestCase):
 
     def test_architecture_rollout_decision(self):
         self.python_example('principal-architect-agent', 'test_rollout_decision.py', 2)
+
+    def test_webgl_async_resource_ownership(self):
+        node = self.node((20, 0))
+        output = self.run_example([node, '--test', '--test-reporter=tap',
+            str(SKILLS / 'webgl-resource-lifecycle/references/async_resource_ownership.test.mjs')])
+        self.assert_tap(output, 3)
 
     def test_node_local_package_exports(self):
         node = self.node((18, 0))
@@ -90,7 +129,27 @@ class ProgrammingExamplesTests(unittest.TestCase):
         self.python_example('database-schema-migration-auditor', 'test_backfill_revision.py', 2)
 
     def test_keyset_pagination(self):
-        self.python_example('sql-query-plan-optimizer', 'test_keyset_pagination.py', 3)
+        self.python_example('sql-query-plan-optimizer', 'test_keyset_pagination.py', 5)
+
+    def test_keyset_pagination_mutation_controls(self):
+        fixture = SKILLS / 'sql-query-plan-optimizer/references/test_keyset_pagination.py'
+        original = fixture.read_text(encoding='utf-8')
+        mutations = (
+            ('ordered = sorted(rows)', 'ordered = sorted(rows, key=lambda record: record[1])',
+             1, 'test_noncorrelated_ids_follow_timestamp_then_id'),
+            ('ORDER BY ts DESC, id ASC LIMIT ?', 'ORDER BY ts DESC LIMIT ?',
+             2, 'test_mixed_order_is_independent_of_physical_tie_order'),
+        )
+        for before, after, occurrences, test in mutations:
+            with self.subTest(mutation=after), tempfile.TemporaryDirectory() as directory:
+                self.assertEqual(original.count(before), occurrences, 'review mutation after fixture refactor')
+                candidate = Path(directory) / fixture.name
+                candidate.write_text(original.replace(before, after), encoding='utf-8')
+                result = subprocess.run([sys.executable, '-B', str(candidate)], cwd=directory,
+                                        stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                                        encoding='utf-8', errors='replace', timeout=60)
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn(f'FAIL: {test}', result.stderr)
 
     def test_transaction_retry_model(self):
         self.python_example('database-engineer-agent', 'test_transaction_retry_contract.py', 2)

@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- Match kernel evaluator project scan bounds to the actual kernel CLI, leaving
+  deterministic actual-profile evaluation separate.
+- Preserve expected CLI failure diagnostics on legacy non-Unicode consoles,
+  escaping only unrepresentable characters without altering file encodings.
+- Strengthen keyset pagination against ID-only sorting and incidental tie order;
+  exercise real local regression mutations against Python and SQLite.
+- Require C++ ownership fixture checks and completion evidence even under
+  `NDEBUG`; test two release-build mutation controls with an available compiler.
+- Rehearse late async WebGL asset completion and shared lease ownership through
+  deterministic local Node.js controls, not renderer or GPU measurements.
+- Reuse already computed relative resource paths during inventory while
+  preserving the ordered report and directory/file checks.
+
 - Route leading explicit Pyright checking requests to the Python typing skill; preserve
   documentation, quoted-text, package-version and mixed test-workflow controls.
 

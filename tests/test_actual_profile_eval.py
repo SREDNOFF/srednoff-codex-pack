@@ -1,6 +1,9 @@
 """Final-profile evaluator tests using only synthetic engineering briefs."""
 from contextlib import redirect_stderr, redirect_stdout
 import io
+import json
+import subprocess
+import tempfile
 from pathlib import Path
 import sys
 import unittest
@@ -51,6 +54,41 @@ class ActualProfileEvalTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "unknown labels"):
                 evaluator.evaluate_actual_profiles(fixtures, evaluator.SKILLS)
             select.assert_not_called()
+
+    def test_kernel_evaluation_uses_cli_project_scan_bounds(self):
+        fixture = {"id": "late-config", "brief": "Fix the calculation in this module", "budget": "balanced",
+                   "expectedAll": ["node-package-release-engineering"], "excludedSkills": ["frontend-design-system"]}
+        selector = evaluator.SKILLS / "quality-cost-skill-kernel/scripts/select_core_capabilities.py"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            project = root / "project"
+            project.mkdir()
+            (project / "package.json").write_text('{"dependencies": {"react": "^19", "typescript": "^5", "next": "^15"}}', encoding="utf-8")
+            (project / "pyproject.toml").write_text("[project]\nname = 'sample'\ndependencies = ['pydantic', 'pytest']", encoding="utf-8")
+            (project / "pytest.ini").write_text("[pytest]\n", encoding="utf-8")
+            fixture_path = root / "fixtures.json"
+            fixture_path.write_text(json.dumps([fixture]), encoding="utf-8")
+            output = root / "selector-result.json"
+            for size in (100, 300):
+                for i in range(size):
+                    (project / f"000-sample-{i:03}.txt").touch()
+                for mode in ("auto", "full", "off"):
+                    with self.subTest(size=size, mode=mode):
+                        subprocess.run([sys.executable, "-B", str(selector), "--project", str(project),
+                            "--project-scan", mode, "--brief", fixture["brief"], "--budget", fixture["budget"],
+                            "--max", "4", "--json-output", str(output)], capture_output=True, check=True, timeout=30)
+                        rows = json.loads(output.read_text(encoding="utf-8"))
+                        names = sorted({item["name"] for row in rows for item in row.get("mapped_skills", [])})
+                        labels = evaluator.selected_labels(rows)
+                        expected_pass = set(fixture["expectedAll"]) <= labels and not (set(fixture["excludedSkills"]) & set(names))
+                        measured = subprocess.run([sys.executable, "-B", str(Path(evaluator.__file__)), "--fixtures", str(fixture_path),
+                            "--project", str(project), "--project-scan", mode, "--max", "4"], capture_output=True, timeout=30)
+                        report = json.loads(measured.stdout)
+                        self.assertEqual(measured.returncode, int(not expected_pass))
+                        self.assertEqual(report["results"][0]["mapped_skills"], names)
+                        self.assertEqual(report["results"][0]["passed"], expected_pass)
+                        if size == 100 and mode in ("auto", "off"):
+                            self.assertEqual(evaluator.evaluate([fixture], evaluator.SKILLS, project, 4, mode == "auto"), report)
 
     def test_cli_mode_specific_limits_and_legacy_default(self):
         fixture_path = Path(__file__).resolve().parents[1] / "evals" / "ordinary-profile-holdout.json"

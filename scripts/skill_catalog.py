@@ -14,6 +14,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -47,11 +48,22 @@ def _sorted_relative_paths(root: Path, pattern: str) -> list[tuple[Path, Path]]:
     return sorted(pairs, key=lambda pair: _portable_relative_key(pair[1]))
 
 
-def resources(folder: Path) -> list[Path]:
-    return [p for p, relative in _sorted_relative_paths(folder, "*") if p.is_file()
+def resource_entries(folder: Path) -> list[tuple[Path, Path]]:
+    return [(p, relative) for p, relative in _sorted_relative_paths(folder, "*") if p.is_file()
             and p.suffix not in {".pyc", ".log"} and "__pycache__" not in relative.parts
             and not any(".bak." in part for part in relative.parts)
             and p.name != "SKILL.srednoff-passive.md"]
+
+
+def resources(folder: Path) -> list[Path]:
+    return [path for path, _ in resource_entries(folder)]
+
+
+def print_cli_diagnostic(message: str) -> None:
+    # Keep expected failures reportable on legacy Windows code pages, without
+    # changing file encodings or the stdout/exit-code contract.
+    encoding = sys.stdout.encoding or "utf-8"
+    print(message.encode(encoding, errors="backslashreplace").decode(encoding))
 
 
 def save_json(path: Path, value: object) -> None:
@@ -507,7 +519,7 @@ def main() -> int:
             print(f"skill catalog {args.action}: OK")
         return 0
     except (ValueError, OSError) as exc:
-        print(f"skill catalog {args.action}: FAIL: {exc}")
+        print_cli_diagnostic(f"skill catalog {args.action}: FAIL: {exc}")
         return 1
 
 
