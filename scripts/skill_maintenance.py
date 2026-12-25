@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 import re
 
-from skill_catalog import ROOT, SKILLS, audit, index, metadata, parse_metadata, resources, save_json
+from skill_catalog import ROOT, SKILLS, audit, index, is_discovery_candidate, metadata, parse_metadata, resources, save_json
 
 DATA = ROOT / ".codex/srednoff-os" if (ROOT / ".codex/srednoff-os").exists() else ROOT / "srednoff-os"
 TEXT_SUFFIXES = {".md", ".json", ".yaml", ".yml", ".py", ".sh", ".ps1", ".txt"}
@@ -103,7 +103,7 @@ def discovery(roots: list[Path], include_paths: bool = False) -> dict:
             continue
         root_resolved = root.resolve()
         for path in sorted(root.rglob("SKILL.md")):
-            if ".system" in path.parts or any(".bak." in part or part == "__pycache__" for part in path.parts):
+            if not is_discovery_candidate(path, root) or "__pycache__" in path.relative_to(root).parts:
                 continue
             if path.is_symlink():
                 errors.append({"root": root_index, "issue": "escaping or symlinked manifest"})

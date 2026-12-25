@@ -1732,12 +1732,21 @@ def render_markdown(selected: list[dict], project: Path, budget: str, brief: str
 
     read_paths: list[str] = []
     seen_paths: set[str] = set()
+    def add_read_path(skill: dict) -> None:
+        path = skill.get("path", "")
+        if path and path not in seen_paths:
+            read_paths.append(path)
+            seen_paths.add(path)
+
+    # Explicit aliases are consolidated into the first mapped record. Preserve
+    # every direct match before filling the remaining read budget with context.
+    for record in selected:
+        for skill in record.get("mapped_skills", []):
+            if skill.get("reason") == "direct-brief-alias":
+                add_read_path(skill)
     for record in selected:
         for skill in record.get("mapped_skills", [])[:1]:
-            path = skill.get("path", "")
-            if path and path not in seen_paths:
-                read_paths.append(path)
-                seen_paths.add(path)
+            add_read_path(skill)
 
     lines.extend(
         [
@@ -1750,6 +1759,8 @@ def render_markdown(selected: list[dict], project: Path, budget: str, brief: str
     if read_paths:
         for path in read_paths[:12]:
             lines.append(f"- `{Path(path) / 'SKILL.md'}`")
+        if len(read_paths) > 12:
+            lines.append(f"- {len(read_paths) - 12} additional mapped path(s) omitted by the 12-path read limit.")
     else:
         lines.append("- No direct installed skill mapping; use the selected capability ids as routing hints.")
 

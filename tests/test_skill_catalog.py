@@ -162,6 +162,44 @@ class CatalogTests(unittest.TestCase):
                 "files": {name: {p.relative_to(folder).as_posix(): catalog.digest(p)
                                 for p in folder.rglob("*") if p.is_file()}}}
 
+    def test_reserved_names_in_ancestor_keep_catalog_and_resources(self):
+        workspace = self.root / "workspace.bak.2026" / ".system" / "__pycache__" / "кабинет"
+        self.skills = workspace / "library"
+        self.skills.mkdir(parents=True)
+        folder = self.skill()
+        reference = folder / "references" / "guide.md"
+        reference.parent.mkdir()
+        reference.write_text("Synthetic reference", encoding="utf-8")
+        for name in (".system", "old.bak.copy", "__pycache__"):
+            resource = folder / name / "ignored.md"
+            resource.parent.mkdir()
+            resource.write_text("Synthetic resource", encoding="utf-8")
+        for name in (".system", "old.bak.copy"):
+            ignored = self.skills / name / "SKILL.md"
+            ignored.parent.mkdir()
+            ignored.write_text("Intentionally invalid obsolete manifest", encoding="utf-8")
+        self.assertEqual(catalog.manifests(self.skills), [folder / "SKILL.md"])
+        self.assertEqual([row["name"] for row in catalog.index(self.skills, workspace)], ["sample-skill"])
+        report = catalog.audit(self.skills)
+        self.assertEqual((report["skills"], report["errors"]), (1, []))
+        expected = {folder / "SKILL.md", reference, folder / ".system/ignored.md"}
+        self.assertEqual(set(catalog.resources(folder)), expected)
+
+    def test_index_resolves_relative_base_once(self):
+        from unittest.mock import patch
+        self.skill("first")
+        self.skill("second")
+        original = Path.resolve
+        reads = []
+        def record(path, *args, **kwargs):
+            if path == self.root:
+                reads.append(path)
+            return original(path, *args, **kwargs)
+        with patch.object(Path, "resolve", record):
+            rows = catalog.index(self.skills, self.root)
+        self.assertEqual([row["path"] for row in rows], ["library/first", "library/second"])
+        self.assertEqual(reads, [self.root])
+
     def test_portable_index(self):
         self.skill()
         row = catalog.index(self.skills, self.root)[0]

@@ -33,15 +33,24 @@ def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _portable_relative_key(relative: Path) -> tuple[str, str]:
+    name = relative.as_posix()
+    return name.casefold(), name
+
+
 def portable_path_key(path: Path, root: Path) -> tuple[str, str]:
-    relative = path.relative_to(root).as_posix()
-    return relative.casefold(), relative
+    return _portable_relative_key(path.relative_to(root))
+
+
+def _sorted_relative_paths(root: Path, pattern: str) -> list[tuple[Path, Path]]:
+    pairs = [(path, path.relative_to(root)) for path in root.rglob(pattern)]
+    return sorted(pairs, key=lambda pair: _portable_relative_key(pair[1]))
 
 
 def resources(folder: Path) -> list[Path]:
-    return [p for p in sorted(folder.rglob("*"), key=lambda p: portable_path_key(p, folder)) if p.is_file()
-            and p.suffix not in {".pyc", ".log"} and "__pycache__" not in p.parts
-            and not any(".bak." in part for part in p.parts)
+    return [p for p, relative in _sorted_relative_paths(folder, "*") if p.is_file()
+            and p.suffix not in {".pyc", ".log"} and "__pycache__" not in relative.parts
+            and not any(".bak." in part for part in relative.parts)
             and p.name != "SKILL.srednoff-passive.md"]
 
 
@@ -107,10 +116,19 @@ def passive_library(skills: Path) -> Path | None:
     return library
 
 
+def _is_discovery_relative(relative: Path) -> bool:
+    parts = relative.parts
+    return ".system" not in parts and not any(".bak." in part for part in parts)
+
+
+def is_discovery_candidate(path: Path, root: Path) -> bool:
+    return _is_discovery_relative(path.relative_to(root))
+
+
 def manifests(skills: Path) -> list[Path]:
     def candidates(root):
-        return [p for p in sorted(root.rglob("SKILL.md"), key=lambda p: portable_path_key(p, root)) if ".system" not in p.parts
-                and not any(".bak." in part for part in p.parts)]
+        return [p for p, relative in _sorted_relative_paths(root, "SKILL.md")
+                if _is_discovery_relative(relative)]
     active = candidates(skills)
     passive = passive_library(skills)
     if passive is None:
@@ -128,16 +146,17 @@ def manifests(skills: Path) -> list[Path]:
 def index(skills: Path, base: Path | None = None) -> list[dict]:
     result = []
     names = set()
+    resolved_base = None
     for path in manifests(skills):
-        if ".system" in path.parts or any(".bak." in part for part in path.parts):
-            continue
         text = path.read_text(encoding="utf-8-sig")
         values, body = parse_metadata(text)
         if values["name"] in names:
             raise ValueError(f"duplicate skill name: {values['name']}")
         names.add(values["name"])
         folder = path.parent.resolve()
-        stored = os.path.relpath(folder, base.resolve()).replace("\\", "/") if base else str(folder)
+        if base and resolved_base is None:
+            resolved_base = base.resolve()
+        stored = os.path.relpath(folder, resolved_base).replace("\\", "/") if resolved_base else str(folder)
         canonical = text.encode("utf-8")
         result.append({
             **values, "path": stored,
@@ -155,8 +174,6 @@ def audit(skills: Path) -> dict:
     rows, errors = [], []
     bodies = defaultdict(list)
     for path in manifests(skills):
-        if ".system" in path.parts or any(".bak." in part for part in path.parts):
-            continue
         try:
             values, body = metadata(path)
         except (ValueError, UnicodeError) as exc:

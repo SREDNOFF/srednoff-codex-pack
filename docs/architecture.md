@@ -21,11 +21,11 @@ flowchart LR
 
 ## Ownership Boundaries
 
-| Layer | Files | Ownership | Loaded by default |
+| Layer | Files | Ownership | Loading or use |
 |---|---|---|---|
 | Entrypoint | `AGENTS.md` | Public core | Yes |
 | Reference rules | `.agent/*.md` | Public core | Only when relevant |
-| Skills | `.codex/skills/*/SKILL.md` | Public core | Selector-chosen only |
+| Skills | `.codex/skills`, passive library, `.agents/skills` | Public core and native project skills | Compact selection; native discovery is not exclusive |
 | Kernel | `.codex/skills/quality-cost-skill-kernel/references/core-3000-capabilities.json` | Script-only public catalog | No |
 | Runtime scripts | `scripts/*.ps1`, `scripts/*.sh` | Public core | Called by workflow |
 | Profiles | `profiles/` | Public defaults and examples | Metadata only |
@@ -39,7 +39,9 @@ flowchart LR
 2. The status script verifies project files, skill index, kernel size, and selector availability.
 3. Substantial work runs `srednoff-os-mode-router.ps1`, `srednoff-os-domain-router.ps1`, and `select-quality-cost-capabilities.ps1`.
 4. The selector returns a compact set of capabilities and mapped skills.
-5. Codex reads only relevant `SKILL.md` files.
+5. Codex reads selected and task-relevant `SKILL.md` files. Earlier native entries and configured discovery scopes remain possible.
+
+Compact discovery retains four public anchors and user-owned active overrides; it does not erase existing chat context.
 
 The 4500-record kernel stays script-only. Loading it into model context is a bug unless the task is explicitly auditing the catalog.
 

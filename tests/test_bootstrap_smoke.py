@@ -173,6 +173,18 @@ class BootstrapTests(unittest.TestCase):
                     self.assertEqual({p.relative_to(project) for p in project.rglob("*") if p.is_dir()}, before_dirs)
                     self.assertIn(expected, result.stdout + result.stderr)
 
+    def test_named_ancestors_do_not_filter_project_catalog(self):
+        for kind in self.available_init_commands():
+            with self.subTest(kind=kind):
+                project = self.root / "workspace.bak.2026" / ".system" / (kind + " проект")
+                self.run_init_kind(kind, project)
+                self.assert_compact(project / ".codex/skills", project / ".codex/skill-index.json")
+                library = project / ".codex/srednoff-os/library"
+                reference = Path("python-async-await-patterns/references/THIRD_PARTY_NOTICES.md")
+                self.assertEqual((library / reference).read_bytes(), (REPO / ".codex/skills" / reference).read_bytes())
+                self.assertTrue((project / ".agent/skill-profile.json").is_file())
+                self.run_init_kind(kind, project)
+
     def test_existing_unrelated_legacy_skill_is_preserved(self):
         for kind in self.available_init_commands():
             with self.subTest(kind=kind):

@@ -157,6 +157,29 @@ class ProgrammingExamplesTests(unittest.TestCase):
             str(SKILLS / 'storybook-interaction-tests/references/controlled_state_model.test.cjs')])
         self.assert_tap(output, 4)
 
+    def test_typescript_api_contract_runtime_mutation_controls(self):
+        node = self.node((22, 6))
+        fixture = SKILLS / 'typescript-strictness-migration/references/api_type_contract.ts'
+        self.run_example([node, '--experimental-strip-types', str(fixture)])
+        # Ensure runtime evidence covers both a valid failed variant and the
+        # integer invariant; compiling the type union alone proves neither.
+        original = fixture.read_text(encoding='utf-8')
+        mutations = (
+            ('return { kind: "failed", data: { code: data.code } };',
+             'return undefined;', 'valid failed event lost'),
+            (' && Number.isInteger(data.code)', '', 'invalid event admitted'),
+        )
+        for before, after, diagnostic in mutations:
+            with self.subTest(mutation=before), tempfile.TemporaryDirectory() as directory:
+                self.assertEqual(original.count(before), 1, 'review mutation after fixture refactor')
+                candidate = Path(directory) / fixture.name
+                candidate.write_text(original.replace(before, after, 1), encoding='utf-8')
+                result = subprocess.run([node, '--experimental-strip-types', str(candidate)],
+                                        cwd=directory, stdin=subprocess.DEVNULL, capture_output=True,
+                                        text=True, encoding='utf-8', errors='replace', timeout=60)
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn(diagnostic, result.stderr)
+
     def test_typescript_optional_index_runtime(self):
         node = self.node((22, 6))
         self.run_example([node, '--experimental-strip-types',

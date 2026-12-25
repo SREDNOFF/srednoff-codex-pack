@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Keep compact selector read paths consistent with explicit matches, retaining
+  the existing twelve-path limit and reporting omissions.
+- Scope catalog exclusions to the actual skill and discovery roots so parent
+  workspace names do not hide valid manifests or their resources; resolve the
+  index base once and preserve the portable output.
+- Exercise valid and invalid TypeScript failure-event payloads and verify that
+  two fixture mutations fail at runtime. Require named Rust test execution and
+  a consistent libtest summary instead of reporting success on zero tests.
+- Document reviewed project refresh, the distinction between compact selection
+  and native discovery, and the complete portable CI command list.
+
 - Preflight the prospective project skill catalog before copying a template;
   preserve unrelated valid local manifests.
 - Reuse one resolved path and one manifest read per discovery candidate;

@@ -64,6 +64,26 @@ def go_test_evidence(output, expected):
     return evidence
 
 
+def rust_test_evidence(output, expected):
+    running = re.findall(r"^running (\d+) tests?[ \t]*$", output, re.MULTILINE)
+    results = re.findall(r"^test ([^\r\n]+?) \.\.\. (ok|FAILED|ignored(?:, [^\r\n]+)?)[ \t]*$", output, re.MULTILINE)
+    summaries = re.findall(r"^test result: (ok|FAILED)\. (\d+) passed; (\d+) failed; (\d+) ignored; "
+                           r"(\d+) measured; (\d+) filtered out(?:; finished in [0-9.]+s)?;?[ \t]*$", output, re.MULTILINE)
+    invalid = {"status": "FAIL", "reason": "missing or inconsistent Rust libtest execution evidence"}
+    if running != ["1"] or len(results) != 1 or results[0][0] != expected or len(summaries) != 1:
+        return invalid
+    status, *raw_counts = summaries[0]
+    passed, failed, ignored, measured, filtered = map(int, raw_counts)
+    result = results[0][1]
+    if status != "ok" or failed or measured or filtered or passed + ignored != 1:
+        return invalid
+    if result.startswith("ignored") and ignored == 1:
+        return {"status": "BLOCKED", "reported_tests": 1, "reason": "Rust reported an ignored test"}
+    if result == "ok" and passed == 1:
+        return {"status": "PASS", "reported_tests": 1, "observed_passes": 1}
+    return invalid
+
+
 def run_examples(package, seconds, go=None, typescript_js=None):
     findings = {}
     roots = (package / ".codex/skills", package / ".codex/srednoff-os/library",
@@ -79,7 +99,7 @@ def run_examples(package, seconds, go=None, typescript_js=None):
     def blocked(name, reason):
         findings[name] = {"status": "BLOCKED", "reason": reason}
 
-    def check(name, command, scratch, env=None, *, expected_tests=None, expected_tap_tests=None, expected_go_tests=None):
+    def check(name, command, scratch, env=None, *, expected_tests=None, expected_tap_tests=None, expected_go_tests=None, expected_rust_test=None):
         try:
             result = subprocess.run(command, cwd=scratch, env=env, timeout=seconds,
                                     stdin=subprocess.DEVNULL, capture_output=True, text=True,
@@ -124,6 +144,9 @@ def run_examples(package, seconds, go=None, typescript_js=None):
             elif expected_go_tests is not None:
                 findings[name]["expected_tests"] = len(expected_go_tests)
                 findings[name].update(go_test_evidence(result.stdout, expected_go_tests))
+            elif expected_rust_test is not None:
+                findings[name]["expected_tests"] = 1
+                findings[name].update(rust_test_evidence(result.stdout, expected_rust_test))
             return findings[name]["status"] == "PASS"
         except (OSError, subprocess.TimeoutExpired) as exc:
             findings[name] = {"status": "FAIL", "reason": type(exc).__name__}
@@ -245,7 +268,8 @@ def run_examples(package, seconds, go=None, typescript_js=None):
         if rustc:
             binary = str(Path(scratch) / ("ownership" + suffix))
             if check("rust-compile", [rustc, "--test", fixture(debugger, "rust_ownership.rs"), "-o", binary], scratch):
-                check("rust", [binary], scratch)
+                check("rust", [binary, "--format", "pretty"], scratch,
+                      expected_rust_test="borrow_or_move_depends_on_the_work_lifetime")
             else:
                 blocked("rust", "Rust compilation failed")
         else:
