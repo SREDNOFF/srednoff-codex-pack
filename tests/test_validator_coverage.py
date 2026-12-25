@@ -127,6 +127,39 @@ class ExampleCoverageTest(unittest.TestCase):
                 self.assertEqual(len(go_commands), 2)
                 self.assertTrue(all("-json" in command and "-count=1" in command for command in go_commands))
 
+    def test_rust_zero_exit_requires_exact_named_execution_evidence(self):
+        name = "borrow_or_move_depends_on_the_work_lifetime"
+        good = (f"running 1 test\ntest {name} ... ok\n\n"
+                "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n")
+        zero = ("running 0 tests\n\n"
+                "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n")
+        ignored = good.replace("... ok", "... ignored, fixture reason").replace("1 passed", "0 passed").replace("0 ignored", "1 ignored")
+        cases = ((good, "PASS"), (good.replace("; finished in 0.00s", ""), "PASS"),
+                 (zero, "FAIL"), (ignored, "BLOCKED"), ("", "FAIL"),
+                 (good.replace(name, "wrong_test"), "FAIL"),
+                 (good + good.split("\n\n")[1], "FAIL"),
+                 (ignored.replace("ignored, fixture reason", "ok"), "FAIL"),
+                 (good.replace("0 filtered out", "1 filtered out"), "FAIL"))
+        for output, status in cases:
+            with self.subTest(output=output):
+                examples = self.example_runner()
+                original_run = examples.subprocess.run
+                runtime = []
+                def complete(command, **kwargs):
+                    if command[0] == "/fake/rustc":
+                        return subprocess.CompletedProcess(command, 0, "", "")
+                    if Path(command[0]).stem == "ownership":
+                        runtime.append(command)
+                        return subprocess.CompletedProcess(command, 0, output, "")
+                    return original_run(command, **kwargs)
+                with patch.object(examples.shutil, "which", side_effect=lambda n: "/fake/rustc" if n == "rustc" else None), \
+                     patch.object(examples.subprocess, "run", side_effect=complete):
+                    findings = examples.run_examples(ROOT, 30)
+                self.assertEqual(findings["rust"]["status"], status, findings["rust"])
+                self.assertEqual(findings["rust"].get("observed_passes"), 1 if status == "PASS" else None)
+                self.assertEqual(len(runtime), 1)
+                self.assertEqual(runtime[0][-2:], ["--format", "pretty"])
+
     def test_typescript_compiler_requires_version_and_honors_explicit_choice(self):
         for explicit, have_node, compiler_version, expected in (
                 (False, False, "unrelated tool", "BLOCKED"),

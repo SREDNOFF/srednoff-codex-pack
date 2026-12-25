@@ -31,14 +31,19 @@ Public files must not contain:
 - hardcoded private paths beyond documented examples;
 - production credentials.
 
-## Old Session Sync
+## Existing project refresh
 
-Existing Codex project folders can be synchronized with:
+Use the [reviewed project upgrade](../RELEASE.md#upgrade) for an existing
+managed project. From the target package checkout, with `PREVIOUS` set to the
+exact prior public distribution, preview the project upgrade:
 
-```powershell
-$CodexHome = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME '.codex' }
-& (Join-Path $CodexHome 'scripts\sync-codex-skills-to-projects.ps1') -ProjectPath "<project-path>" -IncludeScripts
+```bash
+python3 scripts/update_installed_library.py --package . --previous-package PREVIOUS --home "<project-path>" --project-installation
 ```
 
-Sync must not delete project files. If a target file exists and differs, the scripts create timestamped backups. Review the script and target path before running it, and follow your environment's approved execution procedure if restricted.
-
+On Windows, use `python` in place of `python3`. Review conflicts and back up the project before applying the reviewed upgrade.
+The legacy sync wrapper creates timestamped backups but copies differing files
+over existing versions; it is not a three-way upgrade. Its `-TemplateRoot`
+defaults to `$HOME/.codex/templates/codex-md-os`, even with a custom
+`CODEX_HOME`. Open a fresh Codex session after verification; prior context may
+remain in an existing chat.

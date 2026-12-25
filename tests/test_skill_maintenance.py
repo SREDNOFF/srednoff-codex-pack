@@ -133,6 +133,28 @@ class MaintenanceTests(unittest.TestCase):
         self.assertTrue(result["duplicates"][0]["identical"])
         self.assertNotIn(str(self.root), json.dumps(result))
 
+    def test_discovery_ignores_only_reserved_components_inside_roots(self):
+        workspace = self.root / "workspace.bak.2026" / ".system" / "__pycache__" / "кабинет"
+        first, second = workspace / "one", workspace / "two"
+        first_manifest = self.skill(first)
+        second_manifest = self.skill(second)
+        for name in (".system", "old.bak.copy", "__pycache__"):
+            ignored = first / name / "SKILL.md"
+            ignored.parent.mkdir()
+            ignored.write_text("Ignored obsolete manifest", encoding="utf-8")
+        result = subprocess.run([sys.executable, str(catalog.ROOT / "scripts/skill_maintenance.py"),
+                                 "discovery", "--root", str(first), "--root", str(second),
+                                 "--root", str(first_manifest.parent)], capture_output=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual((report["manifests"], report["unique_names"], report["duplicate_names"]), (2, 1, 1))
+        self.assertEqual(report["errors"], [])
+        self.assertTrue(report["duplicates"][0]["identical"])
+        self.assertNotIn(str(workspace), json.dumps(report, ensure_ascii=False))
+        paths = maintenance.discovery([first, second, first_manifest.parent], include_paths=True)
+        copies = paths["duplicates"][0]["copies"]
+        self.assertEqual({row["path"] for row in copies}, {str(first_manifest), str(second_manifest)})
+
     def test_overlapping_discovery_roots_do_not_double_count(self):
         self.skill(self.root)
         result = maintenance.discovery([self.root, self.root / "test-skill"])

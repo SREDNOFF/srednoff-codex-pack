@@ -31,7 +31,19 @@ function compilerOnly() {
 
 const valid = decode(JSON.parse('{"kind":"sent","data":{"id":"a"}}'));
 if (valid?.kind !== "sent" || valid.data.id !== "a") throw Error("valid event lost");
-for (const input of [null, { kind: "sent", data: { code: 500 } }, { kind: "failed", data: { code: "500" } }]) {
+for (const code of [0, 500]) {
+  const failed = decode(JSON.parse(JSON.stringify({ kind: "failed", data: { code } })));
+  if (failed?.kind !== "failed" || failed.data.code !== code) throw Error("valid failed event lost");
+}
+for (const input of [
+  null,
+  { kind: "sent", data: { code: 500 } },
+  { kind: "failed", data: { code: "500" } },
+  { kind: "failed", data: { code: 1.5 } },
+  { kind: "failed", data: { code: NaN } },
+  { kind: "failed", data: { code: Infinity } },
+  { kind: "unknown", data: { code: 500 } },
+]) {
   if (decode(input) !== undefined) throw Error("invalid event admitted");
 }
 if (fallbackFor(["small", "large"] as const, "large") !== "large") throw Error("fallback lost");

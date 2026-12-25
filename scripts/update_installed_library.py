@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import shutil
 
-from skill_catalog import DISCOVERY_ANCHORS, index, metadata, save_json
+from skill_catalog import DISCOVERY_ANCHORS, index, is_discovery_candidate, metadata, save_json
 
 ROOTS = (".agent", ".codex/skills", ".codex/srednoff-os", "scripts", "evals",
          "profiles", "policies", "registry", "integrations", "bundles", "agents", "docs")
@@ -89,7 +89,7 @@ def validate_planned_manifests(root: Path, operations: list[tuple[Path, Path]]) 
                           path.is_relative_to(directory))
         found = set()
         for path in sorted(candidates):
-            if ".system" in path.parts or any(".bak." in part for part in path.parts):
+            if not is_discovery_candidate(path, directory):
                 continue
             try:
                 name = metadata(planned.get(path, path))[0]["name"]
