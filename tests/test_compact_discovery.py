@@ -46,6 +46,15 @@ class CompactTests(unittest.TestCase):
         self.assertTrue((self.active / "owned-skill/SKILL.md").exists())
         self.assertIsNone(catalog.passive_library(self.active))
 
+    def test_compact_audit_accepts_legacy_passive_layout(self):
+        self.apply()
+        folder = self.home / "srednoff-os/library/agentic-seo-skill"
+        folder.mkdir()
+        (folder / "SKILL.md").write_text("---\nname: seo\ndescription: Legacy layout.\n---\n# Example\n", encoding="utf-8")
+        report = catalog.audit(self.active)
+        self.assertEqual(report["errors"], [])
+        self.assertEqual({row["name"] for row in report["records"]}, {"owned-skill", "seo"})
+
     def test_custom_workflow_remains_active_and_wins(self):
         local = self.active / "owned-skill/SKILL.md"
         local.write_text(local.read_text() + "\nprivate extension")

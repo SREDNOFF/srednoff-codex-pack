@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- Route leading explicit Pyright checking requests to the Python typing skill; preserve
+  documentation, quoted-text, package-version and mixed test-workflow controls.
+
+- Rehearse local API idempotency across the transaction failure window and lost
+  response; demonstrate the duplicate effect from a split commit.
+- Strengthen backend partial-batch retry selection with multiple eligible items
+  and per-item budgets; reject two actual local mutation controls.
+- Require all 15 named cross-language JSON vectors exactly once, with real
+  truncated and duplicated inventory controls in both Python and Node.
+- Quote printed Bash initialization commands and aliases for installation paths
+  with spaces and apostrophes; document unconfirmed legacy discovery status.
+- Reuse the audit's relative-path calculation and body-word count while
+  preserving the structural report (including legacy passive layouts).
+
 - Keep compact selector read paths consistent with explicit matches, retaining
   the existing twelve-path limit and reporting omissions.
 - Scope catalog exclusions to the actual skill and discovery roots so parent

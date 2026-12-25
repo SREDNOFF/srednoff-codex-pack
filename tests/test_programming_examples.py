@@ -1,5 +1,6 @@
 """Run reviewed ordinary synthetic programming examples in disposable local directories."""
 from pathlib import Path
+import json
 import re
 import shutil
 import subprocess
@@ -46,7 +47,26 @@ class ProgrammingExamplesTests(unittest.TestCase):
             self.python_example('example', 'example.py', 1)
 
     def test_backend_partial_batch(self):
-        self.python_example('backend-engineer-agent', 'test_partial_batch.py', 3)
+        self.python_example('backend-engineer-agent', 'test_partial_batch.py', 4)
+
+    def test_backend_partial_batch_mutation_controls(self):
+        fixture = SKILLS / 'backend-engineer-agent/references/test_partial_batch.py'
+        original = fixture.read_text(encoding='utf-8')
+        before = 'attempts[key] < max_attempts]'
+        self.assertEqual(original.count(before), 1, 'review mutation after fixture refactor')
+        mutations = (
+            before + '[:1]',
+            'attempts[next(iter(outcomes))] < max_attempts]',
+        )
+        for replacement in mutations:
+            with self.subTest(mutation=replacement), tempfile.TemporaryDirectory() as directory:
+                candidate = Path(directory) / fixture.name
+                candidate.write_text(original.replace(before, replacement, 1), encoding='utf-8')
+                result = subprocess.run([sys.executable, '-B', str(candidate)], cwd=directory,
+                                        stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                                        encoding='utf-8', errors='replace', timeout=60)
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn('FAIL: test_multiple_retryable_items_use_individual_budgets', result.stderr)
 
     def test_refactor_contract(self):
         self.python_example('refactoring-coach-agent', 'test_refactor_contract.py', 4)
@@ -81,6 +101,9 @@ class ProgrammingExamplesTests(unittest.TestCase):
     def test_property_examples(self):
         self.python_example('property-based-testing', 'stable_unique_property_test.py', 2)
 
+    def test_api_idempotency_transaction(self):
+        self.python_example('api-interface-design', 'test_idempotency_transaction.py', 3)
+
     def test_contract_interaction(self):
         self.python_example('api-contract-test-generator', 'category_interaction_test.py', 2)
 
@@ -92,6 +115,27 @@ class ProgrammingExamplesTests(unittest.TestCase):
         output = self.run_example([node, '--test', '--test-reporter=tap',
             str(SKILLS / 'cross-language-test-gate/references/json_value_vectors.test.mjs')])
         self.assert_tap(output, 2)
+
+    def reject_changed_vector_inventory(self, filename, command):
+        source = SKILLS / 'cross-language-test-gate/references'
+        vectors = json.loads((source / 'json_value_vectors.json').read_text(encoding='utf-8'))
+        zero = next(row for row in vectors if row['id'] == 'zero')
+        for changed in ([zero], vectors + [zero]):
+            with self.subTest(vectors=len(changed)), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                candidate = root / filename
+                candidate.write_bytes((source / filename).read_bytes())
+                (root / 'json_value_vectors.json').write_text(json.dumps(changed), encoding='utf-8')
+                result = subprocess.run([*command, str(candidate)], cwd=root, stdin=subprocess.DEVNULL,
+                                        capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=60)
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn('shared vector inventory changed', result.stdout + result.stderr)
+
+    def test_cross_language_python_rejects_changed_vector_inventory(self):
+        self.reject_changed_vector_inventory('json_value_vectors_test.py', [sys.executable, '-B'])
+
+    def test_cross_language_node_rejects_changed_vector_inventory(self):
+        self.reject_changed_vector_inventory('json_value_vectors.test.mjs', [self.node((20, 0)), '--test', '--test-reporter=tap'])
 
     def test_partial_setup_cleanup(self):
         self.python_example('pytest-fixtures-and-parametrization', 'partial_setup_cleanup_test.py', 2)

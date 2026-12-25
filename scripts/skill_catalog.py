@@ -181,8 +181,10 @@ def audit(skills: Path) -> dict:
             continue
         name, description = values["name"], values["description"]
         findings = []
-        folder_base = skills if path.is_relative_to(skills) else passive_library(skills)
-        relative_folder = path.parent.relative_to(folder_base).as_posix()
+        try:
+            relative_folder = path.parent.relative_to(skills).as_posix()
+        except ValueError:
+            relative_folder = path.parent.relative_to(passive_library(skills)).as_posix()
         if path.parent.name != name and LEGACY_LAYOUTS.get(relative_folder) != name:
             errors.append({"skill": name, "issue": "directory/frontmatter mismatch"})
         if re.search(r"\[TODO|\[TBD|TODO:", body + description):
@@ -197,7 +199,8 @@ def audit(skills: Path) -> dict:
                 "1. Restate the user outcome, target quality level, constraints, and definition of done.",
                 "1. Confirm the business outcome, owner, source data, constraints, and success metric.")):
             findings.append("generic-template")
-        if len(body.split()) > 1200:
+        body_words = len(body.split())
+        if body_words > 1200:
             findings.append("large-entrypoint")
         # Ignore code samples, which can legitimately show placeholder links.
         prose = re.sub(r"```.*?```", "", body, flags=re.S)
@@ -212,7 +215,7 @@ def audit(skills: Path) -> dict:
         bodies[hashlib.sha256(normalized.encode()).hexdigest()].append(name)
         rows.append({
             "name": name, "description_chars": len(description),
-            "body_words": len(body.split()), "findings": findings,
+            "body_words": body_words, "findings": findings,
             "validation": "structural-only",
         })
     if not rows and not errors:
