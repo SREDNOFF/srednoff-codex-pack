@@ -69,6 +69,74 @@ class ExampleCoverageTest(unittest.TestCase):
                 self.assertEqual(cases["go-fuzz-seeds"]["status"], "FAIL")
                 self.assertEqual(cases["go"]["diagnostic"], "test failed")
 
+    def test_typescript_compiler_requires_version_and_honors_explicit_choice(self):
+        for explicit, have_node, compiler_version, expected in (
+                (False, False, "unrelated tool", "BLOCKED"),
+                (False, False, "Version 5.3.2", "BLOCKED"),
+                (True, False, "Version 5.4.0", "FAIL"),
+                (True, True, "hello", "FAIL"),
+                (True, True, "Version 5.3.2", "FAIL")):
+            with self.subTest(explicit=explicit, have_node=have_node, compiler_version=compiler_version):
+                examples = self.example_runner()
+                original_run = examples.subprocess.run
+                def which(name):
+                    return "/fake/tsc" if name == "tsc" else "/fake/node" if name == "node" and have_node else None
+                def version(command, **_kwargs):
+                    return "v24.24.0" if command == ["/fake/node", "--version"] else compiler_version
+                def complete(command, **kwargs):
+                    if command[0] in ("/fake/tsc", "/fake/node"):
+                        return subprocess.CompletedProcess(command, 0, "", "")
+                    return original_run(command, **kwargs)
+                with patch.object(examples.shutil, "which", side_effect=which), \
+                     patch.object(examples.subprocess, "check_output", side_effect=version), \
+                     patch.object(examples.subprocess, "run", side_effect=complete) as run:
+                    cases = examples.run_examples(ROOT, 30, typescript_js="/fake/compiler.js" if explicit else None)
+                self.assertEqual(cases["typescript-compiler"]["status"], expected)
+                self.assertFalse(any(c.args[0][0] == "/fake/tsc" or "/fake/compiler.js" in c.args[0]
+                                     for c in run.call_args_list))
+
+    def test_typescript_compiler_requires_negative_type_control(self):
+        for explicit in (False, True):
+            for negative_exit, negative_output, positive_exit, expected in (
+                    (0, "", 0, "FAIL"),
+                    (1, "unrelated compiler failure", 0, "FAIL"),
+                    (1, "typecheck-negative.ts(1,7): error TS2322: Type mismatch", 0, "PASS"),
+                    (2, "typecheck-negative.ts(1,7): error TS2322: Type mismatch", 1, "FAIL")):
+                with self.subTest(explicit=explicit, negative_exit=negative_exit, negative_output=negative_output,
+                                  positive_exit=positive_exit):
+                    examples = self.example_runner()
+                    original_run = examples.subprocess.run
+                    compiler = ["/fake/node", "/fake/compiler.js"] if explicit else ["/fake/tsc"]
+                    def which(name):
+                        return "/fake/tsc" if name == "tsc" else "/fake/node" if name == "node" else None
+                    def version(command, **_kwargs):
+                        return "v24.24.0" if command == ["/fake/node", "--version"] else "Version 5.4.1"
+                    commands = []
+                    def complete(command, **kwargs):
+                        if command[:len(compiler)] == compiler:
+                            commands.append(command)
+                            if command[-1].endswith("typecheck-negative.ts"):
+                                self.assertIn('"not a number"', Path(command[-1]).read_text(encoding="utf-8"))
+                                return subprocess.CompletedProcess(command, negative_exit, negative_output, "")
+                            return subprocess.CompletedProcess(command, positive_exit, "", "fixture failed" if positive_exit else "")
+                        if command[0] == "/fake/node":
+                            return subprocess.CompletedProcess(command, 0, "", "")
+                        return original_run(command, **kwargs)
+                    with patch.object(examples.shutil, "which", side_effect=which), \
+                         patch.object(examples.subprocess, "check_output", side_effect=version), \
+                         patch.object(examples.subprocess, "run", side_effect=complete):
+                        cases = examples.run_examples(ROOT, 30, typescript_js="/fake/compiler.js" if explicit else None)
+                    case = cases["typescript-compiler"]
+                    self.assertEqual(case["status"], expected)
+                    good_negative = negative_exit in (1, 2) and "TS2322" in negative_output
+                    self.assertEqual(case["negative_control"], "PASS" if good_negative else "FAIL")
+                    self.assertEqual(len(commands), 2 if good_negative else 1)
+                    self.assertTrue(commands[0][-1].endswith("typecheck-negative.ts"))
+                    self.assertIn("--strict", commands[0])
+                    self.assertIn("--noEmit", commands[0])
+                    if good_negative:
+                        self.assertTrue(commands[1][-1].endswith("api_type_contract.ts"))
+
     def test_python_runtime_paths_mocked_without_other_compilers(self):
         for minor in (12, 13):
             with self.subTest(minor=minor):

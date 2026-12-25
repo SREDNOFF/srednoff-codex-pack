@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Require compiler identity and a rejected invalid TypeScript control before
+  recording positive compiler validation; enforce complete unique TAP summaries.
+- Demonstrate mixed-direction keyset pagination against local in-memory SQLite
+  and verify it reaches the final empty page without repeating a row.
+- Add offline scoring for prerecorded ordinary routing previews with separate
+  exact, recall, mixed, exclusion and coverage diagnostics.
+
+- Keep catalog and maintenance JSON stdout parseable; reject empty audits and
+  freshness checks that have no artifact to compare.
+
 - Reject unrecognized installed discovery markers before planning an update;
   preserve explicit legacy mode-only markers for compatibility.
 - Require exact TAP evidence for optional Node test fixtures, and demonstrate

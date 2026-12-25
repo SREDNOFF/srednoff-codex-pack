@@ -50,6 +50,22 @@ GitHub Actions runs on Windows and Ubuntu. Consult the [workflow](../.github/wor
 
 A successful optional engineering-example step may still report `PARTIAL` or `BLOCKED` individual checks, and either unittest suite can legitimately skip checks for missing tooling or platform prerequisites. Check logs before claiming that a specific example or runtime passed. None of these steps invokes a coding model benchmark.
 
+## Machine-readable Catalog Evidence
+
+With no `--output`, `python scripts/skill_catalog.py index`, `audit` (including
+`--summary`), and the `skill_maintenance.py` actions emit one JSON document on
+stdout when they compute a result. Redirect that stream or parse it directly.
+JSON stdout uses ASCII escapes so Unicode data round-trips through legacy
+console code pages; file artifacts remain UTF-8. Operational failures may print
+a diagnostic instead of JSON. A structural audit with findings classified
+as errors still emits its JSON report and exits nonzero; an empty catalog is
+not a clean audit. Nonzero exit status must not be discarded by automation.
+
+For freshness checks, pass `--check --output <existing-artifact>` to catalog
+index/audit and maintenance commands; this does not rewrite the artifact.
+The profile command retains its default `.agent/skill-profile.json` output,
+and file-output/check modes still report a human-readable success line.
+
 ## Local Selector Timing
 
 Measure selector implementation changes separately from model benchmarks. Compare revisions on the same host and Python version with the same public catalog, skill metadata, synthetic project fixture, brief set, budget, selection limit and scan mode. For cold-process timing, launch each sample in a new interpreter; this does not imply a cold operating-system cache. For warm timing, load each revision once and run the same briefs in process after an untimed warm-up. Alternate revisions, record the number of samples and selector calls, and report median and range for each mode separately. If instrumenting internal functions, report call counts separately from uninstrumented timing.

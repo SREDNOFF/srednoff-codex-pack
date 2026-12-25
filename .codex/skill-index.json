@@ -3154,8 +3154,8 @@
     "description": "Use this skill for SQL query plans, indexes, N+1s, pagination, transactions, performance bottlenecks.",
     "path": ".codex/skills/sql-query-plan-optimizer",
     "has_openai_yaml": true,
-    "skill_md_bytes": 2365,
-    "content_sha256": "390aa90821dfd79d945e900df86370fa69f6781aac4b6e00ec42570a854ca340",
+    "skill_md_bytes": 2777,
+    "content_sha256": "443480cdf3b252e1fb4e788f0e743186eb94c2fb9ce47556a6dc482b87637820",
     "instruction_tier": "workflow"
   },
   {

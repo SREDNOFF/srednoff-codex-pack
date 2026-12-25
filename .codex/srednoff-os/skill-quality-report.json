@@ -2458,7 +2458,7 @@
     {
       "name": "sql-query-plan-optimizer",
       "description_chars": 101,
-      "body_words": 288,
+      "body_words": 360,
       "findings": [],
       "validation": "structural-only"
     },
