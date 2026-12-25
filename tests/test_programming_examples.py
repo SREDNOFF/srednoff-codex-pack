@@ -120,13 +120,68 @@ class ProgrammingExamplesTests(unittest.TestCase):
 
     def test_node_local_package_exports(self):
         node = self.node((18, 0))
-        self.run_example([node, str(SKILLS / 'monorepo-boundary-architecture/references/exports-fixture/test_exports.mjs')])
+        output = self.run_example([node, str(SKILLS / 'monorepo-boundary-architecture/references/exports-fixture/test_exports.mjs')])
+        marker = 'Public package export resolves; private package subpath is rejected.'
+        self.assertEqual(output.splitlines().count(marker), 1, output)
+
+    def test_node_local_package_exports_requires_completion_marker(self):
+        with patch.object(self, 'node', return_value='/fake/node'):
+            for output in ('', 'Unrelated successful output\n',
+                           'Public package export resolves; private package subpath is rejected.\n' * 2):
+                with self.subTest(output=output), patch.object(self, 'run_example', return_value=output):
+                    with self.assertRaises(AssertionError):
+                        self.test_node_local_package_exports()
+
+    def test_node_local_package_exports_mutation_controls(self):
+        node = self.node((18, 0))
+        fixture = SKILLS / 'monorepo-boundary-architecture/references/exports-fixture'
+        marker = 'Public package export resolves; private package subpath is rejected.'
+        for mutation, diagnostic in (('missing-private', 'ERR_MODULE_NOT_FOUND'),
+                                     ('exported-private', 'Missing expected rejection')):
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory) / 'exports-fixture'
+                shutil.copytree(fixture, root)
+                if mutation == 'missing-private':
+                    (root / 'private.mjs').unlink()
+                else:
+                    package = root / 'package.json'
+                    manifest = json.loads(package.read_text(encoding='utf-8'))
+                    manifest['exports']['./private.mjs'] = './private.mjs'
+                    package.write_text(json.dumps(manifest), encoding='utf-8')
+                result = subprocess.run([node, str(root / 'test_exports.mjs')], cwd=root,
+                                        stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                                        encoding='utf-8', errors='replace', timeout=60)
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn(diagnostic, result.stderr)
+                self.assertNotIn(marker, result.stdout)
 
     def test_workspace_boundaries_model(self):
         self.python_example('monorepo-boundary-architecture', 'test_workspace_boundaries.py', 2)
 
+    def test_transitive_build_cache(self):
+        self.python_example('monorepo-boundary-architecture', 'test_transitive_build_cache.py', 3)
+
     def test_backfill_revision(self):
-        self.python_example('database-schema-migration-auditor', 'test_backfill_revision.py', 2)
+        self.python_example('database-schema-migration-auditor', 'test_backfill_revision.py', 3)
+
+    def test_backfill_revision_mutation_controls(self):
+        fixture = SKILLS / 'database-schema-migration-auditor/references/test_backfill_revision.py'
+        original = fixture.read_text(encoding='utf-8')
+        mutations = (
+            ('new_value IS NULL', 'COALESCE(new_value, 0) = 0'),
+            ('(observed_value, record_id, observed_revision)',
+             '(observed_value or None, record_id, observed_revision)'),
+        )
+        for before, after in mutations:
+            with self.subTest(mutation=after), tempfile.TemporaryDirectory() as directory:
+                self.assertEqual(original.count(before), 1, 'review mutation after fixture refactor')
+                candidate = Path(directory) / fixture.name
+                candidate.write_text(original.replace(before, after, 1), encoding='utf-8')
+                result = subprocess.run([sys.executable, '-B', str(candidate)], cwd=directory,
+                                        stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                                        encoding='utf-8', errors='replace', timeout=60)
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn('FAIL: test_zero_backfill_persists_and_replay_is_a_noop', result.stderr)
 
     def test_keyset_pagination(self):
         self.python_example('sql-query-plan-optimizer', 'test_keyset_pagination.py', 5)

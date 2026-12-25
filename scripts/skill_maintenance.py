@@ -101,6 +101,7 @@ def discovery(roots: list[Path], include_paths: bool = False) -> dict:
     seen = set()
     for root_index, root in enumerate(roots):
         if not root.is_dir():
+            errors.append({"root": root_index, "issue": "discovery root is not an existing directory"})
             continue
         root_resolved = root.resolve()
         for path in sorted(root.rglob("SKILL.md")):

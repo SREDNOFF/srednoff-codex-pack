@@ -877,8 +877,8 @@
     "description": "Review a database migration for data loss, lock duration, backward compatibility, backfill behavior, and rollback feasibility.",
     "path": ".codex/skills/database-schema-migration-auditor",
     "has_openai_yaml": true,
-    "skill_md_bytes": 2135,
-    "content_sha256": "f618f849eceb6978d603faad04759656c2676bafb010314cb9b9024f8e54543d",
+    "skill_md_bytes": 2294,
+    "content_sha256": "51117d1249dc1178c971d20a5863d39fa30f7d1843c1c9d59f205fbda7be2c38",
     "instruction_tier": "workflow"
   },
   {
@@ -1993,8 +1993,8 @@
     "description": "Use this skill for monorepo package boundaries, workspace dependencies, shared libraries, build graph, ownership rules.",
     "path": ".codex/skills/monorepo-boundary-architecture",
     "has_openai_yaml": true,
-    "skill_md_bytes": 2646,
-    "content_sha256": "1f631d5e721c21453a08bf9da468699a03873627aeab4fee8ae444a54fc47bd7",
+    "skill_md_bytes": 2780,
+    "content_sha256": "d66245e2969e17237001a19ba106463feb17fa23ce5fe0cf5ae8168c6caf6282",
     "instruction_tier": "workflow"
   },
   {

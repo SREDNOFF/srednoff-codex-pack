@@ -62,6 +62,20 @@ class ShadowScoringTests(unittest.TestCase):
         self.assertNotIn(rows[0]["brief"], json.dumps(report))
         self.assertEqual(report["planning_only"]["minimum_all_pass_trials"], {"0.9": 29, "0.95": 59, "0.99": 299})
 
+    def test_breakdown_preserves_sorted_groups_and_omits_missing_stratum(self):
+        rows = [fixture("z", "single", [[LABELS[0]]], language="ru", stratum="z"),
+                fixture("none", "negative", excluded=[LABELS[3]], language="mixed"),
+                fixture("a", "multi", [[LABELS[0], LABELS[1]]], language="en", stratum="a")]
+        del rows[1]["stratum"]
+        report = evaluator.evaluate(rows, LABELS, [prediction("a", LABELS[0], LABELS[1]),
+                                                   prediction("z", LABELS[0])])
+        self.assertEqual(list(report["breakdown"]["stratum"]), ["a", "z"])
+        self.assertEqual([group["total"] for group in report["breakdown"]["stratum"].values()], [1, 1])
+        self.assertEqual(report["metrics"]["total"], 3)
+        self.assertEqual(report["metrics"]["invalid"], 1)
+        self.assertEqual([row["id"] for row in report["results"]], ["z", "none", "a"])
+        self.assertEqual(list(report["breakdown"]["language"]), ["en", "mixed", "ru"])
+
     def test_invalid_predictions_remain_in_denominator_never_count_abstention(self):
         ids = ["missing", "malformed", "duplicate-label", "unknown-label", "too-many", "empty"]
         rows = [fixture(case_id, "single", [["csv-workflow"]]) for case_id in ids[:-1]]

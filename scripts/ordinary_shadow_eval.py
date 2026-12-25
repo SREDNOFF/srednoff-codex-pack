@@ -168,9 +168,13 @@ def evaluate(fixtures, labels, predictions, max_selected=4):
     universe = validate_fixtures(fixtures, labels)
     paired = pair_predictions(predictions, {row["id"] for row in fixtures})
     rows = [score_case(row, paired.get(row["id"]), universe, max_selected) for row in fixtures]
-    breakdown = {field: {value: summarize([row for row in rows if row.get(field) == value])
-                         for value in sorted({row[field] for row in rows if field in row})}
-                 for field in ("language", "kind", "stratum")}
+    breakdown = {}
+    for field in ("language", "kind", "stratum"):
+        groups = {}
+        for row in rows:
+            if field in row:
+                groups.setdefault(row[field], []).append(row)
+        breakdown[field] = {value: summarize(groups[value]) for value in sorted(groups)}
     return {"scope": "Pre-recorded ordinary preview labels only; not model quality or entrypoint budget.",
             "max_selected": max_selected, "metrics": summarize(rows), "breakdown": breakdown,
             "results": rows,

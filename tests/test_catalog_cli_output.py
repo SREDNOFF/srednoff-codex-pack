@@ -96,6 +96,27 @@ class CatalogCLIOutputTests(unittest.TestCase):
         self.assertEqual(lock["status"], "PASS")
         self.assertGreater(lock["components"], 0)
 
+    def test_discovery_reports_invalid_explicit_roots_without_discarding_valid_scans(self):
+        missing = self.root / "missing skills"
+        not_directory = self.root / "regular-file"
+        not_directory.write_text("Not a directory", encoding="utf-8")
+        empty = self.root / "empty skills"
+        empty.mkdir()
+        report = json.loads(self.maintenance("discovery", "--root", empty)[0])
+        self.assertEqual((report["manifests"], report["errors"]), (0, []))
+        for invalid in (missing, not_directory):
+            with self.subTest(root=invalid.name):
+                report = json.loads(self.maintenance("discovery", "--root", invalid, code=1)[0])
+                self.assertEqual(report["manifests"], 0)
+                self.assertEqual(report["errors"], [{"root": 0, "issue": "discovery root is not an existing directory"}])
+        report = json.loads(self.maintenance("discovery", "--root", missing,
+            "--root", self.skills, "--root", not_directory, code=1)[0])
+        self.assertEqual((report["manifests"], report["unique_names"]), (1, 1))
+        self.assertEqual([item["root"] for item in report["errors"]], [0, 2])
+        self.assertNotIn(str(self.root), json.dumps(report, ensure_ascii=False))
+        self.assertFalse(missing.exists())
+        self.assertEqual(not_directory.read_text(encoding="utf-8"), "Not a directory")
+
     def test_maintenance_check_without_output_is_a_usage_error(self):
         for action in ("inventory", "discovery", "drift", "upstream-lock"):
             with self.subTest(action=action):

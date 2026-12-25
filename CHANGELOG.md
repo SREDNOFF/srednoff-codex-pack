@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- Reject duplicate fixture JSON keys and nonstandard constants before selector
+  evaluation; maintain BOM compatibility and genuine failing fixture results.
+- Report invalid explicit discovery roots with a nonzero exit while preserving
+  valid partial scans and successful empty directories.
+- Rehearse zero-versus-NULL migration persistence and idempotent restart/replay;
+  reject two real local SQLite fixture mutations.
+- Require package-export fixture existence, matching denial and a completion
+  marker, with missing-file and mistakenly exported-file runtime controls.
+- Rehearse transitive build-cache invalidation and stale consumer artifacts in
+  a synthetic pure workspace graph; verify code-generator configuration inputs.
+- Group offline shadow evaluator rows once per field, preserving exact report
+  order and metrics on large stratified synthetic fixtures.
+
 - Match kernel evaluator project scan bounds to the actual kernel CLI, leaving
   deterministic actual-profile evaluation separate.
 - Preserve expected CLI failure diagnostics on legacy non-Unicode consoles,

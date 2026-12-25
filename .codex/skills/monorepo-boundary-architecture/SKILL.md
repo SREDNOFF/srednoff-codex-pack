@@ -18,7 +18,9 @@ Inventory declared workspace dependencies and public export entrypoints before m
 
 Rehearse a three-package example: app depends on UI, UI depends on shared, and docs is independent. A shared-contract change must invalidate shared, UI and app, not docs. A public UI export is legal; importing its private source from app is not a public contract. Run `python references/test_workspace_boundaries.py` from this skill directory. The fixture models a declared graph and export table only; confirm actual package exports, build cache behavior and affected commands against the pinned workspace/build tool in the real project.
 
-For an actual local Node.js package-exports check, run `node references/exports-fixture/test_exports.mjs` (Node.js 18+, no installation). It imports a self-referenced package's public export and asserts its unexported package subpath is rejected by Node. This verifies package-specifier resolution in that runtime, not enforcement against relative imports, TypeScript aliases, or arbitrary bundler behavior. Validate those boundaries in the real workspace separately.
+Check actual cached artifacts as well as affected tasks: [cache rehearsal](references/transitive-cache-evidence.md).
+
+For an actual local Node.js package-exports check, run `node references/exports-fixture/test_exports.mjs` (Node.js 18+, no installation). It verifies the public export, proves the private file exists by relative import, and checks rejection of that same package subpath. This verifies package-specifier resolution in that runtime, not enforcement against relative imports, TypeScript aliases, or arbitrary bundler behavior. Validate those boundaries in the real workspace separately.
 
 When the repository uses Nx or Turborepo, use the [resolved graph and cache evidence checklist](references/resolved-build-graph.md).
 

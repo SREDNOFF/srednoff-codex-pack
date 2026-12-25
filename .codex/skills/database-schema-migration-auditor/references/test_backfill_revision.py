@@ -59,6 +59,26 @@ class BackfillRevisionTests(unittest.TestCase):
                 self.assertEqual(backfill(restarted, 2, 4, 1), 0)
                 self.assertEqual(restarted.execute(query).fetchall(), expected)
 
+    def test_zero_backfill_persists_and_replay_is_a_noop(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "zero.sqlite3"
+            query = "SELECT id,old_value,new_value,revision FROM items ORDER BY id"
+            with closing(sqlite3.connect(path)) as connection:
+                with connection:
+                    connection.execute("CREATE TABLE items (id INTEGER PRIMARY KEY, old_value INTEGER, "
+                                       "new_value INTEGER, revision INTEGER NOT NULL)")
+                    # A zero needing backfill and a legitimate zero already populated.
+                    connection.executemany("INSERT INTO items VALUES (?, ?, ?, ?)",
+                                           [(1, 0, None, 1), (2, 0, 0, 2)])
+                self.assertEqual(backfill(connection, 1, 0, 1), 1)
+                self.assertEqual(backfill(connection, 2, 0, 2), 0)
+            with closing(sqlite3.connect(path)) as restarted:
+                expected = [(1, 0, 0, 1), (2, 0, 0, 2)]
+                self.assertEqual(restarted.execute(query).fetchall(), expected)
+                self.assertEqual(backfill(restarted, 1, 0, 1), 0)
+                self.assertEqual(backfill(restarted, 2, 0, 2), 0)
+                self.assertEqual(restarted.execute(query).fetchall(), expected)
+
 
 if __name__ == "__main__":
     unittest.main()
