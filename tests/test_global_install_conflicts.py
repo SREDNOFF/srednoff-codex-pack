@@ -66,7 +66,7 @@ class GlobalInstallTests(unittest.TestCase):
                     cwd=self.package, env=self.env, text=True, capture_output=True, timeout=180)
                 self.assertEqual(initialized.returncode, 0, initialized.stdout[-3000:] + initialized.stderr[-3000:])
                 index = json.loads((project / ".codex/skill-index.json").read_text(encoding="utf-8-sig"))
-                self.assertEqual(len(index), 416)
+                self.assertEqual(len(index), 417)
 
     def check_conflicts(self, kind):
         private = self.home / "skills/technical-writer-agent/SKILL.md"
@@ -114,7 +114,7 @@ class GlobalInstallTests(unittest.TestCase):
         self.assertFalse((template_docs / "docs").exists())
         self.assertTrue((template_docs / "validation.md").is_file())
         names = {entry["name"] for entry in json.loads((self.home / "skill-index.json").read_text(encoding="utf-8-sig"))}
-        self.assertEqual(len(names), 417)
+        self.assertEqual(len(names), 418)
         self.assertIn("private-custom-skill", names)
 
     @unittest.skipUnless(BASH, "Bash unavailable")

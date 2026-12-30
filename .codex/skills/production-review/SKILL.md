@@ -28,6 +28,12 @@ From the actual diff, enumerate entrypoints, callers, schemas, jobs, persistence
 
 For a patch confined to an explicit file list, use `python scripts/engineering_evidence.py --project PATH scope --allow relative/path` from the OS package. Scope proves only Git path containment, not that runtime impact is confined to those files. Check backward compatibility at deploy overlap and identify irreversible side effects before recommending rollback.
 
+## Operational recovery evidence (only when material)
+
+If a release changes persistent data, durable jobs, recovery procedures, or an external dependency's failure behavior, bind the ship decision to the exact tested revision and environment. Record any agreed outage and recovery objectives; do not invent targets. Distinguish backup existence from a successful isolated restore, and review whether older consumers can run against the recovered state. For one relevant dependency failure, identify the visible user outcome, bounded retry/fallback, diagnostic signal, and operator response. Mark unavailable recovery evidence explicitly; review alone does not authorize deployment or live fault experiments.
+
+Synthetic acceptance: a new document-renderer job format has a successful backup report but no restore record; a rendering-provider outage has no verified retry outcome. Recovery is unverified, not proven; require a disposable rehearsal or document the blocking evidence gap. Omit this gate for a documentation-only typo with no deployment impact.
+
 ## Severity
 
 Use:

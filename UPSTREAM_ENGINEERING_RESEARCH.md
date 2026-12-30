@@ -61,3 +61,29 @@ redistributed. Restricted C++ guideline text and Trail of Bits reciprocal
 material remain link-only. A matching hash proves identity, not license
 compatibility or legal clearance; unresolved reference-only license fields
 are not permission to redistribute.
+
+## December 30, 2026: Java and AI workflow comparison
+
+Reviewed [ai-engineering-skills](https://github.com/letenkov/ai-engineering-skills/tree/9f0f30eb02becc02e6c19f104e015ffdd016dac2)
+(16 skills, 34 tracked files) against this pack at
+[3c9b4c9](https://github.com/SREDNOFF/srednoff-codex-pack/tree/3c9b4c9fc07ee0fc0e379101b7897dcbef853915).
+The donor tree had no license or explicit reuse grant. **Reference-only;
+zero donor files imported or executed.** New text and fixtures in this
+pack are independently authored and rely on the relevant framework
+documentation. A public repository and attribution do not establish reuse rights.
+
+| Reviewed donor topic | Decision |
+|---|---|
+| Spring AI, advisors | Add explicit Java/Spring runtime guidance; separate call and streaming delivery |
+| Spring JDBC, Flyway, Maven, Testcontainers | Add focused Java persistence/test evidence references without copying the donor catalog |
+| Structured output, input/output guards | Strengthen existing acceptance and delivery boundaries |
+| Grounding and hallucination | Strengthen existing RAG evidence and access-change checks |
+| LLM evaluation | Clarify complete case accounting in the existing eval workflow |
+| Architecture and tool safety | Keep existing engineering and permission boundaries; no extra role |
+| Requirements and release readiness | Add conditional measurement and restore-proof criteria |
+
+The donor's reported small pilot scored three comparable planning pairs
+15/18 vs 18/18 with longer runtime and larger output; one pair was excluded.
+It did not demonstrate runtime behavior of Java applications, per-skill
+improvements, or superiority to this pack. We do not present structural
+validation or synthetic routing fixtures as model-quality evidence.

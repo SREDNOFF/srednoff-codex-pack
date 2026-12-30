@@ -18,6 +18,12 @@ Freeze a small corpus and expected document revisions, supporting passages and u
 
 Offline fixture: item stock changes from 7 to 9, then the document is removed. Cite the current revision when returning 9; after removal, return no grounded answer rather than presenting the obsolete revision as current. Separate retrieval and generation failures.
 
+## Access changes and evidence checks
+
+Trace permitted document revisions through retrieval, the model request and the returned evidence. On a warmed cache hit, re-check present authorization and source revision before reusing a result; a cached answer is not an entitlement. Test a fictional branch timetable plus a restricted maintenance memo: two callers submit the same question, then the authorized caller loses access. The restricted memo's bytes and identifiers must be absent from the model input, response, citation list and shared diagnostics for every unauthorized request. An unavailable source is not an empty source.
+
+For checkable assertions, retain the supporting passage and label the result established, conflicting, or not established; separate subjective statements from factual scoring. Recompute amounts and dates from permitted records. A syntactically valid reference alone does not establish a claim. A critical disclosure is a failed case even when aggregate answer accuracy improves.
+
 ## Guardrails
 
 - Do not mix trusted and untrusted retrieval sources without boundaries.

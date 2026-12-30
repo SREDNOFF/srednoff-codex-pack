@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "skills": 416,
+  "skills": 417,
   "errors": [],
   "finding_counts": {},
   "duplicate_bodies": [],
@@ -162,14 +162,14 @@
     {
       "name": "agents-sdk-production-workflow",
       "description_chars": 277,
-      "body_words": 942,
+      "body_words": 1070,
       "findings": [],
       "validation": "structural-only"
     },
     {
       "name": "ai-evals-regression-suite",
       "description_chars": 101,
-      "body_words": 212,
+      "body_words": 307,
       "findings": [],
       "validation": "structural-only"
     },
@@ -1294,6 +1294,13 @@
       "validation": "structural-only"
     },
     {
+      "name": "java-spring-integration",
+      "description_chars": 211,
+      "body_words": 166,
+      "findings": [],
+      "validation": "structural-only"
+    },
+    {
       "name": "javascript-seo-rendering",
       "description_chars": 109,
       "body_words": 117,
@@ -1877,7 +1884,7 @@
     {
       "name": "production-review",
       "description_chars": 175,
-      "body_words": 216,
+      "body_words": 362,
       "findings": [],
       "validation": "structural-only"
     },
@@ -1898,7 +1905,7 @@
     {
       "name": "prompt-injection-defense",
       "description_chars": 110,
-      "body_words": 122,
+      "body_words": 295,
       "findings": [],
       "validation": "structural-only"
     },
@@ -2101,7 +2108,7 @@
     {
       "name": "requirements-analyst-agent",
       "description_chars": 264,
-      "body_words": 215,
+      "body_words": 339,
       "findings": [],
       "validation": "structural-only"
     },
@@ -2157,7 +2164,7 @@
     {
       "name": "search-indexing-rag",
       "description_chars": 112,
-      "body_words": 223,
+      "body_words": 369,
       "findings": [],
       "validation": "structural-only"
     },

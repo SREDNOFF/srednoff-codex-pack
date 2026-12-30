@@ -313,7 +313,7 @@ def select_profile(skills: Path, project: Path, brief: str, budget: str, maximum
         "react-aria-advanced-interactions", "react-composition-contracts",
         "react-performance-investigation", "react-server-client-boundary-audit",
         "threejs-scene-architecture", "r3f-scene-pattern-library", "react-three-fiber-components",
-        "postgres-lock-budget-migrations", "alembic-migration-workflows",
+        "postgres-lock-budget-migrations", "alembic-migration-workflows", "java-spring-integration",
     }
     compact = bool(focused) or ("posthog" in intent and "staff-debugger-agent" in direct_names)
     fallback = not compact or packs or budget not in {"lean", "balanced"}

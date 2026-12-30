@@ -54,6 +54,12 @@ Build agent systems as explicit workflows with observable state, typed boundarie
 - Cover scripted provider-neutral tests plus one pinned live-provider contract smoke test; do not let fakes hide transport, auth, or model-contract drift.
 - Assert that invalid typed tool output, sandbox proxy headers, lifecycle snapshots, and interruption state are redacted or detached before crossing trust boundaries.
 
+## Strict response boundary
+
+Treat a provider-declared schema as a generation constraint, not final authorization. For a boundary expecting raw JSON with an object-root contract, check the response byte budget before parsing; accept exactly one complete object, reject duplicate keys, trailing documents and nonfinite numbers, and validate declared types without coercion. Other root types require their own explicit contract. Keep provider refusal, unavailable transport and malformed responses separate. Check reference entitlement and business invariants before persistence or action. Redact rejected values in diagnostics.
+
+Run `python references/test_structured_output_boundary.py` from this skill directory. It uses a fictional library inventory, strict local parsing and a fixed evidence record. A valid shape with an invented count or an unapproved reference must still be rejected. This fixture is not provider, full-schema or authorization-system evidence.
+
 ## Review Questions
 
 - What can the agent do without human approval?
