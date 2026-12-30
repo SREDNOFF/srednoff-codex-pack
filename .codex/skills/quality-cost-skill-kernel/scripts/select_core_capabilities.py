@@ -1345,6 +1345,35 @@ def ordinary_documentation_intent(brief: str) -> bool:
 # Distinct evidence groups constrain specificity; do not broaden ungrounded
 # kernel fallback or infer implementation intent from an isolated framework.
 ORDINARY_SPECIALIST_CONCEPTS = (
+    ("java-spring-integration", (
+        ("spring ai", "spring boot"),
+        ("spring ai", "chatclient", "chatmodel", "advisor*", "llm", "language model", "языков* модел*"),
+        ("connect*", "configur*", "fix*", "test*", "verify", "review*", "timeout", "check*", "разбер*", "настро*", "провер*", "исправ*"),
+    )),
+    ("java-spring-integration", (
+        ("spring jdbc", "spring boot", "jdbcclient", "jdbctemplate"),
+        ("jdbc", "jdbcclient", "jdbctemplate", "transaction*", "rollback", "datasource", "транзакц*", "откат*"),
+        ("fix*", "review*", "test*", "verify", "check*", "debug*", "prevent*", "реализ*", "провер*", "исправ*", "найди"),
+    )),
+    ("java-spring-integration", (
+        ("maven", "mvn", "mvnw", "surefire", "failsafe"),
+        ("junit", "surefire", "failsafe", "maven verify", "mvn verify", "mvn test", "test report*", "integration test*", "тестов* отчёт*", "отчёт* тест*", "интеграцион* тест*"),
+        ("test*", "verif*", "review*", "fix*", "missing", "skip*", "проверь", "провер*", "найд*", "пропуст*", "пропущ*", "свер*", "исправ*"),
+    )),
+    ("java-spring-integration", (
+        ("flyway",),
+        ("migration*", "schema", "checksum", "validate", "upgrade", "history", "миграц*", "схем*", "обновлен*", "истори*"),
+        ("review*", "verify", "validate", "fix*", "test*", "migrate*", "провер*", "исправ*", "обнов*", "мигрир*"),
+    )),
+    ("java-spring-integration", (
+        ("testcontainers",), ("java", "spring", "junit", "maven"),
+        ("postgres", "postgresql", "database", "постгрес*", "баз* данных"),
+        ("test*", "verify", "fix*", "review*", "провер*", "тест*", "исправ*"),
+    )),
+    ("database-schema-migration-auditor", (
+        ("flyway",), ("migration*", "schema", "table*", "history", "checksum", "миграц*", "схем*", "таблиц*", "истори*"),
+        ("review*", "verify", "validate", "test*", "fix*", "провер*", "исправ*", "обнов*"),
+    )),
     ("data-import-export-pipeline", (
         ("csv", "xlsx", "spreadsheet*", "json", "таблиц*"),
         ("import*", "export*", "convert*", "parse*", "ingest*", "normalize*", "импорт*", "экспорт*", "преобраз*", "загруз*", "конверт*"),

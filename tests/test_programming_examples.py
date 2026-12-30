@@ -101,6 +101,15 @@ class ProgrammingExamplesTests(unittest.TestCase):
                     self.assertIn(diagnostic, result.stderr)
                     self.assertNotIn('owned projection checks passed', result.stdout)
 
+    def test_llm_strict_output_boundary(self):
+        self.python_example('agents-sdk-production-workflow', 'test_structured_output_boundary.py', 8)
+
+    def test_llm_delivery_boundary(self):
+        self.python_example('prompt-injection-defense', 'test_delivery_boundary.py', 8)
+
+    def test_java_maven_report_receipt(self):
+        self.python_example('java-spring-integration', 'test_maven_report_receipt.py', 9)
+
     def test_refactor_contract(self):
         self.python_example('refactoring-coach-agent', 'test_refactor_contract.py', 4)
 

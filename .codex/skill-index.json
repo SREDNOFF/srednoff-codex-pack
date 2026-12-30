@@ -193,8 +193,8 @@
     "description": "Use this skill when designing, reviewing, debugging, testing, or productionizing OpenAI Agents SDK, Responses API, or similar agent systems with tools, handoffs, guardrails, tracing, deterministic scripted tests, Standard Schema, human approval, retries, and deployment safety.",
     "path": ".codex/skills/agents-sdk-production-workflow",
     "has_openai_yaml": true,
-    "skill_md_bytes": 7030,
-    "content_sha256": "718cedc637f90f57db8e81ceeb20e4cbfce93548af3328a31a4614ce96013830",
+    "skill_md_bytes": 7998,
+    "content_sha256": "842cff2bd57d0e957ca76a2b4820c899bc4bb3d96c491d052cca006456e939d0",
     "instruction_tier": "workflow"
   },
   {
@@ -202,8 +202,8 @@
     "description": "Use this skill for LLM evals, golden datasets, structured outputs, drift detection, regression gates.",
     "path": ".codex/skills/ai-evals-regression-suite",
     "has_openai_yaml": true,
-    "skill_md_bytes": 1787,
-    "content_sha256": "dfba942a87364036092ce105dd32a1d94052f46c53de170e6011fa13ff4a3d06",
+    "skill_md_bytes": 2466,
+    "content_sha256": "292fca5a9f7b634bcd83cd64b4b00b7b63ab2d299f2347a336111203da0a90c6",
     "instruction_tier": "workflow"
   },
   {
@@ -1647,6 +1647,15 @@
     "instruction_tier": "workflow"
   },
   {
+    "name": "java-spring-integration",
+    "description": "Use for relevant Java or Spring services when investigating Maven/Surefire/Failsafe execution, Spring JDBC transaction boundaries, Flyway upgrades, PostgreSQL Testcontainers, or Spring AI ChatClient integration.",
+    "path": ".codex/skills/java-spring-integration",
+    "has_openai_yaml": true,
+    "skill_md_bytes": 1778,
+    "content_sha256": "933b1528d6896452086489458d8661eee367c9a4ca7bdbedc17f53ad74f4ef31",
+    "instruction_tier": "workflow"
+  },
+  {
     "name": "javascript-seo-rendering",
     "description": "Use this skill for JavaScript SEO, SSR/SSG, rendered DOM, crawler limitations, hydration and indexing issues.",
     "path": ".codex/skills/javascript-seo-rendering",
@@ -2398,8 +2407,8 @@
     "description": "Use this skill before merging, deploying, or shipping changes. It reviews code for bugs, security, auth, data loss, migrations, observability, performance, and rollback risks.",
     "path": ".codex/skills/production-review",
     "has_openai_yaml": true,
-    "skill_md_bytes": 1691,
-    "content_sha256": "1e41c89d9e787d334c8aa9cb255c02119aeb055fbf0e5fec33b91e61cf7051d2",
+    "skill_md_bytes": 2749,
+    "content_sha256": "e86d2b22000d4dc1176aebb5901a47fa34f4ff287e76c297bfd9b15e3b928b90",
     "instruction_tier": "workflow"
   },
   {
@@ -2425,8 +2434,8 @@
     "description": "Use this skill for prompt injection, tool safety, retrieval boundaries, untrusted content handling, approvals.",
     "path": ".codex/skills/prompt-injection-defense",
     "has_openai_yaml": true,
-    "skill_md_bytes": 1043,
-    "content_sha256": "3131fc94c5227fddca1fa271ab4f60a39f0cfb8232df63500d2f22547ae6f7c6",
+    "skill_md_bytes": 2270,
+    "content_sha256": "dd9390d55f0362e60e816672a6d7439f1269b0446610287eb0418d83b80d914c",
     "instruction_tier": "workflow"
   },
   {
@@ -2686,8 +2695,8 @@
     "description": "Agent profile for turn vague requests into acceptance criteria, constraints, assumptions, and a testable definition of done. Use when Codex needs a specialist agent perspective for planning, implementation, review, debugging, validation, or handoff in this domain.",
     "path": ".codex/skills/requirements-analyst-agent",
     "has_openai_yaml": true,
-    "skill_md_bytes": 1784,
-    "content_sha256": "0dec619a4985c2980e3fbc080912f26f4416562e6d887457c34d580a1eab8c81",
+    "skill_md_bytes": 2666,
+    "content_sha256": "1d230cec709d4e0413c44bbb615de8394041f04f0e2c6d29ef150c533a8737d6",
     "instruction_tier": "workflow"
   },
   {
@@ -2758,8 +2767,8 @@
     "description": "Use this skill for search indexing, embeddings, RAG chunking, freshness, retrieval evaluation, source citations.",
     "path": ".codex/skills/search-indexing-rag",
     "has_openai_yaml": true,
-    "skill_md_bytes": 1741,
-    "content_sha256": "cb283a7df1c70a953d6d462635edfacde373899530b812c041ecb4edf868dda3",
+    "skill_md_bytes": 2753,
+    "content_sha256": "6b1641f126ed0aa73203a9671b26a0041d46bfcf678d3c8292abffdda2b8bd48",
     "instruction_tier": "workflow"
   },
   {

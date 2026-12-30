@@ -38,7 +38,7 @@ changing the underlying model.
 
 | Development catalog | What the count means |
 |---|---|
-| **416 indexed skill manifests** | Focused workflows, specialist instructions and references |
+| **417 indexed skill manifests** | Focused workflows, specialist instructions and references |
 | **4,500 capability records** | Script-readable scoring inputs, not 4,500 installed skills |
 
 Selected native entrypoints form a bounded task profile. Previously installed
@@ -196,7 +196,7 @@ selector timing separately from model evaluation.
 
 | Area | Representative workflows |
 |---|---|
-| **Programming** | Python and TypeScript contracts, Go compatibility, async cleanup, refactoring, dependency boundaries |
+| **Programming** | Python and TypeScript contracts, Go compatibility, Java/Spring integration, async cleanup, refactoring, dependency boundaries |
 | **Testing** | Red/green regression, local negative controls, fixture cleanup, cross-language JSON vectors, mutation evidence |
 | **Data and backend** | Idempotent retries, revision-aware backfills, keyset pagination, preview-bound imports and schema validation |
 | **Frontend and UI** | Input composition, loading/error states, keyboard behavior, design systems and screenshot QA |

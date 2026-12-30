@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "checked_on": "2026-11-16",
-  "skills": 416,
+  "skills": 417,
   "structural_errors": [],
   "findings": {},
   "source_set_sha256": "e95add34d34f11f4a7322c6e5703f5f93dfa99e521d12a02134c0299ef1e4ac8",
@@ -377,12 +377,13 @@
     },
     {
       "name": "agents-sdk-production-workflow",
-      "content_sha256": "718cedc637f90f57db8e81ceeb20e4cbfce93548af3328a31a4614ce96013830",
+      "content_sha256": "842cff2bd57d0e957ca76a2b4820c899bc4bb3d96c491d052cca006456e939d0",
       "resources": {
         "agents/openai.yaml": "7f3cf61350f90a38f83f9cc1cc3eea2e0e82c3fbd9a4b67f94bad1a5bcfeeb69",
-        "SKILL.md": "718cedc637f90f57db8e81ceeb20e4cbfce93548af3328a31a4614ce96013830"
+        "references/test_structured_output_boundary.py": "ef0662a9e553fa823f064364654a7cd5cc2e7ab9401a9b777a5b006a451f2bf8",
+        "SKILL.md": "842cff2bd57d0e957ca76a2b4820c899bc4bb3d96c491d052cca006456e939d0"
       },
-      "body_chars": 6692,
+      "body_chars": 7660,
       "description_chars": 277,
       "topic_sources": [
         "openai-authoring",
@@ -393,12 +394,12 @@
     },
     {
       "name": "ai-evals-regression-suite",
-      "content_sha256": "dfba942a87364036092ce105dd32a1d94052f46c53de170e6011fa13ff4a3d06",
+      "content_sha256": "292fca5a9f7b634bcd83cd64b4b00b7b63ab2d299f2347a336111203da0a90c6",
       "resources": {
         "agents/openai.yaml": "248b465af41e9750eabc6c60589806665d66ac97cf9bf10dc911999296bf2126",
-        "SKILL.md": "dfba942a87364036092ce105dd32a1d94052f46c53de170e6011fa13ff4a3d06"
+        "SKILL.md": "292fca5a9f7b634bcd83cd64b4b00b7b63ab2d299f2347a336111203da0a90c6"
       },
-      "body_chars": 1628,
+      "body_chars": 2307,
       "description_chars": 101,
       "topic_sources": [
         "openai-authoring",
@@ -3040,6 +3041,25 @@
       "behavioral_evidence": "not-run"
     },
     {
+      "name": "java-spring-integration",
+      "content_sha256": "933b1528d6896452086489458d8661eee367c9a4ca7bdbedc17f53ad74f4ef31",
+      "resources": {
+        "agents/openai.yaml": "91ad673f924c601ee70a82a39bdab433005f05651a1b94a9e1529f0c92314f8d",
+        "references/flyway-upgrades.md": "ef4966d0c86686950180bfc19791bd8208922eb005a3ce6464fe1e6d6f62ba0a",
+        "references/maven-verification.md": "76fcb62febc6e37433fd55eb8db9665c21361b40e0ef05fb0877b4f19bc580da",
+        "references/spring-ai-boundaries.md": "8f9e4099cf7e4b732e2cb429099d1e519fce8c3fa54e9ae17f90746582b62c82",
+        "references/spring-jdbc-transactions.md": "1a4a06186f3f9cb51c86d9821402e386ca7fc8281a3131a5653e8602a3d49844",
+        "references/test_maven_report_receipt.py": "4542f8d90c0a7f7559adf93def543e2b394090782e0a078dced1e29561227252",
+        "references/testcontainers-postgresql.md": "14cecf90d855647466a5fba8d70339ec71754d425e4dd91cb02e014845fee909",
+        "SKILL.md": "933b1528d6896452086489458d8661eee367c9a4ca7bdbedc17f53ad74f4ef31"
+      },
+      "body_chars": 1513,
+      "description_chars": 211,
+      "topic_sources": [],
+      "source_scope": "needs-domain-review",
+      "behavioral_evidence": "not-run"
+    },
+    {
       "name": "javascript-seo-rendering",
       "content_sha256": "7bd1e18e6e2d49ae80c24bbd408ceceeeede7141276633450c7603decb8af61e",
       "resources": {
@@ -4428,12 +4448,12 @@
     },
     {
       "name": "production-review",
-      "content_sha256": "1e41c89d9e787d334c8aa9cb255c02119aeb055fbf0e5fec33b91e61cf7051d2",
+      "content_sha256": "e86d2b22000d4dc1176aebb5901a47fa34f4ff287e76c297bfd9b15e3b928b90",
       "resources": {
         "agents/openai.yaml": "d29d8a955fef4921d3340574a2335316939985e79ce45884299d1b11e3e16fa5",
-        "SKILL.md": "1e41c89d9e787d334c8aa9cb255c02119aeb055fbf0e5fec33b91e61cf7051d2"
+        "SKILL.md": "e86d2b22000d4dc1176aebb5901a47fa34f4ff287e76c297bfd9b15e3b928b90"
       },
-      "body_chars": 1460,
+      "body_chars": 2518,
       "description_chars": 175,
       "topic_sources": [
         "openai-authoring",
@@ -4475,12 +4495,13 @@
     },
     {
       "name": "prompt-injection-defense",
-      "content_sha256": "3131fc94c5227fddca1fa271ab4f60a39f0cfb8232df63500d2f22547ae6f7c6",
+      "content_sha256": "dd9390d55f0362e60e816672a6d7439f1269b0446610287eb0418d83b80d914c",
       "resources": {
         "agents/openai.yaml": "f46d0be3c8aa53f693c511f07a2940219ab23de98ca8593baa543db99786aece",
-        "SKILL.md": "3131fc94c5227fddca1fa271ab4f60a39f0cfb8232df63500d2f22547ae6f7c6"
+        "references/test_delivery_boundary.py": "7fc371140e1822efed47599e98c8139eda9c3a12602e27d962a20794af5fa297",
+        "SKILL.md": "dd9390d55f0362e60e816672a6d7439f1269b0446610287eb0418d83b80d914c"
       },
-      "body_chars": 876,
+      "body_chars": 2103,
       "description_chars": 110,
       "topic_sources": [
         "openai-authoring",
@@ -4728,7 +4749,7 @@
         "references/core-3000-capabilities-summary.md": "1279561b723b7df3dc2c66fbc01319e2f6113117dd640ed87a8bdb0e34dfa38e",
         "references/core-3000-capabilities.json": "06a909a6a405ddd4a26e965059669c0bde0f7e5b368c642d5d55c89ed00ef0f7",
         "scripts/build_core_catalog.py": "ea9c4804b0c82432c66615aa451764ae6129b64880b99e0bd577501c044ae251",
-        "scripts/select_core_capabilities.py": "a34aa14feade89808a0df096d71cde0cf3c8d020701726d58f6b629e621a3ca8",
+        "scripts/select_core_capabilities.py": "46bad285bbf28f84d464bea6e53e28ca4be3ab1c5c4b297b25b8562ccca05ef6",
         "scripts/validate_core_catalog.py": "04bc89d75d7c2e754da76b30646ef60113465043f03811864cfbdf16d4fddf48",
         "SKILL.md": "f230782ff1ade5abaf2712207009a90f14c7d34e46ebf9cb33d620ff817ffd02"
       },
@@ -4965,12 +4986,12 @@
     },
     {
       "name": "requirements-analyst-agent",
-      "content_sha256": "0dec619a4985c2980e3fbc080912f26f4416562e6d887457c34d580a1eab8c81",
+      "content_sha256": "1d230cec709d4e0413c44bbb615de8394041f04f0e2c6d29ef150c533a8737d6",
       "resources": {
         "agents/openai.yaml": "23d48615e55213718f66b7c089436f34754395e3ea77fa8c774bd9e670192892",
-        "SKILL.md": "0dec619a4985c2980e3fbc080912f26f4416562e6d887457c34d580a1eab8c81"
+        "SKILL.md": "1d230cec709d4e0413c44bbb615de8394041f04f0e2c6d29ef150c533a8737d6"
       },
-      "body_chars": 1461,
+      "body_chars": 2343,
       "description_chars": 264,
       "topic_sources": [
         "openai-authoring",
@@ -5093,12 +5114,12 @@
     },
     {
       "name": "search-indexing-rag",
-      "content_sha256": "cb283a7df1c70a953d6d462635edfacde373899530b812c041ecb4edf868dda3",
+      "content_sha256": "6b1641f126ed0aa73203a9671b26a0041d46bfcf678d3c8292abffdda2b8bd48",
       "resources": {
         "agents/openai.yaml": "d7e148951827abe454a8e649630d065d70e56a58b0b7e9b83e3c26b341756a0a",
-        "SKILL.md": "cb283a7df1c70a953d6d462635edfacde373899530b812c041ecb4edf868dda3"
+        "SKILL.md": "6b1641f126ed0aa73203a9671b26a0041d46bfcf678d3c8292abffdda2b8bd48"
       },
-      "body_chars": 1577,
+      "body_chars": 2589,
       "description_chars": 112,
       "topic_sources": [],
       "source_scope": "needs-domain-review",

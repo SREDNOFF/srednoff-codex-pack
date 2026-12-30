@@ -34,7 +34,7 @@ class BootstrapTests(unittest.TestCase):
 
     def assert_compact(self, active, index):
         self.assertEqual(len(list(active.rglob("SKILL.md"))), 4)
-        self.assertEqual(len(json.loads(index.read_text(encoding="utf-8-sig"))), 416)
+        self.assertEqual(len(json.loads(index.read_text(encoding="utf-8-sig"))), 417)
 
     @unittest.skipUnless(PS, "PowerShell is unavailable")
     def test_fresh_project_and_no_accidental_project_as_template(self):
@@ -46,7 +46,7 @@ class BootstrapTests(unittest.TestCase):
             self.ps(project / "scripts" / script, "-ProjectPath", project)
         metadata = self.ps(project / "scripts/quick-validate-all-skills.ps1",
                            "-SkillsRoot", project / ".codex/skills")
-        self.assertIn("416", metadata.stdout)
+        self.assertIn("417", metadata.stdout)
         memory = subprocess.run([sys.executable, str(project / "scripts/engineering_memory.py"),
                                  "--package", str(project)], check=False, capture_output=True)
         self.assertEqual(memory.returncode, 0, memory.stdout + memory.stderr)
@@ -198,7 +198,7 @@ class BootstrapTests(unittest.TestCase):
                 names = {row["name"] for row in json.loads(
                     (project / ".codex/skill-index.json").read_text(encoding="utf-8-sig"))}
                 self.assertIn("private-custom", names)
-                self.assertEqual(len(names), 417)
+                self.assertEqual(len(names), 418)
 
     def test_existing_generated_filename_conflict_is_preflighted(self):
         for kind in self.available_init_commands():

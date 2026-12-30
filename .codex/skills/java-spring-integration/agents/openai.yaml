@@ -1,0 +1,6 @@
+interface:
+  display_name: "Java Spring Integration"
+  short_description: "Version-aware Java/Spring integration and test evidence"
+  default_prompt: "Use $java-spring-integration for the requested Java/Spring boundary and verify the actual runtime evidence."
+policy:
+  allow_implicit_invocation: true

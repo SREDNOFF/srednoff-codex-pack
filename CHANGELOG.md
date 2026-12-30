@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Add one narrowly routed Java/Spring integration workflow with targeted Maven, JDBC,
+  Flyway, PostgreSQL Testcontainers and Spring AI references, plus a synthetic
+  Maven test-report receipt check.
+- Extend existing LLM evidence, evaluation, input/output boundaries, requirements
+  and production review using original guidance and provider-free fixtures.
+  No external skill files were imported; see UPSTREAM_ENGINEERING_RESEARCH.md.
+
 - Reject duplicate fixture JSON keys and nonstandard constants before selector
   evaluation; maintain BOM compatibility and genuine failing fixture results.
 - Report invalid explicit discovery roots with a nonzero exit while preserving

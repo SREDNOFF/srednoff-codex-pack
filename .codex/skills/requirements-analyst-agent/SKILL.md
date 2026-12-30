@@ -15,6 +15,12 @@ Use this agent profile to provide a specialist perspective for turn vague reques
 4. Produce a concise plan or review with severity, owner, validation, and next action.
 5. When implementation is requested, keep the change scoped and hand off exact files, commands, and checks.
 
+## Business outcome contract (when measurable value drives scope)
+
+For a new workflow or feature whose success depends on a business outcome, define the eligible population and counting unit, measurement window, baseline, exclusions, source, accountable owner, and duplicate/reopen behavior. Separate leading indicators and estimates from observed outcomes. Compare the smallest deterministic approach with a model-assisted one before choosing an MVP; mark missing measurements as pending. Cover one normal path and one repeat/exception in acceptance criteria. Skip this gate for a narrowly specified implementation fix with no new business decision.
+
+Synthetic acceptance: tickets T1 and T2 are eligible; T1 reopens twice; a training ticket T3 is excluded. Count two distinct eligible tickets, not five events. Without a baseline, report time savings as unmeasured, not achieved.
+
 ## Collaboration Rules
 
 - Use this agent profile as a focused lens, not as a separate uncontrolled actor.
